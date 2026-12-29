@@ -81,3 +81,13 @@ Lunges-1/2.png (gif-afundo.gif, com barra),
 Crunches-1/2.png (gif-abdominal.gif),
 Standing-calf-raises-1/2.gif (gif-panturrilha.gif, com barra),
 Supermans-1/2.png (gif-superman.gif).
+
+## Fotos nítidas (v9) — Pexels, licença livre
+Biblioteca rebaixada em 800px com nitidez; substituições conferidas visualmente:
+- agachamento-barra.jpg — Ketut Subiyanto (4853705, agachamento com barra claro)
+- supino-halteres.jpg — Alesia Kozik (7289245, supino com halteres)
+- corda-naval.jpg — Jonathan Borba (3076511, corda naval)
+- flexao-real.jpg — Pexels (7500437, flexão no tapete, ambiente claro)
+- mesa-flexora.jpg — André Henrique (11191177, 800px)
+- remada-halter.jpg — Luis Pelegrin (38641887, 800px)
+- triceps-polia.jpg — Andrea Piacquadio (3931299, 800px)
