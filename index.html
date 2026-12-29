@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jailson Treino — Gerador de Treino</title>
+<meta name="description" content="Gerador de ficha de treino de Jailson Silva, Personal Trainer. Força, segurança e constância.">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="manifest" href="manifest.webmanifest?v=1">
+<link rel="icon" href="favicon-v7.ico?v=1" sizes="any">
+<link rel="icon" type="image/png" href="favicon-32-v7.png?v=1">
+<link rel="apple-touch-icon" href="apple-touch-icon-v7.png?v=1">
+<meta property="og:title" content="Jailson Treino — Gerador de Treino">
+<meta property="og:description" content="Força, segurança e constância.">
+<meta property="og:image" content="og-image-v7.jpg">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#111;color:#f5f5f5}
+.wrap{max-width:560px;margin:0 auto;padding:0 14px 110px}
+header{background:#000;text-align:center;padding:14px 14px 10px;border-bottom:3px solid #d90429}
+header img{width:min(340px,88%);display:block;margin:0 auto}
+.slogan{color:#ff3355;font-style:italic;font-weight:700;margin:6px 0 2px}
+.badge{display:inline-block;background:#1d1d1d;border:1px solid #444;border-radius:999px;padding:4px 12px;font-size:13px;margin:4px 2px}
+#updateBar{display:none;background:#7f1d1d;color:#fff;border-radius:14px;padding:12px;margin:14px 0;text-align:center}
+#updateBar.on{display:block}
+#updateBar button{border:0;border-radius:10px;padding:10px 16px;font-weight:800;margin:8px 4px 0;cursor:pointer}
+.steps{display:flex;gap:6px;overflow-x:auto;padding:14px 0 10px}
+.steps button{flex:1;min-width:96px;border:1px solid #444;background:#1d1d1d;color:#ccc;border-radius:999px;padding:9px 6px;font-weight:700;font-size:13px;cursor:pointer}
+.steps button.on{background:#d90429;color:#fff;border-color:#d90429}
+.card{background:#1b1b1b;border:1px solid #333;border-radius:18px;padding:18px;margin:12px 0}
+h2{margin:0 0 6px;font-size:21px}h3{margin:18px 0 8px;font-size:16px;color:#ff8fa3}
+.sub{color:#bbb;margin:0 0 14px;font-size:14px;line-height:1.45}
+label{display:block;font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#ddd;margin:14px 0 6px}
+input,select,textarea{width:100%;padding:14px;border-radius:12px;border:1px solid #444;background:#0f0f0f;color:#fff;font-size:16px}
+textarea{min-height:70px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:16px;font-size:16px;font-weight:800;cursor:pointer;margin-top:14px;text-align:center;text-decoration:none}
+.red{background:linear-gradient(180deg,#ef233c,#c1121f);color:#fff}
+.dark{background:#2b2b2b;color:#fff;border:1px solid #444}
+.green{background:#128c4a;color:#fff}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+.opt{display:flex;gap:10px;align-items:center;background:#242424;border:1px solid #3a3a3a;border-radius:14px;padding:13px;margin:8px 0;cursor:pointer;font-size:15px;text-transform:none;letter-spacing:0}
+.opt input{width:22px;height:22px;accent-color:#d90429;flex:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid .opt{margin:0;padding:11px;font-size:14px}
+.chip{display:inline-block;background:#33060d;color:#ff8fa3;border:1px solid #7f1d2d;border-radius:999px;padding:4px 11px;font-size:13px;font-weight:700;margin:3px 2px}
+.ok{background:#0d2b18;border:1px solid #1f7a45;color:#b7f4cc;border-radius:14px;padding:13px;margin-top:14px;line-height:1.5;word-break:break-word}
+.errbox{background:#3a0d12;border:1px solid #a4133c;color:#ffd6dd;border-radius:14px;padding:13px;margin-top:14px;line-height:1.5}
+.note{background:#262626;border-left:4px solid #ffb703;border-radius:10px;padding:12px 14px;color:#eee;font-size:14px;line-height:1.5;margin-top:14px}
+img.preview{width:100%;border-radius:14px;margin-top:12px;display:none}
+.day{background:#141414;border:1px solid #3a3a3a;border-radius:16px;padding:14px;margin:12px 0}
+.day h3{margin:0 0 4px;color:#fff;font-size:17px}
+.focus{color:#ff8fa3;font-size:13px;font-weight:700;margin-bottom:10px}
+.ex{display:flex;gap:10px;align-items:center;background:#222;border-radius:12px;padding:11px;margin:8px 0}
+.ex .info{flex:1;min-width:0}.ex b{display:block;font-size:15px}.ex small{color:#bbb}
+.swap{border:1px solid #555;background:#111;color:#fff;border-radius:10px;padding:9px 10px;font-weight:700;cursor:pointer;white-space:nowrap}
+footer{position:fixed;left:0;right:0;bottom:0;background:rgba(10,10,10,.96);border-top:1px solid #333;padding:10px 14px calc(10px + env(safe-area-inset-bottom));z-index:5}
+footer .inner{max-width:560px;margin:0 auto;display:flex;gap:10px}
+footer button{flex:1;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:800;cursor:pointer}
+#back{background:#2b2b2b;color:#fff}#next{background:linear-gradient(180deg,#ef233c,#c1121f);color:#fff}
+.hidden{display:none}
+.student{display:flex;gap:10px;align-items:center;background:#242424;border:1px solid #3a3a3a;border-radius:14px;padding:12px;margin:8px 0}.student .info{flex:1;min-width:0}.student small{color:#bbb;display:block}
+.ficha{background:#fff;color:#111;border-radius:16px;padding:18px;text-align:center}
+.ficha img{width:min(300px,85%)}
+.ficha .slog{color:#c1121f;font-style:italic;font-weight:700}
+.ficha table{width:100%;border-collapse:collapse;text-align:left;font-size:14px;margin-top:10px}
+.ficha td,.ficha th{border-bottom:1px solid #ddd;padding:7px 4px}
+.ficha th{color:#c1121f}
+.ver{text-align:center;color:#777;font-size:12px;margin:18px 0}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:#000;color:#fff;border:1px solid #555;padding:12px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:9;max-width:92%;text-align:center}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <img src="logo-preta.jpg" alt="Jailson Silva Personal Trainer">
+  <div class="slogan">Força, segurança e constância.</div>
+  <span class="badge">CREF 8406-G/MA</span><span class="badge">Gerador de Treino</span>
+</header>
+<div class="wrap">
+  <div id="updateBar"><b>Nova versão disponível</b><br>
+    <button id="btnUpdateNow" style="background:#dc2626;color:#fff">Atualizar agora</button>
+    <button id="btnUpdateLater" style="background:#334155;color:#fff">Depois</button>
+  </div>
+  <nav class="steps" id="steps"></nav>
+
+  <section class="card screen">
+    <h2>1. Importar ficha do aluno</h2>
+    <p class="sub">Cole o <b>código da ficha</b> gerado pela anamnese do aluno — os dados entram certinhos. Sem código? Envie o PDF/imagem e confira/preencha ao lado.</p>
+    <label>Código da ficha</label>
+    <textarea id="code" placeholder="Cole aqui o código que veio na ficha do aluno (começa com JAILSON1.)"></textarea>
+    <button class="btn red" id="btnImport">📥 Importar pelo código</button>
+    <div id="importMsg"></div>
+    <h3>Reserva: arquivo da ficha</h3>
+    <input type="file" id="fileFicha" accept="application/pdf,image/*">
+    <img id="filePreview" class="preview" alt="Ficha enviada">
+    <div class="note">📄 PDF/imagem são só para você <b>olhar e conferir</b> — a leitura automática pode errar, então confira e complete os dados na etapa 3. Nada sai deste aparelho.</div>
+    <h3>Ou começar do zero</h3>
+    <button class="btn dark" id="btnManual">✍️ Preencher manualmente</button>
+  </section>
+
+  <section class="card screen hidden">
+    <h2>2. Equipamentos da academia</h2>
+    <p class="sub">Marque o que tem onde o aluno treina. O plano só usa o que estiver marcado. Salve por academia e reutilize.</p>
+    <label>Academia salva</label>
+    <div class="row">
+      <select id="gymSel"></select>
+      <button class="btn dark" id="btnDelGym" style="flex:0 0 52px;margin-top:0" title="Apagar academia">🗑️</button>
+    </div>
+    <label>Nome para salvar esta lista</label>
+    <div class="row">
+      <input id="gymName" placeholder="Ex.: nome da academia">
+      <button class="btn dark" id="btnSaveGym" style="flex:0 0 110px;margin-top:0">Salvar</button>
+    </div>
+    <div id="equip"></div>
+    <label>Descrever outro equipamento</label>
+    <div class="row">
+      <input id="customEquip" placeholder="Ex.: hack machine, corda naval…">
+      <button class="btn dark" id="btnAddCustom" style="flex:0 0 110px;margin-top:0">Adicionar</button>
+    </div>
+    <h3>📷 Foto dos aparelhos</h3>
+    <p class="sub">Envie uma foto: ela aparece aqui e você marca na lista o que reconheceu.</p>
+    <input type="file" id="photoEquip" accept="image/*">
+    <img id="photo" class="preview" alt="Foto da academia">
+    <div class="note">🔜 <b>Etapa futura:</b> reconhecimento automático da foto. Por enquanto, a foto ajuda você a confirmar a lista marcável.</div>
+    <div id="equipCount" class="ok"></div>
+  </section>
+
+  <section class="card screen hidden">
+    <h2>3. Perfil do aluno</h2>
+    <p class="sub">Vindo da ficha — ajuste o que precisar antes de gerar.</p>
+    <div id="profileChips"></div>
+    <label>Nome do aluno</label>
+    <input id="pNome" placeholder="Nome completo">
+    <div class="row">
+      <div><label>Idade</label><input id="pIdade" inputmode="numeric" placeholder="Ex.: 32"></div>
+      <div><label>WhatsApp</label><input id="pFone" inputmode="tel" placeholder="99 99999-9999"></div>
+    </div>
+    <div class="row">
+      <div><label>Peso (kg)</label><input id="pPeso" inputmode="decimal" placeholder="Ex.: 74"></div>
+      <div><label>Altura (cm)</label><input id="pAltura" inputmode="decimal" placeholder="Ex.: 165"></div>
+    </div>
+    <label>Objetivo</label>
+    <select id="goal"><option>Hipertrofia</option><option>Emagrecimento</option><option>Força</option><option>Condicionamento</option><option>Saúde e qualidade de vida</option><option>Mobilidade e postura</option></select>
+    <div class="row">
+      <div><label>Nível</label><select id="level"><option>Iniciante</option><option>Intermediário</option><option>Avançado</option></select></div>
+      <div><label>Dias / semana</label><select id="days"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></div>
+    </div>
+    <h3>⚠️ Limitações — o app evita o que bate</h3>
+    <div class="grid" id="limitBox"></div>
+    <label>Detalhes das dores / limitações</label>
+    <textarea id="limits" placeholder="Ex.: dor leve no joelho direito — evitar agachamento profundo e impacto."></textarea>
+    <div class="note">⚠️ Sugestão automática não substitui sua avaliação, Jailson. Confira cada exercício — a decisão final é sempre sua. Dor durante o treino = parar.</div>
+  </section>
+
+  <section class="card screen hidden">
+    <h2>4. Plano sugerido</h2>
+    <p class="sub" id="planSub">Gerado com os equipamentos marcados, objetivo e limitações.</p>
+    <button class="btn red" id="btnGenerate">⚡ Gerar / atualizar plano</button>
+    <div id="planWhy"></div>
+    <div id="plan"></div>
+  </section>
+
+  <section class="card screen hidden">
+    <h2>5. Revisar e compartilhar</h2>
+    <p class="sub">Confira a ficha. Depois envie direto no WhatsApp do aluno e/ou compartilhe em imagem/PDF com a sua logo.</p>
+    <div class="ficha" id="ficha"></div>
+    <h3>📲 Enviar direto pro aluno</h3>
+    <label>WhatsApp do aluno (DDD + número)</label>
+    <input id="studentWhats" inputmode="tel" placeholder="Ex.: 99 99999-9999">
+    <button class="btn green" id="btnWhats">💬 Enviar no WhatsApp do aluno</button>
+    <div class="note">O botão abre o WhatsApp já na conversa do aluno, com a ficha em texto pronta. A <b>imagem/PDF</b> vai pela folha de compartilhamento abaixo — o WhatsApp não aceita anexo automático por link.</div>
+    <button class="btn dark" id="btnSaveStudent">💾 Salvar aluno na pasta</button>
+    <h3>📁 Pasta de alunos</h3>
+    <div id="students"></div>
+    <button class="btn green" id="btnShareImg">🖼️ Compartilhar ficha em imagem</button>
+    <button class="btn dark" id="btnSharePdf">📄 Compartilhar / baixar PDF</button>
+    <button class="btn dark" id="btnCopy">📋 Copiar ficha em texto</button>
+  </section>
+
+  <section class="card screen hidden">
+    <h2>6. 🏠 Treino em casa</h2>
+    <p class="sub">Aluno não pôde ir à academia hoje? Plano alternativo com o que ele tem em casa — incluindo calistenia (peso do corpo).</p>
+    <h3>O que ele tem em casa?</h3>
+    <div class="grid" id="homeItems"></div>
+    <button class="btn red" id="btnHome">⚡ Gerar treino em casa</button>
+    <div id="homeWhy"></div>
+    <div id="homePlan"></div>
+    <div class="note">⚠️ Respeita as limitações marcadas na etapa 3. Dor = parar e avisar o personal.</div>
+    <button class="btn green" id="btnShareHomeImg">🖼️ Compartilhar em imagem</button>
+    <button class="btn dark" id="btnShareHomePdf">📄 Compartilhar / baixar PDF</button>
+    <button class="btn dark" id="btnWhatsHome">💬 Enviar no WhatsApp do aluno</button>
+  </section>
+  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-1</div>
+</div>
+<footer><div class="inner">
+  <button id="back">← Voltar</button>
+  <button id="next">Próximo →</button>
+</div></footer>
+<div id="toast"></div>
+<script>
+const VERSION="jailson-treino-1";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2800)}
+const titles=["1 · Ficha","2 · Equipamentos","3 · Perfil","4 · Plano","5 · Enviar","6 · 🏠 Casa"];
+let cur=0;
+$("steps").innerHTML=titles.map((t,i)=>`<button type="button" data-go="${i}">${t}</button>`).join("");
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(+b.dataset.go));
+function go(i){
+  cur=Math.max(0,Math.min(5,i));
+  document.querySelectorAll(".screen").forEach((s,j)=>s.classList.toggle("hidden",j!==cur));
+  document.querySelectorAll("#steps button").forEach((b,j)=>b.classList.toggle("on",j===cur));
+  $("back").style.visibility=cur===0?"hidden":"visible";
+  $("next").textContent=cur===5?"✔ Concluir":"Próximo →";
+  if(cur===3&&!planData.length)generate();
+  if(cur===4){if(!planData.length)generate();renderFicha();renderStudents()}
+  if(cur===5&&!homeData.length)generateHome();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+$("back").onclick=()=>go(cur-1);
+$("next").onclick=()=>{if(cur<5)go(cur+1);else toast("Ficha pronta 💪")};
+
+/* ---------- estado do aluno ---------- */
+let student={nome:"",idade:"",peso:"",altura:"",fone:"",objetivo:"Hipertrofia",nivel:"Intermediário",dias:3,limitsText:"",limitTags:[]};
+const LIMITS=[["joelho","Joelho"],["ombro","Ombro"],["coluna","Coluna / lombar"],["quadril","Quadril"],["tornozelo","Tornozelo"],["punho","Punho / cotovelo"],["hipertensao","Hipertensão"],["diabetes","Diabetes"],["cardiaco","Coração"],["respiratorio","Respiração / asma"]];
+$("limitBox").innerHTML=LIMITS.map(([v,l])=>`<label class="opt"><input type="checkbox" class="lim" value="${v}">${l}</label>`).join("");
+function syncProfileUI(){
+  $("pNome").value=student.nome||"";$("pIdade").value=student.idade||"";$("pFone").value=student.fone||"";
+  $("pPeso").value=student.peso||"";$("pAltura").value=student.altura||"";
+  if([...$("goal").options].some(o=>o.value===student.objetivo))$("goal").value=student.objetivo;
+  $("level").value=student.nivel||"Intermediário";$("days").value=String(student.dias||3);
+  $("limits").value=student.limitsText||"";
+  document.querySelectorAll(".lim").forEach(c=>c.checked=(student.limitTags||[]).includes(c.value));
+  if(student.fone)$("studentWhats").value=student.fone;
+  renderChips();
+}
+function readProfile(){
+  student.nome=$("pNome").value.trim();student.idade=$("pIdade").value.trim();student.fone=$("pFone").value.trim();
+  student.peso=$("pPeso").value.trim();student.altura=$("pAltura").value.trim();
+  student.objetivo=$("goal").value;student.nivel=$("level").value;student.dias=+$("days").value;
+  student.limitsText=$("limits").value.trim();
+  student.limitTags=[...document.querySelectorAll(".lim:checked")].map(c=>c.value);
+  renderChips();return student;
+}
+function imcText(){
+  const p=parseFloat(String(student.peso).replace(",",".")),a=parseFloat(String(student.altura).replace(",","."));
+  if(!p||!a)return"";
+  const v=p/Math.pow(a/100,2);return v.toFixed(1).replace(".",",");
+}
+function renderChips(){
+  const chips=[student.nome||"Aluno",student.idade?student.idade+" anos":"",imcText()?"IMC "+imcText():"",student.objetivo,student.nivel,(student.dias||3)+"x/semana"].filter(Boolean);
+  $("profileChips").innerHTML=chips.map(c=>`<span class="chip">${esc(c)}</span>`).join("");
+}
+
+/* ---------- código da ficha (formato JAILSON1) ---------- */
+function b64urlDecode(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";const bin=atob(s);const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));return new TextDecoder().decode(bytes)}
+function checksum(str){let h=0;for(let i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))>>>0;return h.toString(36)}
+function parseFichaCode(raw){
+  const m=String(raw||"").match(/JAILSON1\.([A-Za-z0-9\-_]+)\.([a-z0-9]+)/i);
+  if(!m)throw new Error("Código não encontrado. Cole o código completo da ficha (começa com JAILSON1.).");
+  if(checksum(m[1])!==m[2].toLowerCase())throw new Error("Código incompleto ou alterado — peça ao aluno para copiar de novo, inteiro.");
+  const d=JSON.parse(b64urlDecode(m[1]));
+  if(!d||d.v!==1)throw new Error("Versão de código não reconhecida.");
+  return d;
+}
+const GOAL_MAP={"Emagrecimento":"Emagrecimento","Hipertrofia":"Hipertrofia","Condicionamento físico":"Condicionamento","Saúde e qualidade de vida":"Saúde e qualidade de vida","Mobilidade e postura":"Mobilidade e postura","Força":"Força"};
+$("btnImport").onclick=()=>{
+  try{
+    const d=parseFichaCode($("code").value);
+    const obj=(d.o||[]).map(x=>String(x).replace(/^[^\p{L}]+/u,"").trim());
+    student={nome:d.n||"",idade:d.i||"",peso:d.p||"",altura:d.a||"",fone:d.f||"",
+      objetivo:GOAL_MAP[obj[0]]||"Hipertrofia",
+      nivel:d.t==="Sim"?"Intermediário":(d.t==="Já treinei antes"?"Iniciante":"Iniciante"),
+      dias:parseInt(d.d)||3,limitsText:d.l||"",limitTags:d.g||[]};
+    syncProfileUI();
+    $("importMsg").innerHTML=`<div class="ok">✅ <b>Ficha importada</b><br>${esc(student.nome)}${student.idade?" · "+esc(student.idade)+" anos":""}${student.peso?" · "+esc(student.peso)+" kg":""}${imcText()?" · IMC "+imcText():""}<br>Objetivo: ${esc(student.objetivo)} · ${student.dias}x/semana${student.limitsText?"<br>⚠️ "+esc(student.limitsText):""}</div>`;
+    toast("Ficha importada ✅");setTimeout(()=>go(1),900);
+  }catch(e){$("importMsg").innerHTML=`<div class="errbox">⚠️ ${esc(e.message)}</div>`}
+};
+$("btnManual").onclick=()=>{readProfile();go(2)};
+$("fileFicha").addEventListener("change",e=>{
+  const f=e.target.files[0];if(!f)return;
+  if(f.type.startsWith("image/")){const img=$("filePreview");img.src=URL.createObjectURL(f);img.style.display="block"}
+  $("importMsg").innerHTML=`<div class="ok">📄 Arquivo recebido: <b>${esc(f.name)}</b><br>Confira os dados dele e complete na etapa 3 (a leitura automática pode errar).</div>`;
+});
+
+/* ---------- equipamentos ---------- */
+const catalog={
+ "Pesos livres":["Halteres","Barra e anilhas","Banco reto","Banco inclinável","Kettlebell","Barra W"],
+ "Máquinas":["Leg press","Hack machine","Cadeira extensora","Mesa flexora","Cadeira flexora","Supino máquina","Peck deck / voador","Puxada alta (pulley)","Remada máquina","Cadeira abdutora","Cadeira adutora","Panturrilha máquina","Smith machine","Graviton / barra assistida"],
+ "Cabos e polias":["Crossover / polia dupla","Polia baixa"],
+ "Cardio":["Esteira","Bicicleta ergométrica","Elíptico","Escada / simulador","Remo ergômetro"],
+ "Corpo livre / acessórios":["Colchonete","Elástico / miniband","Barra fixa","TRX / fita suspensa","Bola suíça","Corda naval","Step / caixote"]
+};
+const DEFAULT_GYMS={"Academia completa (exemplo)":["Halteres","Barra e anilhas","Banco reto","Banco inclinável","Leg press","Cadeira extensora","Mesa flexora","Supino máquina","Puxada alta (pulley)","Remada máquina","Crossover / polia dupla","Polia baixa","Esteira","Bicicleta ergométrica","Colchonete","Cadeira abdutora","Panturrilha máquina"],
+"Treino em casa":["Halteres","Elástico / miniband","Colchonete"]};
+function loadGyms(){try{return JSON.parse(localStorage.getItem("jailsonTreinoAcademias")||"null")||{...DEFAULT_GYMS}}catch(e){return{...DEFAULT_GYMS}}}
+function saveGyms(g){try{localStorage.setItem("jailsonTreinoAcademias",JSON.stringify(g))}catch(e){}}
+let gyms=loadGyms(),customEquip=[];
+function renderGymOptions(sel){
+  $("gymSel").innerHTML=Object.keys(gyms).map(n=>`<option ${n===sel?"selected":""}>${esc(n)}</option>`).join("")+`<option value="__nova">+ Nova academia (lista vazia)</option>`;
+}
+function renderEquip(markedList){
+  const marked=new Set(markedList||markedEquip());
+  let h="";
+  for(const[cat,items]of Object.entries(catalog)){
+    h+=`<h3>${cat}</h3><div class="grid">`+items.map(i=>`<label class="opt"><input type="checkbox" class="eq" value="${esc(i)}" ${marked.has(i)?"checked":""}>${esc(i)}</label>`).join("")+"</div>";
+  }
+  if(customEquip.length)h+="<h3>Descritos por você</h3><div class='grid'>"+customEquip.map(i=>`<label class="opt"><input type="checkbox" class="eq" value="${esc(i)}" ${marked.has(i)?"checked":""}>${esc(i)}</label>`).join("")+"</div>";
+  $("equip").innerHTML=h;
+  document.querySelectorAll(".eq").forEach(c=>c.onchange=countEquip);countEquip();
+}
+function markedEquip(){return[...document.querySelectorAll(".eq:checked")].map(e=>e.value)}
+function countEquip(){$("equipCount").innerHTML=`🏋️ <b>${markedEquip().length} equipamentos marcados</b> — o plano só usa esses.`}
+$("gymSel").onchange=()=>{
+  const v=$("gymSel").value;
+  if(v==="__nova"){customEquip=[];renderEquip([]);$("gymName").value="";return}
+  const list=gyms[v]||[];
+  customEquip=list.filter(i=>!Object.values(catalog).flat().includes(i));
+  renderEquip(list);$("gymName").value=v;
+};
+$("btnSaveGym").onclick=()=>{
+  const name=$("gymName").value.trim();if(!name){toast("Dê um nome para a academia");return}
+  gyms[name]=markedEquip();saveGyms(gyms);renderGymOptions(name);toast("Academia salva ✅");
+};
+$("btnDelGym").onclick=()=>{
+  const v=$("gymSel").value;if(v==="__nova"||!gyms[v])return;
+  delete gyms[v];saveGyms(gyms);const first=Object.keys(gyms)[0];
+  renderGymOptions(first);if(first){$("gymSel").value=first;$("gymSel").onchange()}else renderEquip([]);
+  toast("Academia apagada");
+};
+$("btnAddCustom").onclick=()=>{
+  const v=$("customEquip").value.trim();if(!v)return;
+  if(!customEquip.includes(v))customEquip.push(v);
+  const cur=markedEquip();cur.push(v);$("customEquip").value="";renderEquip(cur);
+};
+$("photoEquip").addEventListener("change",e=>{
+  const f=e.target.files[0];if(!f)return;const img=$("photo");img.src=URL.createObjectURL(f);img.style.display="block";
+  toast("Foto carregada — marque na lista o que reconheceu");
+});
+</script>
+<script>
+/* ---------- ilustrações próprias (SVG desenhado no app) + passo a passo ---------- */
+const PATTERNS={
+ supino:{t:"Empurrar deitado",ini:"Deite no banco, pés firmes no chão, escápulas juntas e peito aberto. Pegada um pouco mais larga que os ombros.",mov:"Desça controlando até perto do peito (cotovelos ~45° do tronco) e empurre de volta sem travar os cotovelos no topo.",resp:"Inspire ao descer, expire ao empurrar.",cui:"Não quique a barra/peso no peito; punhos retos; sem tirar o quadril do banco."},
+ crucifixo:{t:"Abrir e fechar (peito)",ini:"Deitado ou em pé no cabo, cotovelos levemente flexionados e fixos, peito aberto.",mov:"Abra até sentir alongar o peito e feche abraçando, sem bater os pesos.",resp:"Inspire ao abrir, expire ao fechar.",cui:"Não transforme em supino: o ângulo do cotovelo não muda; amplitude sem dor no ombro."},
+ puxada:{t:"Puxar de cima",ini:"Sentado, tronco firme, pegada larga, peito aberto e ombros longe das orelhas.",mov:"Puxe a barra até a parte alta do peito juntando as escápulas; suba controlando até alongar.",resp:"Expire ao puxar, inspire ao voltar.",cui:"Não balance o tronco nem puxe atrás da nuca; cotovelos apontam para baixo."},
+ remada:{t:"Remar (puxar para o abdômen)",ini:"Tronco firme (inclinado ou apoiado), coluna neutra, abdômen contraído.",mov:"Puxe o peso/cabo em direção ao umbigo, cotovelos rente ao corpo; volte alongando sem arredondar as costas.",resp:"Expire ao puxar, inspire ao voltar.",cui:"Não use impulso da lombar; ombros longe das orelhas."},
+ agachamento:{t:"Agachar",ini:"Pés na largura dos ombros, pontas levemente para fora, peito aberto e abdômen firme.",mov:"Desça empurrando o quadril para trás e os joelhos na direção dos pés, até a amplitude segura; suba empurrando o chão.",resp:"Inspire ao descer, expire ao subir.",cui:"Joelhos não caem para dentro; calcanhares no chão; pare antes da dor."},
+ legpress:{t:"Empurrar com as pernas",ini:"Costas e quadril bem apoiados, pés na plataforma na largura dos ombros.",mov:"Desça controlando até ~90° (ou amplitude segura) e empurre sem travar os joelhos no final.",resp:"Inspire ao descer, expire ao empurrar.",cui:"Não tire o quadril do banco; joelhos alinhados com os pés; sem travar a articulação."},
+ extensora:{t:"Estender o joelho",ini:"Sentado, eixo da máquina alinhado ao joelho, rolo sobre a parte baixa da canela.",mov:"Estenda as pernas até quase travar, segure 1s e desça controlando.",resp:"Expire ao estender, inspire ao descer.",cui:"Sem chutar o peso; amplitude sem dor no joelho."},
+ flexora:{t:"Flexionar o joelho",ini:"Ajuste o rolo atrás do tornozelo, quadril firme no banco.",mov:"Flexione os joelhos trazendo o rolo em direção ao glúteo; volte devagar.",resp:"Expire ao flexionar, inspire ao voltar.",cui:"Não levante o quadril; movimento controlado, sem impulso."},
+ panturrilha:{t:"Elevar os calcanhares",ini:"Ponta dos pés apoiada, corpo alinhado, segure num apoio para equilibrar.",mov:"Suba o máximo que conseguir, segure 1–2s no topo e desça alongando.",resp:"Expire ao subir, inspire ao descer.",cui:"Sem quicar embaixo; amplitude completa e lenta."},
+ desenvolvimento:{t:"Empurrar acima da cabeça",ini:"Sentado ou em pé, abdômen firme, pesos na altura das orelhas, cotovelos sob os punhos.",mov:"Empurre para cima até quase estender os braços e desça controlando até a altura das orelhas.",resp:"Expire ao empurrar, inspire ao descer.",cui:"Não arqueie a lombar; se o ombro doer, reduza a amplitude/carga."},
+ elevacao:{t:"Elevar os braços",ini:"Em pé, tronco firme, cotovelos levemente flexionados, pesos ao lado do corpo.",mov:"Eleve até a altura dos ombros (como servir uma jarra) e desça devagar.",resp:"Expire ao elevar, inspire ao descer.",cui:"Não balance o corpo nem suba acima dos ombros; carga leve e técnica perfeita."},
+ rosca:{t:"Flexionar o cotovelo (bíceps)",ini:"Em pé, cotovelos colados ao tronco, punhos retos.",mov:"Flexione trazendo o peso em direção aos ombros sem mover os cotovelos; desça controlando até alongar.",resp:"Expire ao subir, inspire ao descer.",cui:"Sem balanço do tronco; não descanse o peso embaixo entre repetições."},
+ triceps:{t:"Estender o cotovelo (tríceps)",ini:"Cotovelos fixos e apontados para baixo/para trás, tronco firme.",mov:"Estenda os cotovelos até o final, segure 1s e volte controlando sem abrir os cotovelos.",resp:"Expire ao estender, inspire ao voltar.",cui:"Só o antebraço se move; ombros longe das orelhas."},
+ prancha:{t:"Prancha (core)",ini:"Antebraços no chão, cotovelos sob os ombros, corpo em linha reta da cabeça aos calcanhares.",mov:"Segure a posição contraindo abdômen e glúteos, sem deixar o quadril cair ou subir.",resp:"Respire de forma contínua e calma; nunca prenda o ar.",cui:"Se a lombar doer, apoie os joelhos e reduza o tempo."},
+ abdominal:{t:"Flexionar o tronco (abdômen)",ini:"Deitado, joelhos flexionados, mãos leves atrás da cabeça ou cruzadas no peito.",mov:"Eleve os ombros do chão enrolando o tronco, segure 1s e desça devagar.",resp:"Expire ao subir, inspire ao descer.",cui:"Não puxe o pescoço com as mãos; movimento curto e controlado."},
+ cardio:{t:"Cardio sem impacto",ini:"Postura ereta, ombros relaxados, ritmo que permita falar frases curtas.",mov:"Mantenha o ritmo constante pelo tempo combinado; aumente a inclinação/resistência antes da velocidade.",resp:"Respiração ritmada pelo nariz e boca; sem prender o ar.",cui:"Sem impacto para proteger articulações; hidrate-se; pare se sentir tontura."},
+ flexao:{t:"Flexão de braço",ini:"Mãos sob os ombros, corpo em linha reta (joelhos apoiados se precisar), abdômen firme.",mov:"Desça até o peito perto do chão (cotovelos ~45°) e empurre de volta.",resp:"Inspire ao descer, expire ao empurrar.",cui:"Quadril não cai nem sobe; pescoço alinhado, olhar para o chão."},
+ ponte:{t:"Elevação de quadril (ponte)",ini:"Deitado, joelhos flexionados, pés no chão na largura do quadril, braços ao lado do corpo.",mov:"Eleve o quadril contraindo os glúteos até alinhar joelhos-quadril-ombros; desça devagar.",resp:"Expire ao elevar, inspire ao descer.",cui:"Não arqueie a lombar no topo; empurre pelos calcanhares."},
+ afundo:{t:"Afundo (passo à frente)",ini:"Em pé, tronco ereto, mãos na cintura ou segurando apoio.",mov:"Dê um passo curto à frente, desça controlando e volte empurrando o pé da frente. Alterne as pernas.",resp:"Inspire ao descer, expire ao voltar.",cui:"Joelho da frente alinhado ao pé; passo curto se houver dor; use apoio para equilibrar."},
+ mobilidade:{t:"Mobilidade / alongamento",ini:"Posição confortável, sem forçar; aqueça antes com movimento leve.",mov:"Mova devagar até sentir alongar (sem dor), segure respirando e volte.",resp:"Respiração lenta e profunda durante todo o alongamento.",cui:"Alongar não é doer: pare no limite confortável, sem quicar."}
+};
+function patSVG(pat){
+  const c="#ff3355",w="#f5f5f5",g="#9ca3af";
+  const head=(x,y)=>`<circle cx="${x}" cy="${y}" r="7" fill="${w}"/>`;
+  const line=(x1,y1,x2,y2,col,wd)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col||w}" stroke-width="${wd||5}" stroke-linecap="round"/>`;
+  const dumb=(x,y)=>`<g stroke="${c}" stroke-width="4" stroke-linecap="round"><line x1="${x-9}" y1="${y}" x2="${x+9}" y2="${y}"/><line x1="${x-9}" y1="${y-6}" x2="${x-9}" y2="${y+6}"/><line x1="${x+9}" y1="${y-6}" x2="${x+9}" y2="${y+6}"/></g>`;
+  let body="";
+  switch(pat){
+    case "supino":case "crucifixo":
+      body=`<rect x="15" y="72" width="90" height="7" rx="3" fill="${g}"/>${head(28,60)}${line(35,64,78,64)}${line(78,64,88,82)}${line(88,82,88,96)}${line(48,64,48,38)}${dumb(48,32)}`;break;
+    case "puxada":
+      body=`${line(20,14,100,14,g,4)}${line(60,14,60,30,g,3)}${head(60,44)}${line(60,51,60,76)}${line(60,56,42,34)}${line(60,56,78,34)}${line(60,76,48,92)}${line(48,92,48,104)}${line(60,76,72,92)}${line(72,92,72,104)}`;break;
+    case "remada":
+      body=`${head(38,34)}${line(43,40,68,58)}${line(68,58,62,84)}${line(62,84,62,104)}${line(68,58,82,80)}${line(82,80,82,104)}${line(48,46,72,66)}${dumb(76,70)}`;break;
+    case "agachamento":
+      body=`${head(60,26)}${line(60,33,54,58)}${line(54,58,38,72)}${line(38,72,40,96)}${line(54,58,72,70)}${line(72,70,74,96)}${line(58,40,84,46)}${line(58,40,36,46)}`;break;
+    case "legpress":
+      body=`<rect x="82" y="18" width="9" height="66" rx="3" fill="${g}" transform="rotate(18 86 51)"/>${head(30,58)}${line(36,63,58,72)}${line(58,72,76,56)}${line(58,72,74,82)}`;break;
+    case "extensora":
+      body=`<rect x="34" y="66" width="34" height="7" rx="3" fill="${g}"/>${head(44,32)}${line(44,39,44,64)}${line(44,64,72,64)}${line(72,64,88,52)}${line(44,46,60,62)}`;break;
+    case "flexora":
+      body=`<rect x="20" y="70" width="66" height="7" rx="3" fill="${g}"/>${head(26,60)}${line(32,64,66,68)}${line(66,68,88,58)}${line(88,58,80,42)}`;break;
+    case "panturrilha":
+      body=`${head(60,22)}${line(60,29,60,58)}${line(60,36,40,50)}${line(60,36,80,50)}${line(60,58,52,84)}${line(52,84,52,100)}${line(60,58,68,84)}${line(68,84,68,100)}<rect x="38" y="102" width="44" height="6" rx="3" fill="${c}"/>`;break;
+    case "desenvolvimento":case "elevacao":
+      body=`${head(60,34)}${line(60,41,60,68)}${line(60,68,50,92)}${line(50,92,50,106)}${line(60,68,70,92)}${line(70,92,70,106)}${line(60,46,38,26)}${line(60,46,82,26)}${dumb(36,22)}${dumb(84,22)}`;break;
+    case "rosca":
+      body=`${head(60,24)}${line(60,31,60,60)}${line(60,60,50,86)}${line(50,86,50,104)}${line(60,60,70,86)}${line(70,86,70,104)}${line(60,38,46,56)}${line(46,56,52,40)}${dumb(54,36)}${line(60,38,74,56)}${line(74,56,68,40)}${dumb(66,36)}`;break;
+    case "triceps":
+      body=`${head(56,24)}${line(56,31,58,60)}${line(58,60,48,86)}${line(48,86,48,104)}${line(58,60,68,86)}${line(68,86,68,104)}${line(57,38,72,52)}${line(72,52,72,74)}${line(88,14,72,70,g,3)}`;break;
+    case "prancha":
+      body=`${head(26,58)}${line(32,62,74,72)}${line(74,72,100,88)}${line(34,64,34,86)}${line(34,86,48,86)}`;break;
+    case "abdominal":case "ponte":
+      body=`${head(28,76)}${line(34,80,62,84)}${line(62,84,78,66)}${line(78,66,84,88)}${line(40,80,54,68)}`;break;
+    case "flexao":
+      body=`${head(24,52)}${line(30,57,72,70)}${line(72,70,100,86)}${line(36,60,36,84)}${line(36,84,30,84)}`;break;
+    case "afundo":
+      body=`${head(58,22)}${line(58,29,56,54)}${line(56,54,38,68)}${line(38,68,36,94)}${line(56,54,76,62)}${line(76,62,88,84)}${line(57,36,38,48)}${line(57,36,76,48)}`;break;
+    case "cardio":
+      body=`${head(58,24)}${line(58,31,54,56)}${line(54,56,38,74)}${line(38,74,44,96)}${line(54,56,72,70)}${line(72,70,66,94)}${line(57,38,40,50)}${line(57,38,76,46)}<rect x="22" y="100" width="76" height="6" rx="3" fill="${g}"/>`;break;
+    default:
+      body=`${head(60,24)}${line(60,31,60,60)}${line(60,38,38,30)}${line(60,38,82,30)}${line(60,60,48,86)}${line(48,86,48,104)}${line(60,60,72,86)}${line(72,86,72,104)}`;
+  }
+  return `<svg viewBox="0 0 120 112" width="100%" height="100%" role="img" aria-label="${esc((PATTERNS[pat]||{}).t||"Exercício")}"><rect width="120" height="112" rx="12" fill="#1f1f1f"/>${body}</svg>`;
+}
+/* modal passo a passo */
+const modal=document.createElement("div");
+modal.style.cssText="display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:20;padding:16px;overflow:auto";
+modal.innerHTML=`<div style="max-width:520px;margin:24px auto;background:#1b1b1b;border:1px solid #444;border-radius:20px;padding:20px;color:#f5f5f5">
+<div id="mArt" style="height:210px"></div><h2 id="mTitle" style="margin:14px 0 4px"></h2>
+<div id="mMeta" style="color:#ff8fa3;font-weight:700;font-size:14px"></div><div id="mBody" style="line-height:1.55"></div>
+<button id="mClose" style="display:block;width:100%;border:0;border-radius:14px;padding:16px;font-size:16px;font-weight:800;background:linear-gradient(180deg,#ef233c,#c1121f);color:#fff;margin-top:16px;cursor:pointer">Fechar</button></div>`;
+document.body.appendChild(modal);
+modal.onclick=e=>{if(e.target===modal)modal.style.display="none"};
+$("mClose").onclick=()=>modal.style.display="none";
+function openExercise(e,scheme){
+  const p=PATTERNS[e.pat]||PATTERNS.mobilidade;
+  $("mArt").innerHTML=e.img?`<img src="${e.img}" alt="${esc(e.n)}" style="width:100%;height:100%;object-fit:contain;background:#fff;border-radius:12px">`:patSVG(e.pat);
+  $("mTitle").textContent=e.n;
+  $("mMeta").textContent=`${e.g} · usa: ${e.eq}${scheme?" · "+scheme:""}`;
+  $("mBody").innerHTML=
+   `<h3>🏁 Posição inicial</h3><p>${p.ini}</p><h3>🔁 Movimento</h3><p>${p.mov}</p>`+
+   `<h3>🌬️ Respiração</h3><p>${p.resp}</p><h3>⚠️ Cuidados / erros comuns</h3><p>${p.cui}</p>`+
+   (e.note?`<div class="note">⚠️ ${esc(e.note)}</div>`:"")+
+   `<p style="color:#bbb;font-size:13px">${e.img?"Ilustração: Everkinetic, via Wikimedia Commons, CC BY-SA 3.0 (redimensionada).":"Ilustração própria do app (referência do movimento)."} Em caso de dor, pare e avise o personal.</p>`;
+  modal.style.display="block";modal.scrollTop=0;
+}
+</script>
+<script>
+/* ---------- biblioteca de exercícios ----------
+   eq: equipamento necessário (null = peso do corpo) · avoid: limitações que excluem */
+const DB=[
+ // Peito
+ {n:"Supino reto com halteres",eq:"Halteres",g:"Peito",pat:"supino"},
+ {n:"Supino inclinado com halteres",eq:"Halteres",g:"Peito",pat:"supino",need2:"Banco inclinável"},
+ {n:"Supino reto com barra",eq:"Barra e anilhas",g:"Peito",pat:"supino",need2:"Banco reto",avoid:["ombro"]},
+ {n:"Supino máquina",eq:"Supino máquina",g:"Peito",pat:"supino"},
+ {n:"Peck deck / voador",eq:"Peck deck / voador",g:"Peito",pat:"crucifixo",avoid:["ombro"]},
+ {n:"Crucifixo no crossover",eq:"Crossover / polia dupla",g:"Peito",pat:"crucifixo"},
+ {n:"Flexão de braço",img:"exercicios/flexao.jpg",eq:null,g:"Peito",pat:"flexao",avoid:["punho"]},
+ {n:"Flexão inclinada (mãos no banco)",eq:"Banco reto",g:"Peito",pat:"flexao"},
+ // Costas
+ {n:"Puxada alta (pulley)",eq:"Puxada alta (pulley)",g:"Costas",pat:"puxada"},
+ {n:"Remada máquina",eq:"Remada máquina",g:"Costas",pat:"remada"},
+ {n:"Remada curvada com barra",eq:"Barra e anilhas",g:"Costas",pat:"remada",avoid:["coluna"]},
+ {n:"Remada unilateral com halter",eq:"Halteres",g:"Costas",pat:"remada",need2:"Banco reto"},
+ {n:"Remada baixa na polia",eq:"Polia baixa",g:"Costas",pat:"remada"},
+ {n:"Barra fixa assistida (graviton)",eq:"Graviton / barra assistida",g:"Costas",pat:"puxada"},
+ {n:"Barra fixa",eq:"Barra fixa",g:"Costas",pat:"puxada",lvl:2},
+ {n:"Remada no TRX",eq:"TRX / fita suspensa",g:"Costas",pat:"remada"},
+ {n:"Remada com elástico",eq:"Elástico / miniband",g:"Costas",pat:"remada"},
+ // Pernas
+ {n:"Leg press 45°",eq:"Leg press",g:"Pernas",pat:"legpress",note:"Amplitude controlada; não trave os joelhos."},
+ {n:"Hack machine",eq:"Hack machine",g:"Pernas",pat:"agachamento",avoid:["joelho"]},
+ {n:"Agachamento livre",img:"exercicios/agachamento.jpg",eq:"Barra e anilhas",g:"Pernas",pat:"agachamento",avoid:["joelho","coluna"],lvl:2},
+ {n:"Agachamento goblet com halter",eq:"Halteres",g:"Pernas",pat:"agachamento",avoid:["joelho"]},
+ {n:"Agachamento no smith",eq:"Smith machine",g:"Pernas",pat:"agachamento",avoid:["joelho"]},
+ {n:"Cadeira extensora",eq:"Cadeira extensora",g:"Pernas",pat:"extensora"},
+ {n:"Mesa flexora",eq:"Mesa flexora",g:"Pernas",pat:"flexora"},
+ {n:"Cadeira flexora",eq:"Cadeira flexora",g:"Pernas",pat:"flexora"},
+ {n:"Stiff com halteres",eq:"Halteres",g:"Pernas",pat:"remada",avoid:["coluna"],note:"Quadril para trás, coluna neutra; alonga posterior."},
+ {n:"Levantamento terra romeno com barra",eq:"Barra e anilhas",g:"Pernas",pat:"remada",avoid:["coluna"],lvl:2},
+ {n:"Afundo com halteres",img:"exercicios/afundo.jpg",eq:"Halteres",g:"Pernas",pat:"afundo",avoid:["joelho","tornozelo"]},
+ {n:"Cadeira abdutora",eq:"Cadeira abdutora",g:"Pernas",pat:"extensora"},
+ {n:"Cadeira adutora",eq:"Cadeira adutora",g:"Pernas",pat:"extensora"},
+ {n:"Elevação de quadril com halter",eq:"Halteres",g:"Pernas",pat:"ponte",need2:"Banco reto"},
+ {n:"Panturrilha máquina",eq:"Panturrilha máquina",g:"Pernas",pat:"panturrilha"},
+ {n:"Panturrilha em pé com halteres",img:"exercicios/panturrilha.jpg",eq:"Halteres",g:"Pernas",pat:"panturrilha"},
+ {n:"Subida no step/caixote",eq:"Step / caixote",g:"Pernas",pat:"afundo",avoid:["joelho","tornozelo"]},
+ // Ombros
+ {n:"Desenvolvimento com halteres",eq:"Halteres",g:"Ombros",pat:"desenvolvimento",avoid:["ombro"]},
+ {n:"Desenvolvimento com barra",eq:"Barra e anilhas",g:"Ombros",pat:"desenvolvimento",avoid:["ombro","coluna"],lvl:2},
+ {n:"Elevação lateral com halteres",eq:"Halteres",g:"Ombros",pat:"elevacao"},
+ {n:"Elevação frontal com halteres",eq:"Halteres",g:"Ombros",pat:"elevacao",avoid:["ombro"]},
+ {n:"Crucifixo inverso no peck deck",eq:"Peck deck / voador",g:"Ombros",pat:"crucifixo"},
+ {n:"Remada alta na polia",eq:"Polia baixa",g:"Ombros",pat:"remada",avoid:["ombro"]},
+ {n:"Encolhimento com halteres (trapézio)",eq:"Halteres",g:"Ombros",pat:"panturrilha"},
+ // Braços
+ {n:"Rosca direta com barra",eq:"Barra e anilhas",g:"Braços",pat:"rosca",avoid:["punho"]},
+ {n:"Rosca com halteres alternada",eq:"Halteres",g:"Braços",pat:"rosca"},
+ {n:"Rosca martelo com halteres",eq:"Halteres",g:"Braços",pat:"rosca"},
+ {n:"Rosca na polia baixa",eq:"Polia baixa",g:"Braços",pat:"rosca"},
+ {n:"Rosca com elástico",eq:"Elástico / miniband",g:"Braços",pat:"rosca"},
+ {n:"Tríceps na polia (corda)",eq:"Crossover / polia dupla",g:"Braços",pat:"triceps"},
+ {n:"Tríceps francês com halter",eq:"Halteres",g:"Braços",pat:"triceps",avoid:["ombro"]},
+ {n:"Tríceps banco",img:"exercicios/mergulho-cadeira.jpg",eq:"Banco reto",g:"Braços",pat:"flexao",avoid:["ombro","punho"]},
+ {n:"Tríceps coice com halter",eq:"Halteres",g:"Braços",pat:"triceps"},
+ // Core
+ {n:"Prancha abdominal",eq:"Colchonete",g:"Core",pat:"prancha"},
+ {n:"Prancha lateral",img:"exercicios/prancha-lateral.jpg",eq:"Colchonete",g:"Core",pat:"prancha"},
+ {n:"Abdominal curto no colchonete",img:"exercicios/abdominal.jpg",eq:"Colchonete",g:"Core",pat:"abdominal",avoid:["coluna"]},
+ {n:"Elevação de pernas deitado",eq:"Colchonete",g:"Core",pat:"abdominal",avoid:["coluna"]},
+ {n:"Abdominal na polia (ajoelhado)",eq:"Crossover / polia dupla",g:"Core",pat:"abdominal",avoid:["coluna","joelho"]},
+ {n:"Ponte de glúteos",eq:"Colchonete",g:"Core",pat:"ponte"},
+ {n:"Perdigueiro (bird-dog)",img:"exercicios/perdigueiro.jpg",eq:"Colchonete",g:"Core",pat:"prancha",note:"Ótimo para coluna: braço e perna opostos, quadril parado."},
+ // Cardio
+ {n:"Caminhada inclinada na esteira",eq:"Esteira",g:"Cardio",pat:"cardio",note:"Sem impacto; inclinação em vez de velocidade."},
+ {n:"Bicicleta ergométrica",eq:"Bicicleta ergométrica",g:"Cardio",pat:"cardio"},
+ {n:"Elíptico",eq:"Elíptico",g:"Cardio",pat:"cardio"},
+ {n:"Escada / simulador",eq:"Escada / simulador",g:"Cardio",pat:"cardio",avoid:["joelho"]},
+ {n:"Remo ergômetro",eq:"Remo ergômetro",g:"Cardio",pat:"remada",avoid:["coluna"]},
+ {n:"Corda naval (ondas)",eq:"Corda naval",g:"Cardio",pat:"cardio",avoid:["ombro","cardiaco"],lvl:2}
+];
+const schemes={
+ "Hipertrofia":{s:"4 × 10–12",r:"60–90s",cardio:"10–15 min"},
+ "Emagrecimento":{s:"3 × 12–15",r:"45s",cardio:"20–30 min"},
+ "Força":{s:"5 × 5",r:"2–3 min",cardio:"10 min leve"},
+ "Condicionamento":{s:"3 × 40s ativo",r:"40s",cardio:"20 min"},
+ "Saúde e qualidade de vida":{s:"3 × 10–12",r:"60s",cardio:"20 min"},
+ "Mobilidade e postura":{s:"2–3 × 10–12 leve",r:"60s",cardio:"15 min"}
+};
+const splits={
+ 2:[["A — Corpo todo",["Peito","Costas","Pernas","Core"]],["B — Corpo todo",["Ombros","Braços","Pernas","Cardio"]]],
+ 3:[["A — Peito, ombros e tríceps",["Peito","Peito","Ombros","Braços"]],["B — Costas e bíceps",["Costas","Costas","Braços","Core"]],["C — Pernas e cardio",["Pernas","Pernas","Pernas","Cardio"]]],
+ 4:[["A — Peito e tríceps",["Peito","Peito","Braços","Braços"]],["B — Costas e bíceps",["Costas","Costas","Braços","Core"]],["C — Pernas",["Pernas","Pernas","Pernas","Core"]],["D — Ombros e cardio",["Ombros","Ombros","Braços","Cardio"]]],
+ 5:[["A — Peito",["Peito","Peito","Braços"]],["B — Costas",["Costas","Costas","Core"]],["C — Pernas",["Pernas","Pernas","Pernas"]],["D — Ombros e braços",["Ombros","Ombros","Braços","Braços"]],["E — Cardio e core",["Cardio","Core","Core"]]],
+ 6:[["A — Peito e tríceps",["Peito","Peito","Braços"]],["B — Costas e bíceps",["Costas","Costas","Braços"]],["C — Pernas",["Pernas","Pernas","Pernas"]],["D — Peito e ombros",["Peito","Ombros","Ombros"]],["E — Costas e core",["Costas","Core","Core"]],["F — Pernas e cardio",["Pernas","Pernas","Cardio"]]]
+};
+let planData=[];
+function schemeText(e){
+  const sc=schemes[student.objetivo]||schemes["Hipertrofia"];
+  if(e.g==="Cardio")return sc.cardio+" · ritmo moderado";
+  const lvl=student.nivel==="Iniciante"?"2–3":student.nivel==="Avançado"?"4–5":null;
+  return (lvl?sc.s.replace(/^\d+(–\d+)?/,lvl):sc.s)+" · descanso "+sc.r;
+}
+function usable(e,eq){
+  if(e.eq&&!eq.includes(e.eq))return false;
+  if(e.need2&&!eq.includes(e.need2))return false;
+  if((e.avoid||[]).some(a=>student.limitTags.includes(a)))return false;
+  if(e.lvl===2&&student.nivel==="Iniciante")return false;
+  return true;
+}
+function pick(group,eq,used){
+  const opts=DB.filter(e=>e.g===group&&usable(e,eq)&&!used.has(e.n));
+  return opts[0]||null;
+}
+function generate(){
+  readProfile();
+  const eq=markedEquip();
+  planData=(splits[student.dias]||splits[3]).map(([name,groups])=>{
+    const used=new Set(),exs=[];
+    groups.forEach(g=>{const e=pick(g,eq,used);if(e){used.add(e.n);exs.push({...e})}});
+    return{name,exs};
+  });
+  const lim=student.limitTags.length?" · evitando: "+student.limitTags.join(", "):"";
+  $("planSub").textContent=`${student.objetivo} · ${student.nivel} · ${student.dias}x/semana · só com os ${eq.length} equipamentos marcados${lim}. Toque num exercício para ver foto/ilustração e passo a passo.`;
+  renderPlan();
+}
+function exRow(e,di,ei,home){
+  return `<div class="ex"><div style="width:74px;height:70px;flex:none;cursor:pointer" data-open="${home?"h":"p"}:${di}:${ei}">${e.img?`<img src="${e.img}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;background:#fff;border-radius:12px">`:patSVG(e.pat)}</div>
+   <div class="info" data-open="${home?"h":"p"}:${di}:${ei}" style="cursor:pointer"><b>${esc(e.n)}</b>
+   <small>${esc(schemeText(e))} · ${esc(e.eq||"peso do corpo")}${e.note?" · ⚠️ "+esc(e.note):""}<br>👆 toque para ver como executar</small></div>
+   ${home?"":`<button class="swap" data-swap="${di}:${ei}">🔁 Trocar</button>`}</div>`;
+}
+function bindExRows(){
+  document.querySelectorAll("[data-open]").forEach(el=>el.onclick=()=>{
+    const[t,di,ei]=el.dataset.open.split(":");
+    const e=t==="h"?homeData[+ei]:planData[+di].exs[+ei];
+    if(e)openExercise(e,schemeText(e));
+  });
+  document.querySelectorAll("[data-swap]").forEach(b=>b.onclick=()=>{
+    const[di,ei]=b.dataset.swap.split(":").map(Number);swapEx(di,ei);
+  });
+}
+function renderPlan(){
+  $("plan").innerHTML=planData.map((d,di)=>`<div class="day"><h3>Treino ${esc(d.name)}</h3>
+    <div class="focus">${esc(student.objetivo)} · ${esc(student.nivel)}</div>`+
+    (d.exs.length?d.exs.map((e,ei)=>exRow(e,di,ei,false)).join("")
+      :'<p class="sub">Nenhum equipamento marcado serve para este dia (ou as limitações barraram tudo) — volte à etapa 2 e marque mais aparelhos.</p>')+"</div>").join("");
+  bindExRows();
+}
+function swapEx(di,ei){
+  const curEx=planData[di].exs[ei],eq=markedEquip();
+  const inDay=new Set(planData[di].exs.map(e=>e.n));
+  const opts=DB.filter(e=>e.g===curEx.g&&e.n!==curEx.n&&usable(e,eq)&&!inDay.has(e.n));
+  if(!opts.length){toast("Sem alternativa com os equipamentos marcados/limitações");return}
+  planData[di].exs[ei]={...opts[0]};renderPlan();toast("Exercício trocado 🔁");
+}
+$("btnGenerate").onclick=generate;
+</script>
+<script>
+/* ---------- análise visível: por que este treino ---------- */
+const GOAL_WHY={
+ "Hipertrofia":"volume moderado-alto (4 séries de 10–12) e descanso de 60–90s para estimular ganho de massa",
+ "Emagrecimento":"mais repetições, descanso curto (45s) e cardio maior para elevar o gasto calórico",
+ "Força":"cargas altas com poucas repetições (5×5) e descanso longo (2–3 min) para força máxima",
+ "Condicionamento":"trabalho por tempo (40s ativo / 40s descanso) para fôlego e resistência",
+ "Saúde e qualidade de vida":"volume moderado e cardio regular, sem exagero, para saúde geral",
+ "Mobilidade e postura":"cargas leves, controle total e foco em postura e amplitude segura"};
+function whyHTML(contexto,equipTxt){
+  const lim=student.limitTags.length?student.limitTags.join(", "):"nenhuma marcada";
+  return `<div class="note" style="border-left-color:#d90429">🧠 <b>Por que este treino (${contexto})?</b><br>
+  • <b>Objetivo ${esc(student.objetivo)}:</b> ${GOAL_WHY[student.objetivo]||""}.<br>
+  • <b>Nível ${esc(student.nivel)}:</b> ${student.nivel==="Iniciante"?"menos séries e exercícios mais simples/seguros para adaptar":student.nivel==="Avançado"?"mais séries e exercícios exigentes liberados":"volume intermediário, progressão segura"}.<br>
+  • <b>${student.dias}x/semana:</b> divisão montada para ${student.dias} dias, sem repetir o mesmo grupo em dias seguidos.<br>
+  • <b>Dores/saúde da anamnese:</b> ${esc(lim)}${student.limitsText?" — "+esc(student.limitsText):""}. Exercícios que batem com isso foram <b>excluídos</b> da sugestão.<br>
+  • <b>Equipamentos:</b> ${equipTxt}.<br>
+  <span style="color:#bbb">Sugestão automática a partir da ficha — confira e ajuste, Jailson: a decisão final é sua.</span></div>`;
+}
+const _generate=generate;
+generate=function(){_generate();$("planWhy").innerHTML=whyHTML("academia","só os "+markedEquip().length+" aparelhos marcados na etapa 2")};
+$("btnGenerate").onclick=generate;
+
+/* ---------- treino em casa / calistenia ---------- */
+const homeCatalog=["Nada (só peso do corpo)","Halteres","Elástico / miniband","Cadeira firme","Mochila com peso","Colchonete / tapete","Garrafa de água cheia","Degrau / escada"];
+const homeDB=[
+ {n:"Flexão de braço (parede, joelhos ou tradicional)",img:"exercicios/flexao.jpg",need:null,g:"Peito/tríceps",pat:"flexao",avoid:["punho"]},
+ {n:"Mergulho entre cadeiras",img:"exercicios/mergulho-cadeira.jpg",need:"Cadeira firme",g:"Tríceps",pat:"flexao",avoid:["ombro","punho"]},
+ {n:"Remada com mochila",need:"Mochila com peso",g:"Costas",pat:"remada"},
+ {n:"Remada com elástico na porta",need:"Elástico / miniband",g:"Costas",pat:"remada"},
+ {n:"Remada unilateral com halter",need:"Halteres",g:"Costas",pat:"remada"},
+ {n:"Superman (extensão de tronco)",img:"exercicios/superman.jpg",need:null,g:"Costas",pat:"prancha"},
+ {n:"Agachamento até a cadeira (sentar e levantar)",img:"exercicios/agachamento.jpg",need:"Cadeira firme",g:"Pernas",pat:"agachamento",note:"Amplitude segura; a ilustração mostra a postura — em casa, sem barra."},
+ {n:"Agachamento livre parcial",need:null,g:"Pernas",pat:"agachamento",note:"Amplitude curta, sem dor no joelho."},
+ {n:"Afundo curto alternado",img:"exercicios/afundo.jpg",need:null,g:"Pernas",pat:"afundo",avoid:["joelho","tornozelo"]},
+ {n:"Elevação de quadril (ponte)",need:null,g:"Glúteos",pat:"ponte",note:"Sem impacto, ótimo para o joelho."},
+ {n:"Prancha abdominal",need:null,g:"Core",pat:"prancha"},
+ {n:"Elevação de pernas deitado (quadril)",img:"exercicios/ponte.jpg",need:null,g:"Core",pat:"abdominal",avoid:["coluna"]},
+ {n:"Elevação de panturrilha em pé",img:"exercicios/panturrilha.jpg",need:null,g:"Panturrilha",pat:"panturrilha"},
+ {n:"Subida no degrau baixo",need:"Degrau / escada",g:"Pernas",pat:"afundo",avoid:["joelho","tornozelo"]},
+ {n:"Flexão pike (ombros, quadril alto)",need:null,g:"Ombros",pat:"flexao",avoid:["ombro","punho"],note:"Quadril alto, cabeça entre os braços; amplitude curta."},
+ {n:"Desenvolvimento com halteres",need:"Halteres",g:"Ombros",pat:"desenvolvimento",avoid:["ombro"]},
+ {n:"Elevação lateral com garrafas",need:"Garrafa de água cheia",g:"Ombros",pat:"elevacao"},
+ {n:"Flexão diamante (tríceps)",img:"exercicios/flexao.jpg",need:null,g:"Braços",pat:"flexao",avoid:["punho"],note:"Mãos juntas sob o peito; joelhos apoiados se precisar."},
+ {n:"Rosca com mochila",need:"Mochila com peso",g:"Braços",pat:"rosca"},
+ {n:"Rosca com elástico",need:"Elástico / miniband",g:"Braços",pat:"rosca"},
+ {n:"Prancha lateral",img:"exercicios/prancha-lateral.jpg",need:null,g:"Core",pat:"prancha",avoid:["ombro"]},
+ {n:"Abdominal curto no tapete",img:"exercicios/abdominal.jpg",need:"Colchonete / tapete",g:"Core",pat:"abdominal",avoid:["coluna"]},
+ {n:"Perdigueiro (bird-dog)",img:"exercicios/perdigueiro.jpg",need:null,g:"Core",pat:"prancha",note:"Foto: Wikimedia Commons, CC BY 2.0. Ótimo para a coluna."},
+ {n:"Marcha no lugar (sem impacto)",need:null,g:"Cardio",pat:"cardio",note:"Sem pular; protege as articulações."}
+];
+let homeData=[];
+function renderHomeItems(){
+  $("homeItems").innerHTML=homeCatalog.map(i=>`<label class="opt"><input type="checkbox" class="hi" value="${esc(i)}" ${["Nada (só peso do corpo)","Cadeira firme","Colchonete / tapete"].includes(i)?"checked":""}>${esc(i)}</label>`).join("");
+}
+function generateHome(){
+  readProfile();
+  const items=[...document.querySelectorAll(".hi:checked")].map(e=>e.value);
+  const groups=["Peito/tríceps","Costas","Pernas","Glúteos","Ombros","Braços","Core","Panturrilha","Cardio"];
+  homeData=[];
+  groups.forEach(g=>{
+    const opts=homeDB.filter(e=>e.g===g&&(!e.need||items.includes(e.need))&&!(e.avoid||[]).some(a=>student.limitTags.includes(a)));
+    if(opts.length)homeData.push({...opts[0],eq:opts[0].need||"peso do corpo"});
+  });
+  $("homeWhy").innerHTML=whyHTML("em casa, faltou à academia","calistenia + o que ele tem em casa ("+items.join(", ")+")");
+  $("homePlan").innerHTML=`<div class="day"><h3>🏠 Treino em casa — ${esc(student.nome||"Aluno")}</h3>
+    <div class="focus">${esc(student.objetivo)} · ${esc(student.nivel)} · toque num exercício para ver a imagem e o passo a passo</div>`+
+    homeData.map((e,ei)=>exRow(e,0,ei,true)).join("")+"</div>";
+  bindExRows();
+}
+$("btnHome").onclick=generateHome;
+
+/* ---------- ficha, texto, WhatsApp, pasta de alunos ---------- */
+function fichaLines(home){
+  const L=[];
+  L.push(home?"TREINO EM CASA":"FICHA DE TREINO");
+  L.push((student.nome||"Aluno")+(student.idade?" · "+student.idade+" anos":"")+(imcText()?" · IMC "+imcText():""));
+  L.push(student.objetivo+" · "+student.nivel+(home?"":" · "+student.dias+"x/semana"));
+  if(student.limitTags.length||student.limitsText)L.push("⚠️ Limitações: "+[student.limitTags.join(", "),student.limitsText].filter(Boolean).join(" — "));
+  L.push("");
+  if(home){homeData.forEach((e,i)=>L.push((i+1)+". "+e.n+" — "+schemeText(e)))}
+  else planData.forEach(d=>{L.push("Treino "+d.name);d.exs.forEach(e=>L.push("• "+e.n+" — "+schemeText(e)));L.push("")});
+  L.push("Qualquer dor, pare e avise o personal.");
+  return L;
+}
+function fichaText(home){
+  return "Olá, "+(student.nome||"").split(" ")[0]+"! 💪 "+(home?"Hoje o treino é em casa:":"Sua ficha de treino está pronta:")+"\n"+
+   fichaLines(home).join("\n")+"\nJailson Silva Personal Trainer · CREF 8406-G/MA\nForça, segurança e constância.";
+}
+function renderFicha(){
+  const sc=schemes[student.objetivo]||schemes["Hipertrofia"];
+  $("ficha").innerHTML=`<img src="logo-branca.jpg" alt="Jailson Silva Personal Trainer">
+   <div class="slog">Força, segurança e constância.</div>
+   <div style="font-size:13px;color:#555">CREF 8406-G/MA · Ficha de treino</div>
+   <h3 style="color:#111;margin:14px 0 2px">${esc(student.nome||"Aluno")}</h3>
+   <div style="font-size:14px;color:#444">${esc(student.objetivo)} · ${esc(student.nivel)} · ${student.dias}x/semana · ${sc.s} · descanso ${sc.r}</div>`+
+   planData.map(d=>`<table><tr><th colspan="2">Treino ${esc(d.name)}</th></tr>`+
+     d.exs.map(e=>`<tr><td>${esc(e.n)}</td><td style="text-align:right;color:#666">${esc(schemeText(e))}</td></tr>`).join("")+"</table>").join("")+
+   (student.limitsText||student.limitTags.length?`<p style="font-size:12px;color:#777;margin-top:12px">⚠️ ${esc([student.limitTags.join(", "),student.limitsText].filter(Boolean).join(" — "))}. Qualquer dor, pare e avise o personal.</p>`:"");
+}
+function cleanPhone(v){let d=String(v||"").replace(/\D/g,"");if(d.length===10||d.length===11)d="55"+d;return d}
+function sendWhats(home){
+  readProfile();
+  const d=cleanPhone($("studentWhats").value||student.fone);
+  if(d.length<12){toast("Confira o WhatsApp do aluno (DDD + número)");if(home)go(4);return}
+  if(home&&!homeData.length)generateHome();
+  if(!home&&!planData.length)generate();
+  window.open("https://wa.me/"+d+"?text="+encodeURIComponent(fichaText(home)),"_blank");
+}
+$("btnWhats").onclick=()=>sendWhats(false);
+$("btnWhatsHome").onclick=()=>sendWhats(true);
+$("btnCopy").onclick=async()=>{try{await navigator.clipboard.writeText(fichaText(false));toast("Ficha copiada ✅")}catch(e){toast("Não foi possível copiar")}};
+function loadStudents(){try{return JSON.parse(localStorage.getItem("jailsonTreinoAlunos")||"[]")}catch(e){return[]}}
+$("btnSaveStudent").onclick=()=>{
+  readProfile();
+  const d=cleanPhone($("studentWhats").value||student.fone);
+  if(!student.nome){toast("Informe o nome do aluno na etapa 3");return}
+  if(d.length<12){toast("Confira o WhatsApp do aluno");return}
+  let list=loadStudents().filter(a=>a.whats!==d);
+  list.unshift({nome:student.nome,whats:d,objetivo:student.objetivo,perfil:{...student}});
+  try{localStorage.setItem("jailsonTreinoAlunos",JSON.stringify(list.slice(0,100)))}catch(e){}
+  renderStudents();toast("Aluno salvo na pasta ✅");
+};
+function renderStudents(){
+  const list=loadStudents();
+  $("students").innerHTML=list.length?list.map((a,i)=>`<div class="student"><div class="info"><b>${esc(a.nome)}</b><small>${esc(a.whats)} · ${esc(a.objetivo||"")}</small></div>
+   <button class="swap" data-use="${i}">Usar</button><button class="swap" data-del="${i}">🗑️</button></div>`).join("")
+   :'<p class="sub">Nenhum aluno salvo ainda. Salve para reaproveitar perfil e WhatsApp nas próximas fichas.</p>';
+  document.querySelectorAll("[data-use]").forEach(b=>b.onclick=()=>{
+    const a=loadStudents()[+b.dataset.use];if(!a)return;
+    if(a.perfil){student={...student,...a.perfil};syncProfileUI()}
+    $("studentWhats").value=a.whats;toast("Aluno carregado: "+a.nome);window.scrollTo({top:0,behavior:"smooth"});
+  });
+  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{
+    let list=loadStudents();list.splice(+b.dataset.del,1);
+    localStorage.setItem("jailsonTreinoAlunos",JSON.stringify(list));renderStudents();
+  });
+}
+
+/* ---------- imagem/PDF da ficha no aparelho ---------- */
+function wrapText(x,text,maxW){const words=text.split(" ");const lines=[];let cur="";
+ words.forEach(w=>{const t=cur?cur+" "+w:w;if(x.measureText(t).width>maxW&&cur){lines.push(cur);cur=w}else cur=t});
+ if(cur)lines.push(cur);return lines}
+async function makeCard(home){
+  readProfile();
+  if(home&&!homeData.length)generateHome();
+  if(!home&&!planData.length)generate();
+  const text=fichaLines(home).join("\n");
+  const W=1080,pad=64,meas=document.createElement("canvas").getContext("2d");
+  meas.font="34px system-ui,sans-serif";
+  let lines=[];text.split("\n").forEach(l=>{if(!l){lines.push("");return}wrapText(meas,l,W-pad*2).forEach(w=>lines.push(w))});
+  const H=Math.max(1400,700+lines.length*46);
+  const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+  x.fillStyle="#0a0a0a";x.fillRect(0,0,W,H);
+  x.fillStyle="#ffffff";x.beginPath();x.roundRect(24,430,W-48,H-454,28);x.fill();
+  try{const img=new Image();img.src="logo-branca.jpg";await img.decode();
+    const lw=760,lh=lw*579/1080;x.fillStyle="#fff";x.beginPath();x.roundRect((W-lw-40)/2,14,lw+40,400,24);x.fill();
+    x.drawImage(img,(W-lw)/2,14+(400-lh)/2,lw,lh);}catch(e){
+    x.fillStyle="#fff";x.font="800 54px system-ui,sans-serif";x.textAlign="center";x.fillText("JAILSON SILVA",W/2,180);x.textAlign="left";}
+  x.fillStyle="#ff3355";x.font="italic 700 36px system-ui,sans-serif";x.textAlign="center";
+  x.fillText("Força, segurança e constância. · CREF 8406-G/MA",W/2,470);x.textAlign="left";
+  let y=540;
+  lines.forEach(l=>{const head=/^Treino |^FICHA|^TREINO/.test(l);x.font=(head?"800 ":"")+"34px system-ui,sans-serif";x.fillStyle=head?"#991b1b":"#1f2937";if(l)x.fillText(l,pad,y);y+=46});
+  return c;
+}
+function canvasBlob(c,type,q){return new Promise(r=>c.toBlob(r,type,q))}
+async function shareFile(blob,name,title){
+  const file=new File([blob],name,{type:blob.type});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({title,files:[file]});return true}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);return false;
+}
+function pdfFromJpeg(bytes,w,h){
+  const enc=s=>new TextEncoder().encode(s);const parts=[];let len=0;const offs=[];
+  const push=b=>{parts.push(b);len+=b.length};
+  push(enc("%PDF-1.4\n"));const pw=595,ph=Math.round(595*h/w);
+  const objs=[
+   "<< /Type /Catalog /Pages 2 0 R >>",
+   "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+   `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im 4 0 R >> >> /Contents 5 0 R >>`,
+   null,
+   null];
+  const content=`q ${pw} 0 0 ${ph} 0 0 cm /Im Do Q`;
+  for(let i=0;i<5;i++){offs[i]=len;push(enc((i+1)+" 0 obj\n"));
+    if(i===3){push(enc(`<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${bytes.length} >>\nstream\n`));push(bytes);push(enc("\nendstream"))}
+    else if(i===4){push(enc(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`))}
+    else push(enc(objs[i]));
+    push(enc("\nendobj\n"))}
+  const xref=len;let tail="xref\n0 6\n0000000000 65535 f \n";
+  offs.forEach(o=>tail+=String(o).padStart(10,"0")+" 00000 n \n");
+  tail+=`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+  push(enc(tail));
+  const out=new Uint8Array(len);let p=0;parts.forEach(b=>{out.set(b,p);p+=b.length});return out;
+}
+async function shareCard(home,pdf){
+  toast(pdf?"Gerando PDF…":"Gerando imagem…");
+  try{
+    const c=await makeCard(home);
+    if(pdf){const jpg=await canvasBlob(c,"image/jpeg",.88);const bytes=new Uint8Array(await jpg.arrayBuffer());
+      const shared=await shareFile(new Blob([pdfFromJpeg(bytes,c.width,c.height)],{type:"application/pdf"}),"ficha-treino-jailson.pdf","Ficha de treino — Jailson Silva");
+      toast(shared?"PDF pronto para enviar ✅":"PDF baixado ✅");
+    }else{const b=await canvasBlob(c,"image/png");
+      const shared=await shareFile(b,"ficha-treino-jailson.png","Ficha de treino — Jailson Silva");
+      toast(shared?"Imagem pronta para enviar ✅":"Imagem baixada ✅");}
+  }catch(e){if(e.name!=="AbortError")toast("Não foi possível gerar o arquivo")}
+}
+$("btnShareImg").onclick=()=>shareCard(false,false);
+$("btnSharePdf").onclick=()=>shareCard(false,true);
+$("btnShareHomeImg").onclick=()=>shareCard(true,false);
+$("btnShareHomePdf").onclick=()=>shareCard(true,true);
+
+/* ---------- init + PWA/atualização automática ---------- */
+renderGymOptions(Object.keys(gyms)[0]);
+if(Object.keys(gyms)[0]){$("gymSel").value=Object.keys(gyms)[0];$("gymSel").onchange()}
+else renderEquip([]);
+renderHomeItems();syncProfileUI();go(0);
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+async function checkUpdate(){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});const v=await r.json();
+ if(v.version&&v.version!==VERSION)$("updateBar").classList.add("on")}catch(e){}}
+$("btnUpdateNow").onclick=async()=>{try{const regs=await navigator.serviceWorker.getRegistrations();await Promise.all(regs.map(r=>r.update()))}catch(e){}location.reload()};
+$("btnUpdateLater").onclick=()=>$("updateBar").classList.remove("on");
+checkUpdate();document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()});
+addEventListener("online",checkUpdate);
+</script>
+</body>
+</html>

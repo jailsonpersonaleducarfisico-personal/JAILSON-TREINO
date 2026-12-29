@@ -1,0 +1,19 @@
+{
+  "name": "Jailson Treino — Gerador de Treino",
+  "short_name": "Jailson Treino",
+  "description": "Gerador de ficha de treino de Jailson Silva, Personal Trainer. Força, segurança e constância.",
+  "lang": "pt-BR",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
+  "icons": [
+    {"src": "icon-192-v7.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512-v7.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512-v7.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "id": "./",
+  "categories": ["health", "fitness"]
+}
