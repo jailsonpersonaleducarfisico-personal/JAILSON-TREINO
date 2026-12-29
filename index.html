@@ -187,11 +187,11 @@ footer button{flex:1;border:0;border-radius:14px;padding:15px;font-size:16px;fon
     <label>WhatsApp do aluno (DDD + número)</label>
     <input id="studentWhats" inputmode="tel" placeholder="Ex.: 99 99999-9999">
     <button class="btn green" id="btnWhats">💬 Enviar no WhatsApp do aluno</button>
-    <div class="note">O botão abre o WhatsApp já na conversa do aluno, com a ficha em texto pronta. A <b>imagem/PDF</b> vai pela folha de compartilhamento abaixo — o WhatsApp não aceita anexo automático por link.</div>
+    <div class="note">O botão abre o WhatsApp já na conversa do aluno, com a ficha em texto pronta. A <b>imagem/PDF com foto de cada exercício</b> vai pela folha de compartilhamento abaixo — o WhatsApp não aceita anexo automático por link.</div>
     <button class="btn dark" id="btnSaveStudent">💾 Salvar aluno na pasta</button>
     <h3>📁 Pasta de alunos</h3>
     <div id="students"></div>
-    <button class="btn green" id="btnShareImg">🖼️ Compartilhar ficha em imagem</button>
+    <button class="btn green" id="btnShareImg">🖼️ Compartilhar ficha em imagem com fotos</button>
     <button class="btn dark" id="btnSharePdf">📄 Compartilhar / baixar PDF</button>
     <button class="btn dark" id="btnCopy">📋 Copiar ficha em texto</button>
   </section>
@@ -206,11 +206,11 @@ footer button{flex:1;border:0;border-radius:14px;padding:15px;font-size:16px;fon
     <div id="homeWhy"></div>
     <div id="homePlan"></div>
     <div class="note">⚠️ Respeita as limitações marcadas na etapa 3. Dor = parar e avisar o personal.</div>
-    <button class="btn green" id="btnShareHomeImg">🖼️ Compartilhar em imagem</button>
+    <button class="btn green" id="btnShareHomeImg">🖼️ Compartilhar em imagem com fotos</button>
     <button class="btn dark" id="btnShareHomePdf">📄 Compartilhar / baixar PDF</button>
     <button class="btn dark" id="btnWhatsHome">💬 Enviar no WhatsApp do aluno</button>
   </section>
-  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-5</div>
+  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-6</div>
 </div>
 <footer><div class="inner">
   <button id="back">← Voltar</button>
@@ -218,7 +218,7 @@ footer button{flex:1;border:0;border-radius:14px;padding:15px;font-size:16px;fon
 </div></footer>
 <div id="toast"></div>
 <script>
-const VERSION="jailson-treino-5";
+const VERSION="jailson-treino-6";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2800)}
@@ -923,67 +923,268 @@ function renderStudents(){
 function wrapText(x,text,maxW){const words=text.split(" ");const lines=[];let cur="";
  words.forEach(w=>{const t=cur?cur+" "+w:w;if(x.measureText(t).width>maxW&&cur){lines.push(cur);cur=w}else cur=t});
  if(cur)lines.push(cur);return lines}
-async function makeCard(home){
+const cardImageCache=new Map();
+function loadCardImage(src){
+  if(!src)return Promise.resolve(null);
+  if(!cardImageCache.has(src))cardImageCache.set(src,new Promise(resolve=>{
+    const img=new Image();
+    img.onload=()=>resolve(img);
+    img.onerror=()=>resolve(null);
+    img.src=src;
+    if(img.decode)img.decode().then(()=>resolve(img)).catch(()=>{});
+  }));
+  return cardImageCache.get(src);
+}
+function rr(x,px,py,w,h,r){
+  x.beginPath();
+  if(x.roundRect)x.roundRect(px,py,w,h,r);
+  else x.rect(px,py,w,h);
+}
+function drawCover(x,img,px,py,w,h){
+  const scale=Math.max(w/img.naturalWidth,h/img.naturalHeight);
+  const sw=w/scale,sh=h/scale;
+  const sx=(img.naturalWidth-sw)/2,sy=(img.naturalHeight-sh)/2;
+  x.drawImage(img,sx,sy,sw,sh,px,py,w,h);
+}
+function fichaSections(home){
+  if(home)return[{title:"🏠 Treino em casa",focus:student.objetivo+" · "+student.nivel,exs:homeData}];
+  return WEEK_ORDER.map(wd=>{
+    const d=planData.find(v=>v.weekday===wd);
+    if(!d)return{title:WEEK[wd][0]+" — descanso 🛌",focus:"Recuperação também faz parte do treino.",exs:[],rest:true};
+    return{title:WEEK[wd][0]+" — Treino "+d.name,focus:student.objetivo+" · "+student.nivel,exs:d.exs};
+  });
+}
+async function makeCards(home){
   readProfile();
   if(home&&!homeData.length)generateHome();
   if(!home&&!planData.length)generate();
-  const text=fichaLines(home).join("\n");
-  const W=1080,pad=64,meas=document.createElement("canvas").getContext("2d");
-  meas.font="34px system-ui,sans-serif";
-  let lines=[];text.split("\n").forEach(l=>{if(!l){lines.push("");return}wrapText(meas,l,W-pad*2).forEach(w=>lines.push(w))});
-  const H=Math.max(1400,700+lines.length*46);
-  const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
-  x.fillStyle="#0a0a0a";x.fillRect(0,0,W,H);
-  x.fillStyle="#ffffff";x.beginPath();x.roundRect(24,430,W-48,H-454,28);x.fill();
-  try{const img=new Image();img.src="logo-branca.jpg";await img.decode();
-    const lw=760,lh=lw*579/1080;x.fillStyle="#fff";x.beginPath();x.roundRect((W-lw-40)/2,14,lw+40,400,24);x.fill();
-    x.drawImage(img,(W-lw)/2,14+(400-lh)/2,lw,lh);}catch(e){
-    x.fillStyle="#fff";x.font="800 54px system-ui,sans-serif";x.textAlign="center";x.fillText("JAILSON SILVA",W/2,180);x.textAlign="left";}
-  x.fillStyle="#ff3355";x.font="italic 700 36px system-ui,sans-serif";x.textAlign="center";
-  x.fillText("Força, segurança e constância. · CREF 8406-G/MA",W/2,470);x.textAlign="left";
-  let y=540;
-  lines.forEach(l=>{const head=/^Treino |^FICHA|^TREINO/.test(l);x.font=(head?"800 ":"")+"34px system-ui,sans-serif";x.fillStyle=head?"#991b1b":"#1f2937";if(l)x.fillText(l,pad,y);y+=46});
-  return c;
+
+  const W=1080,pad=56,contentW=W-pad*2,maxBottom=2160,footerH=72;
+  const meas=document.createElement("canvas").getContext("2d");
+  const wrap=(text,font,maxW)=>{meas.font=font;return wrapText(meas,String(text||""),maxW)};
+  const title=home?"TREINO EM CASA":"FICHA DE TREINO";
+  const meta=[
+    "Aluno: "+(student.nome||"Aluno")+(student.idade?" · "+student.idade+" anos":"")+(imcText()?" · IMC "+imcText():""),
+    student.objetivo+" · "+student.nivel+(home?"":" · "+weekText())
+  ];
+  if(student.limitTags.length||student.limitsText)
+    meta.push("⚠️ Limitações: "+[student.limitTags.join(", "),student.limitsText].filter(Boolean).join(" — "));
+  const metaLines=meta.flatMap((line,i)=>wrap(line,(i===0?"800 ":"700 ")+"34px system-ui,sans-serif",contentW-48));
+  const introH=414+58+64+metaLines.length*44+34;
+
+  const sections=fichaSections(home).map(section=>({
+    ...section,
+    titleLines:wrap(section.title,"800 42px system-ui,sans-serif",contentW-300),
+    focusLines:wrap(section.focus,"700 30px system-ui,sans-serif",contentW),
+    cards:section.exs.map((e,index)=>{
+      const nameLines=wrap(e.n,"800 40px system-ui,sans-serif",contentW-48);
+      const schemeLines=wrap(schemeText(e),"800 36px system-ui,sans-serif",contentW-48);
+      const eqText="🏋️ "+(e.eq||e.need||"peso do corpo")+(e.note?"\n⚠️ "+e.note:"");
+      const eqLines=eqText.split("\n").flatMap(line=>wrap(line,"400 30px system-ui,sans-serif",contentW-48));
+      const infoH=24+nameLines.length*48+8+schemeLines.length*44+6+eqLines.length*38+24;
+      return{e,index,nameLines,schemeLines,eqLines,photoH:320,h:320+infoH};
+    })
+  }));
+  sections.forEach(section=>section.headingH=section.titleLines.length*50+section.focusLines.length*38+22);
+
+  /* Pagina sem cortar exercício: cada card inteiro fica numa página só. */
+  const pages=[];
+  let page=null;
+  const newPage=()=>{
+    page={blocks:[],y:pages.length===0?introH:150};
+    pages.push(page);
+    return page;
+  };
+  newPage();
+  sections.forEach(section=>{
+    if(section.rest){
+      const h=section.headingH+18;
+      if(page.y+h+footerH>maxBottom&&page.blocks.length)newPage();
+      page.blocks.push({type:"rest",section,y:page.y,h});
+      page.y+=h;
+      return;
+    }
+    if(!section.cards.length){
+      const h=section.headingH+58;
+      if(page.y+h+footerH>maxBottom&&page.blocks.length)newPage();
+      page.blocks.push({type:"empty",section,y:page.y,h});
+      page.y+=h;
+      return;
+    }
+    let firstInSection=true;
+    section.cards.forEach(card=>{
+      const headingH=section.headingH;
+      if(page.y+headingH+card.h+footerH>maxBottom&&page.blocks.length){
+        newPage();
+      }
+      if(!page.blocks.length||page.blocks[page.blocks.length-1].section!==section||firstInSection&&page.y===(pages.length===1?introH:150)){
+        page.blocks.push({type:"heading",section,y:page.y,h:headingH,continued:!firstInSection});
+        page.y+=headingH;
+      }
+      page.blocks.push({type:"exercise",section,card,y:page.y,h:card.h});
+      page.y+=card.h+24;
+      firstInSection=false;
+    });
+    page.y+=10;
+  });
+
+  const logo=await loadCardImage("logo-branca.jpg");
+  const exerciseImages=new Map();
+  await Promise.all([...new Set(sections.flatMap(s=>s.cards.map(c=>c.e.img).filter(Boolean)))]
+    .map(async src=>exerciseImages.set(src,await loadCardImage(src))));
+
+  return pages.map((p,pageIndex)=>{
+    const H=Math.ceil(p.y+footerH+18);
+    const c=document.createElement("canvas");c.width=W;c.height=H;
+    const x=c.getContext("2d");
+    x.fillStyle="#0a0a0a";x.fillRect(0,0,W,H);
+    x.textAlign="left";x.textBaseline="alphabetic";
+
+    if(pageIndex===0){
+      x.fillStyle="#ffffff";rr(x,24,14,W-48,400,24);x.fill();
+      if(logo){
+        const lw=760,lh=lw*logo.naturalHeight/logo.naturalWidth;
+        x.drawImage(logo,(W-lw)/2,14+(400-lh)/2,lw,lh);
+      }else{
+        x.fillStyle="#111";x.font="800 58px system-ui,sans-serif";x.textAlign="center";
+        x.fillText("JAILSON SILVA",W/2,190);
+        x.font="700 34px system-ui,sans-serif";x.fillText("PERSONAL TRAINER",W/2,244);x.textAlign="left";
+      }
+      x.fillStyle="#ff3355";x.font="italic 700 35px system-ui,sans-serif";x.textAlign="center";
+      x.fillText("Força, segurança e constância. · CREF 8406-G/MA",W/2,462);
+      x.fillStyle="#ffffff";x.font="800 46px system-ui,sans-serif";
+      x.fillText(title+" — JAILSON SILVA",W/2,526);x.textAlign="left";
+      let my=574;
+      metaLines.forEach((line,i)=>{
+        x.font=(i===0?"800 ":"700 ")+"34px system-ui,sans-serif";
+        x.fillStyle=line.startsWith("⚠️")?"#ffb703":"#f3f4f6";
+        x.fillText(line,pad,my);my+=44;
+      });
+    }else{
+      x.fillStyle="#d90429";x.fillRect(0,0,W,10);
+      x.fillStyle="#ffffff";x.font="800 38px system-ui,sans-serif";
+      x.fillText("JAILSON SILVA PERSONAL TRAINER",pad,66);
+      x.fillStyle="#ff8fa3";x.font="italic 700 30px system-ui,sans-serif";
+      x.fillText("Força, segurança e constância. · CREF 8406-G/MA",pad,110);
+    }
+
+    p.blocks.forEach(block=>{
+      const section=block.section;
+      if(block.type==="heading"||block.type==="rest"||block.type==="empty"){
+        let y=block.y+42;
+        x.fillStyle="#ffffff";x.font="800 42px system-ui,sans-serif";
+        section.titleLines.forEach((line,i)=>{
+          x.fillText(line+(block.continued&&i===section.titleLines.length-1?" (continuação)":""),pad,y);y+=50;
+        });
+        x.fillStyle="#ff8fa3";x.font="700 30px system-ui,sans-serif";
+        section.focusLines.forEach(line=>{x.fillText(line,pad,y);y+=38});
+        if(block.type==="empty"){
+          x.fillStyle="#d1d5db";x.font="400 30px system-ui,sans-serif";
+          x.fillText("Sem exercício neste dia com os equipamentos marcados.",pad,y+8);
+        }
+        return;
+      }
+      const card=block.card,e=card.e;
+      x.save();
+      rr(x,pad,block.y,contentW,card.h,24);x.clip();
+      x.fillStyle="#222222";x.fillRect(pad,block.y,contentW,card.h);
+      const img=exerciseImages.get(e.img);
+      if(img)drawCover(x,img,pad,block.y,contentW,card.photoH);
+      else{
+        x.fillStyle="#333333";x.fillRect(pad,block.y,contentW,card.photoH);
+        x.fillStyle="#ffffff";x.font="800 36px system-ui,sans-serif";x.textAlign="center";
+        x.fillText("🏋️ "+e.n,W/2,block.y+card.photoH/2);x.textAlign="left";
+      }
+      x.fillStyle="#d90429";x.beginPath();x.arc(pad+42,block.y+42,30,0,Math.PI*2);x.fill();
+      x.fillStyle="#ffffff";x.font="800 34px system-ui,sans-serif";x.textAlign="center";
+      x.fillText(String(card.index+1),pad+42,block.y+54);x.textAlign="left";
+      let y=block.y+card.photoH+24+38;
+      x.fillStyle="#ffffff";x.font="800 40px system-ui,sans-serif";
+      card.nameLines.forEach(line=>{x.fillText(line,pad+24,y);y+=48});
+      y+=8;
+      x.fillStyle="#ff8fa3";x.font="800 36px system-ui,sans-serif";
+      card.schemeLines.forEach(line=>{x.fillText(line,pad+24,y);y+=44});
+      y+=6;
+      x.fillStyle="#e5e7eb";x.font="400 30px system-ui,sans-serif";
+      card.eqLines.forEach(line=>{x.fillText(line,pad+24,y);y+=38});
+      x.restore();
+      x.strokeStyle="#3a3a3a";x.lineWidth=2;rr(x,pad,block.y,contentW,card.h,24);x.stroke();
+    });
+
+    x.fillStyle="#d1d5db";x.font="400 27px system-ui,sans-serif";
+    x.fillText("Qualquer dor, pare e avise o personal.",pad,H-34);
+    x.textAlign="right";x.fillText("Página "+(pageIndex+1)+" de "+pages.length,W-pad,H-34);x.textAlign="left";
+    return c;
+  });
 }
 function canvasBlob(c,type,q){return new Promise(r=>c.toBlob(r,type,q))}
-async function shareFile(blob,name,title){
-  const file=new File([blob],name,{type:blob.type});
-  if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({title,files:[file]});return true}
-  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href),4000);return false;
+async function shareFiles(files,title){
+  if(navigator.canShare&&navigator.canShare({files})){await navigator.share({title,files});return true}
+  for(const file of files){
+    const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;a.click();
+    await new Promise(r=>setTimeout(r,350));
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  }
+  return false;
 }
-function pdfFromJpeg(bytes,w,h){
+function pdfFromJpegs(pages){
   const enc=s=>new TextEncoder().encode(s);const parts=[];let len=0;const offs=[];
   const push=b=>{parts.push(b);len+=b.length};
-  push(enc("%PDF-1.4\n"));const pw=595,ph=Math.round(595*h/w);
-  const objs=[
-   "<< /Type /Catalog /Pages 2 0 R >>",
-   "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-   `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im 4 0 R >> >> /Contents 5 0 R >>`,
-   null,
-   null];
-  const content=`q ${pw} 0 0 ${ph} 0 0 cm /Im Do Q`;
-  for(let i=0;i<5;i++){offs[i]=len;push(enc((i+1)+" 0 obj\n"));
-    if(i===3){push(enc(`<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${bytes.length} >>\nstream\n`));push(bytes);push(enc("\nendstream"))}
-    else if(i===4){push(enc(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`))}
-    else push(enc(objs[i]));
-    push(enc("\nendobj\n"))}
-  const xref=len;let tail="xref\n0 6\n0000000000 65535 f \n";
-  offs.forEach(o=>tail+=String(o).padStart(10,"0")+" 00000 n \n");
-  tail+=`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+  const pageIds=pages.map((_,i)=>3+i*3);
+  const objects=[];
+  objects[1]="<< /Type /Catalog /Pages 2 0 R >>";
+  objects[2]="<< /Type /Pages /Kids ["+pageIds.map(id=>id+" 0 R").join(" ")+"] /Count "+pages.length+" >>";
+  pages.forEach((page,i)=>{
+    const pageId=pageIds[i],imageId=pageId+1,contentId=pageId+2;
+    const pw=595,ph=Math.round(595*page.h/page.w);
+    objects[pageId]=`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im ${imageId} 0 R >> >> /Contents ${contentId} 0 R >>`;
+    objects[imageId]={image:page};
+    const content=`q ${pw} 0 0 ${ph} 0 0 cm /Im Do Q`;
+    objects[contentId]=`<< /Length ${content.length} >>\nstream\n${content}\nendstream`;
+  });
+  push(enc("%PDF-1.4\n"));
+  const total=2+pages.length*3;
+  for(let id=1;id<=total;id++){
+    offs[id]=len;push(enc(id+" 0 obj\n"));
+    const obj=objects[id];
+    if(obj&&obj.image){
+      const page=obj.image;
+      push(enc(`<< /Type /XObject /Subtype /Image /Width ${page.w} /Height ${page.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${page.bytes.length} >>\nstream\n`));
+      push(page.bytes);push(enc("\nendstream"));
+    }else push(enc(obj));
+    push(enc("\nendobj\n"));
+  }
+  const xref=len;let tail="xref\n0 "+(total+1)+"\n0000000000 65535 f \n";
+  for(let id=1;id<=total;id++)tail+=String(offs[id]).padStart(10,"0")+" 00000 n \n";
+  tail+=`trailer\n<< /Size ${total+1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
   push(enc(tail));
-  const out=new Uint8Array(len);let p=0;parts.forEach(b=>{out.set(b,p);p+=b.length});return out;
+  const out=new Uint8Array(len);let pos=0;parts.forEach(b=>{out.set(b,pos);pos+=b.length});return out;
 }
 async function shareCard(home,pdf){
-  toast(pdf?"Gerando PDF…":"Gerando imagem…");
+  toast(pdf?"Gerando PDF com fotos…":"Gerando imagens com fotos…");
   try{
-    const c=await makeCard(home);
-    if(pdf){const jpg=await canvasBlob(c,"image/jpeg",.88);const bytes=new Uint8Array(await jpg.arrayBuffer());
-      const shared=await shareFile(new Blob([pdfFromJpeg(bytes,c.width,c.height)],{type:"application/pdf"}),"ficha-treino-jailson.pdf","Ficha de treino — Jailson Silva");
+    const cards=await makeCards(home);
+    if(pdf){
+      const pages=[];
+      for(const c of cards){
+        const jpg=await canvasBlob(c,"image/jpeg",.9);
+        pages.push({bytes:new Uint8Array(await jpg.arrayBuffer()),w:c.width,h:c.height});
+      }
+      const file=new File([new Blob([pdfFromJpegs(pages)],{type:"application/pdf"})],
+        home?"treino-em-casa-jailson.pdf":"ficha-treino-jailson.pdf",{type:"application/pdf"});
+      const shared=await shareFiles([file],"Ficha de treino — Jailson Silva");
       toast(shared?"PDF pronto para enviar ✅":"PDF baixado ✅");
-    }else{const b=await canvasBlob(c,"image/png");
-      const shared=await shareFile(b,"ficha-treino-jailson.png","Ficha de treino — Jailson Silva");
-      toast(shared?"Imagem pronta para enviar ✅":"Imagem baixada ✅");}
+    }else{
+      const files=[];
+      for(let i=0;i<cards.length;i++){
+        const blob=await canvasBlob(cards[i],"image/png");
+        const suffix=cards.length>1?"-pagina-"+(i+1):"";
+        files.push(new File([blob],(home?"treino-em-casa-jailson":"ficha-treino-jailson")+suffix+".png",{type:"image/png"}));
+      }
+      const shared=await shareFiles(files,"Ficha de treino — Jailson Silva");
+      toast(shared?(files.length>1?files.length+" imagens prontas para enviar ✅":"Imagem pronta para enviar ✅")
+        :(files.length>1?files.length+" imagens baixadas ✅":"Imagem baixada ✅"));
+    }
   }catch(e){if(e.name!=="AbortError")toast("Não foi possível gerar o arquivo")}
 }
 $("btnShareImg").onclick=()=>shareCard(false,false);
