@@ -42,3 +42,11 @@ cortesia). Redimensionadas para ~600px e otimizadas.
 - ponte-real.jpg — Polina Tankilevitch (6516221, recortada)
 - panturrilha-real.jpg — Amar Preciado (13965339)
 - remo-ergometro.jpg — Andres Ayrton (6551073)
+
+- mergulho-cadeira-real.jpg — Vitaly Gariev (23224762)
+- prancha-lateral-real.jpg — Polina Tankilevitch (6516162)
+- elevacao-pernas-real.jpg — Ali Alcántara (14591562)
+- marcha-lugar.jpg — Pavel Danilyuk (6339341)
+- flexao-pike.jpg — Vlada Karpovich (4534578)
+- rosca-elastico.jpg — Gustavo Fring (6285246)
+- superman-real.jpg — ROMAN ODINTSOV (8038634)
