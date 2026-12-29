@@ -50,9 +50,20 @@ img.preview{width:100%;border-radius:14px;margin-top:12px;display:none}
 .day{background:#141414;border:1px solid #3a3a3a;border-radius:16px;padding:14px;margin:12px 0}
 .day h3{margin:0 0 4px;color:#fff;font-size:17px}
 .focus{color:#ff8fa3;font-size:13px;font-weight:700;margin-bottom:10px}
-.ex{display:flex;gap:10px;align-items:center;background:#222;border-radius:12px;padding:11px;margin:8px 0}
-.ex .info{flex:1;min-width:0}.ex b{display:block;font-size:15px}.ex small{color:#bbb}
-.swap{border:1px solid #555;background:#111;color:#fff;border-radius:10px;padding:9px 10px;font-weight:700;cursor:pointer;white-space:nowrap}
+.ex{display:block;width:100%;background:#222;border:1px solid #333;border-radius:16px;padding:0;margin:12px 0;overflow:hidden}
+.ex .photo{width:100%;height:190px;cursor:pointer;background:#111}
+.ex .photo img{width:100%;height:100%;object-fit:cover;display:block}
+.ex .photo svg{width:100%;height:100%}
+.ex .info{padding:13px 15px 15px;cursor:pointer}
+.ex b{display:block;font-size:18px;line-height:1.25;margin-bottom:5px}
+.ex .scheme{display:block;font-size:16px;font-weight:800;color:#ff8fa3;line-height:1.35}
+.ex .eqline{display:block;font-size:14px;color:#ccc;line-height:1.4;margin-top:3px}
+.ex .tap{display:block;font-size:13px;color:#999;margin-top:7px}
+.swap{display:block;width:calc(100% - 30px);margin:0 15px 15px;border:1px solid #555;background:#111;color:#fff;border-radius:12px;padding:13px;font-size:15px;font-weight:800;cursor:pointer}
+.sug{display:flex;gap:10px;align-items:center;background:#242424;border:1px solid #3a3a3a;border-radius:14px;padding:13px;margin:8px 0;cursor:pointer;font-size:16px;text-transform:none;letter-spacing:0}
+.sug input{width:24px;height:24px;accent-color:#d90429;flex:none}
+.sug .conf{margin-left:auto;font-weight:800;color:#ff8fa3;white-space:nowrap}
+progress{width:100%;height:16px;accent-color:#d90429}
 footer{position:fixed;left:0;right:0;bottom:0;background:rgba(10,10,10,.96);border-top:1px solid #333;padding:10px 14px calc(10px + env(safe-area-inset-bottom));z-index:5}
 footer .inner{max-width:560px;margin:0 auto;display:flex;gap:10px}
 footer button{flex:1;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:800;cursor:pointer}
@@ -85,12 +96,9 @@ footer button{flex:1;border:0;border-radius:14px;padding:15px;font-size:16px;fon
 
   <section class="card screen">
     <h2>1. Importar ficha do aluno</h2>
-    <p class="sub">Cole o <b>código da ficha</b> gerado pela anamnese do aluno — os dados entram certinhos. Sem código? Envie o PDF/imagem e confira/preencha ao lado.</p>
-    <label>Código da ficha</label>
-    <textarea id="code" placeholder="Cole aqui o código que veio na ficha do aluno (começa com JAILSON1.)"></textarea>
-    <button class="btn red" id="btnImport">📥 Importar pelo código</button>
+    <p class="sub">Anexe o <b>JPEG ou PDF da ficha</b> que o aluno compartilhou — o app lê e preenche tudo automático, inclusive o WhatsApp dele.</p>
     <div id="importMsg"></div>
-    <h3>Ou envie o PDF/JPEG da ficha — o app lê e preenche</h3>
+    <h3>📎 Anexar ficha em JPEG ou PDF</h3>
     <input type="file" id="fileFicha" accept="application/pdf,image/*">
     <img id="filePreview" class="preview" alt="Ficha enviada">
     <div class="note">🔎 O app <b>lê a ficha aqui no aparelho</b> (PDF ou foto/JPEG) e preenche nome, idade, peso, altura, WhatsApp, objetivo, dias e limitações. <b>Confira antes de aceitar</b> — leitura automática pode errar. Nada sai deste aparelho.</div>
@@ -117,11 +125,14 @@ footer button{flex:1;border:0;border-radius:14px;padding:15px;font-size:16px;fon
       <input id="customEquip" placeholder="Ex.: hack machine, corda naval…">
       <button class="btn dark" id="btnAddCustom" style="flex:0 0 110px;margin-top:0">Adicionar</button>
     </div>
-    <h3>📷 Foto dos aparelhos</h3>
-    <p class="sub">Envie uma foto: ela aparece aqui e você marca na lista o que reconheceu.</p>
+    <h3>📷 Foto dos aparelhos — reconhecimento automático</h3>
+    <p class="sub">Envie uma foto da academia e toque em reconhecer: o app sugere os aparelhos que enxergou, <b>aqui no aparelho</b> (a foto não sai daqui). Você confirma o que estiver certo.</p>
     <input type="file" id="photoEquip" accept="image/*">
     <img id="photo" class="preview" alt="Foto da academia">
-    <div class="note">🔜 <b>Etapa futura:</b> reconhecimento automático da foto. Por enquanto, a foto ajuda você a confirmar a lista marcável.</div>
+    <button class="btn red" id="btnRecognize" style="display:none">🔎 Reconhecer aparelhos na foto</button>
+    <div id="recogMsg"></div>
+    <div id="recogSug"></div>
+    <div class="note">🤖 Reconhecimento por IA no aparelho: na <b>primeira vez</b> baixa o modelo (~60 MB — prefira Wi-Fi); depois fica guardado e funciona até sem internet. Ele <b>acerta os aparelhos grandes e visíveis, mas pode errar ou não ver os escondidos</b> — confira sempre na lista. Foto de frente, bem iluminada e de um canto por vez funciona melhor.</div>
     <div id="equipCount" class="ok"></div>
   </section>
 
@@ -198,7 +209,7 @@ footer button{flex:1;border:0;border-radius:14px;padding:15px;font-size:16px;fon
     <button class="btn dark" id="btnShareHomePdf">📄 Compartilhar / baixar PDF</button>
     <button class="btn dark" id="btnWhatsHome">💬 Enviar no WhatsApp do aluno</button>
   </section>
-  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-3</div>
+  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-4</div>
 </div>
 <footer><div class="inner">
   <button id="back">← Voltar</button>
@@ -206,7 +217,7 @@ footer button{flex:1;border:0;border-radius:14px;padding:15px;font-size:16px;fon
 </div></footer>
 <div id="toast"></div>
 <script>
-const VERSION="jailson-treino-3";
+const VERSION="jailson-treino-4";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2800)}
@@ -291,31 +302,6 @@ function renderChips(){
   $("profileChips").innerHTML=chips.map(c=>`<span class="chip">${esc(c)}</span>`).join("");
 }
 
-/* ---------- código da ficha (formato JAILSON1) ---------- */
-function b64urlDecode(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";const bin=atob(s);const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));return new TextDecoder().decode(bytes)}
-function checksum(str){let h=0;for(let i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))>>>0;return h.toString(36)}
-function parseFichaCode(raw){
-  const m=String(raw||"").match(/JAILSON1\.([A-Za-z0-9\-_]+)\.([a-z0-9]+)/i);
-  if(!m)throw new Error("Código não encontrado. Cole o código completo da ficha (começa com JAILSON1.).");
-  if(checksum(m[1])!==m[2].toLowerCase())throw new Error("Código incompleto ou alterado — peça ao aluno para copiar de novo, inteiro.");
-  const d=JSON.parse(b64urlDecode(m[1]));
-  if(!d||d.v!==1)throw new Error("Versão de código não reconhecida.");
-  return d;
-}
-const GOAL_MAP={"Emagrecimento":"Emagrecimento","Hipertrofia":"Hipertrofia","Condicionamento físico":"Condicionamento","Saúde e qualidade de vida":"Saúde e qualidade de vida","Mobilidade e postura":"Mobilidade e postura","Força":"Força"};
-$("btnImport").onclick=()=>{
-  try{
-    const d=parseFichaCode($("code").value);
-    const obj=(d.o||[]).map(x=>String(x).replace(/^[^\p{L}]+/u,"").trim());
-    student={nome:d.n||"",idade:d.i||"",peso:d.p||"",altura:d.a||"",fone:d.f||"",
-      objetivo:GOAL_MAP[obj[0]]||"Hipertrofia",
-      nivel:d.t==="Sim"?"Intermediário":(d.t==="Já treinei antes"?"Iniciante":"Iniciante"),
-      dias:parseInt(d.d)||3,weekDays:DEFAULT_WEEK[parseInt(d.d)]||[1,3,5],limitsText:d.l||"",limitTags:d.g||[]};
-    syncProfileUI();
-    $("importMsg").innerHTML=`<div class="ok">✅ <b>Ficha importada</b><br>${esc(student.nome)}${student.idade?" · "+esc(student.idade)+" anos":""}${student.peso?" · "+esc(student.peso)+" kg":""}${imcText()?" · IMC "+imcText():""}<br>Objetivo: ${esc(student.objetivo)} · ${student.dias}x/semana${student.fone?`<br>📲 WhatsApp do aluno preenchido: <b>${esc(student.fone)}</b>`:""}${student.limitsText?"<br>⚠️ "+esc(student.limitsText):""}</div>`;
-    toast("Ficha importada ✅");setTimeout(()=>go(1),900);
-  }catch(e){$("importMsg").innerHTML=`<div class="errbox">⚠️ ${esc(e.message)}</div>`}
-};
 $("btnManual").onclick=()=>{readProfile();go(2)};
 /* ---------- OCR da ficha (PDF/JPEG) — roda no aparelho, só ao enviar arquivo ---------- */
 function parseFichaText(raw){
@@ -354,7 +340,7 @@ function parseFichaText(raw){
   else if(tags.length)limitsText="Detectado na ficha: "+tags.join(", ");
   return {nome,idade,peso,altura,fone,objetivo,dias,limitTags:tags,limitsText};
 }
-function loadScript(src){return new Promise((res,rej)=>{const sc=document.createElement("script");sc.src=src;sc.onload=res;sc.onerror=()=>rej(new Error("Sem internet para baixar o leitor de ficha. Use o código da ficha ou preencha manualmente."));document.head.appendChild(sc)})}
+function loadScript(src){return new Promise((res,rej)=>{const sc=document.createElement("script");sc.src=src;sc.onload=res;sc.onerror=()=>rej(new Error("Sem internet para baixar o leitor de ficha. Conecte e tente de novo, ou preencha manualmente."));document.head.appendChild(sc)})}
 async function ocrImage(blob,progress){
   if(!window.Tesseract)await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js");
   const r=await Tesseract.recognize(blob,"por",{logger:m=>{if(m.status==="recognizing text"&&progress)progress(Math.round(m.progress*100))}});
@@ -391,7 +377,7 @@ async function handleFichaFile(f){
     const text=f.type==="application/pdf"||/\.pdf$/i.test(f.name)?await pdfToText(f,prog):await ocrImage(f,prog);
     const d=parseFichaText(text);
     const found=[["Nome",d.nome],["Idade",d.idade&&d.idade+" anos"],["Peso",d.peso&&d.peso+" kg"],["Altura",d.altura&&d.altura+" cm"],["WhatsApp",d.fone],["Objetivo",d.objetivo],["Dias/semana",d.dias],["Limitações",d.limitTags.join(", ")]].filter(x=>x[1]);
-    if(!found.length)throw new Error("Não consegui ler os dados dessa ficha. Tente uma foto mais nítida/reta, use o código da ficha ou preencha manualmente na etapa 3.");
+    if(!found.length)throw new Error("Não consegui ler os dados dessa ficha. Tente uma foto mais nítida/reta ou preencha manualmente na etapa 3.");
     student={nome:d.nome||student.nome,idade:d.idade||student.idade,peso:d.peso||student.peso,altura:d.altura||student.altura,
       fone:d.fone||student.fone,objetivo:d.objetivo||student.objetivo,nivel:student.nivel,
       dias:parseInt(d.dias)||student.dias,weekDays:d.dias?(DEFAULT_WEEK[parseInt(d.dias)]||student.weekDays):student.weekDays,limitsText:d.limitsText||student.limitsText,limitTags:d.limitTags.length?d.limitTags:student.limitTags};
@@ -455,10 +441,88 @@ $("btnAddCustom").onclick=()=>{
   if(!customEquip.includes(v))customEquip.push(v);
   const cur=markedEquip();cur.push(v);$("customEquip").value="";renderEquip(cur);
 };
+/* ---------- reconhecimento de aparelhos na foto (MobileCLIP no aparelho) ---------- */
+const EQUIP_PROMPTS={
+ "Halteres":"dumbbells on a rack","Barra e anilhas":"a barbell with weight plates","Banco reto":"a flat weight bench",
+ "Banco inclinável":"an adjustable incline weight bench","Kettlebell":"a kettlebell","Barra W":"an EZ curl bar",
+ "Leg press":"a leg press machine","Hack machine":"a hack squat machine","Cadeira extensora":"a leg extension machine",
+ "Mesa flexora":"a lying leg curl machine","Cadeira flexora":"a seated leg curl machine","Supino máquina":"a chest press machine",
+ "Peck deck / voador":"a pec deck fly machine","Puxada alta (pulley)":"a lat pulldown machine","Remada máquina":"a seated row machine",
+ "Cadeira abdutora":"a hip abduction machine","Cadeira adutora":"a hip adduction machine","Panturrilha máquina":"a calf raise machine",
+ "Smith machine":"a smith machine","Graviton / barra assistida":"an assisted pull-up machine",
+ "Crossover / polia dupla":"a cable crossover machine","Polia baixa":"a low cable pulley machine",
+ "Esteira":"a treadmill","Bicicleta ergométrica":"a stationary exercise bike","Elíptico":"an elliptical machine",
+ "Escada / simulador":"a stair climber machine","Remo ergômetro":"a rowing machine",
+ "Colchonete":"a yoga exercise mat","Elástico / miniband":"resistance bands","Barra fixa":"a pull-up bar",
+ "TRX / fita suspensa":"suspension training straps","Bola suíça":"a swiss exercise ball","Corda naval":"battle ropes",
+ "Step / caixote":"an aerobic step platform"};
+let photoFile=null,clipModel=null;
 $("photoEquip").addEventListener("change",e=>{
-  const f=e.target.files[0];if(!f)return;const img=$("photo");img.src=URL.createObjectURL(f);img.style.display="block";
-  toast("Foto carregada — marque na lista o que reconheceu");
+  const f=e.target.files[0];if(!f)return;photoFile=f;
+  const img=$("photo");img.src=URL.createObjectURL(f);img.style.display="block";
+  $("btnRecognize").style.display="block";$("recogSug").innerHTML="";$("recogMsg").innerHTML="";
+  toast("Foto carregada — toque em Reconhecer");
 });
+async function loadClip(progress){
+  if(clipModel)return clipModel;
+  const T=await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.5/dist/transformers.min.js");
+  const id="Xenova/mobileclip_s0";
+  const opts={progress_callback:p=>{if(p.status==="progress"&&progress)progress(p.file||"",Math.round(p.progress||0))}};
+  const tokenizer=await T.AutoTokenizer.from_pretrained(id,opts);
+  const textModel=await T.CLIPTextModelWithProjection.from_pretrained(id,{dtype:"q8",...opts});
+  const processor=await T.AutoProcessor.from_pretrained(id,opts);
+  const visionModel=await T.CLIPVisionModelWithProjection.from_pretrained(id,{dtype:"fp16",...opts});
+  const names=Object.keys(EQUIP_PROMPTS);
+  const prompts=names.map(n=>"a photo of "+EQUIP_PROMPTS[n]+" in a gym");
+  const {text_embeds}=await textModel(tokenizer(prompts,{padding:"max_length",truncation:true}));
+  clipModel={T,processor,visionModel,names,textEmb:text_embeds.normalize().tolist()};
+  return clipModel;
+}
+$("btnRecognize").onclick=async()=>{
+  if(!photoFile)return;
+  const msg=$("recogMsg"),sug=$("recogSug");sug.innerHTML="";
+  const btn=$("btnRecognize");btn.disabled=true;btn.textContent="⏳ Reconhecendo…";
+  msg.innerHTML=`<div class="ok">🤖 Preparando o reconhecimento aqui no aparelho… <span id="clipPct"></span><br><progress id="clipBar" max="100" value="0"></progress><br><small>Na primeira vez baixa o modelo (~60 MB, prefira Wi-Fi). A foto não sai deste aparelho.</small></div>`;
+  try{
+    const prog=(file,pct)=>{const b=$("clipBar"),t=$("clipPct");if(b)b.value=pct;if(t)t.textContent=pct+"%"};
+    const m=await loadClip(prog);
+    const img=await m.T.RawImage.read(URL.createObjectURL(photoFile));
+    const w=img.width,h=img.height;
+    const crops=[[0,0,w,h],[0,0,w*0.62,h*0.62],[w*0.38,0,w,h*0.62],[0,h*0.38,w*0.62,h],[w*0.38,h*0.38,w,h]];
+    const best={};
+    for(let i=0;i<crops.length;i++){
+      const bar=$("clipBar"),t=$("clipPct");if(bar)bar.value=Math.round(i/crops.length*100);if(t)t.textContent="analisando a foto "+(i+1)+"/"+crops.length;
+      const c=crops[i];
+      const crop=(i===0)?img:await img.crop([Math.floor(c[0]),Math.floor(c[1]),Math.floor(c[2]),Math.floor(c[3])]);
+      const {image_embeds}=await m.visionModel(await m.processor(crop));
+      const emb=image_embeds.normalize().tolist()[0];
+      const sims=m.names.map((n,j)=>[n,m.T.dot(emb,m.textEmb[j])]).sort((a,b)=>b[1]-a[1]);
+      sims.slice(0,2).forEach(([n,sim])=>{if(!best[n]||sim>best[n])best[n]=sim}); /* só os 2 melhores de cada recorte: menos falso positivo */
+    }
+    const ranked=Object.entries(best).sort((a,b)=>b[1]-a[1]);
+    const conf=sim=>Math.max(5,Math.min(97,Math.round((sim-0.20)/0.10*100)));
+    const strong=ranked.filter(x=>x[1]>=0.262).slice(0,10);
+    const maybe=ranked.filter(x=>x[1]>=0.248&&x[1]<0.262).slice(0,6);
+    if(!strong.length&&!maybe.length){
+      msg.innerHTML=`<div class="errbox">🤔 Não reconheci aparelhos com segurança nessa foto. Tente uma foto mais de frente, bem iluminada e mais perto dos aparelhos — ou marque na lista acima.</div>`;
+    }else{
+      msg.innerHTML=`<div class="ok">✅ <b>Aparelhos que enxerguei na foto</b> — confira e desmarque o que estiver errado. Posso errar e posso não ver aparelho escondido/atrás de outro.</div>`;
+      const row=(x,checked)=>`<label class="sug"><input type="checkbox" class="sugEq" value="${esc(x[0])}" ${checked?"checked":""}>${esc(x[0])}<span class="conf">${conf(x[1])}%</span></label>`;
+      sug.innerHTML=(strong.length?`<h3>Prováveis</h3>`+strong.map(x=>row(x,true)).join(""):"")+
+        (maybe.length?`<h3>Talvez (confira)</h3>`+maybe.map(x=>row(x,false)).join(""):"")+
+        `<button class="btn red" id="btnApplySug">✔️ Marcar selecionados na lista</button>`;
+      $("btnApplySug").onclick=()=>{
+        const sel=[...document.querySelectorAll(".sugEq:checked")].map(e=>e.value);
+        if(!sel.length){toast("Nenhum selecionado");return}
+        const cur=new Set(markedEquip());sel.forEach(x=>cur.add(x));renderEquip([...cur]);
+        toast(sel.length+" aparelho(s) marcado(s) ✅ confira a lista");
+        $("equipCount").scrollIntoView({behavior:"smooth",block:"center"});
+      };
+    }
+  }catch(e){
+    msg.innerHTML=`<div class="errbox">⚠️ Não consegui reconhecer agora (${esc(e.message||"erro")}). ${navigator.onLine?"Tente de novo.":"Você está sem internet — na primeira vez o modelo precisa baixar."} Marque os aparelhos na lista acima, do jeito manual.</div>`;
+  }finally{btn.disabled=false;btn.textContent="🔎 Reconhecer aparelhos na foto"}
+};
 </script>
 <script>
 /* ---------- ilustrações próprias (SVG desenhado no app) + passo a passo ---------- */
@@ -532,23 +596,25 @@ function patSVG(pat){
 const modal=document.createElement("div");
 modal.style.cssText="display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:20;padding:16px;overflow:auto";
 modal.innerHTML=`<div style="max-width:520px;margin:24px auto;background:#1b1b1b;border:1px solid #444;border-radius:20px;padding:20px;color:#f5f5f5">
-<div id="mArt" style="height:210px"></div><h2 id="mTitle" style="margin:14px 0 4px"></h2>
+<div id="mArt" style="height:260px"></div><h2 id="mTitle" style="margin:14px 0 4px"></h2>
 <div id="mMeta" style="color:#ff8fa3;font-weight:700;font-size:14px"></div><div id="mBody" style="line-height:1.55"></div>
 <button id="mClose" style="display:block;width:100%;border:0;border-radius:14px;padding:16px;font-size:16px;font-weight:800;background:linear-gradient(180deg,#ef233c,#c1121f);color:#fff;margin-top:16px;cursor:pointer">Fechar</button></div>`;
 document.body.appendChild(modal);
 modal.onclick=e=>{if(e.target===modal)modal.style.display="none"};
 $("mClose").onclick=()=>modal.style.display="none";
-const PEXELS_IMGS=["supino-halteres.jpg", "supino-barra.jpg", "leg-press.jpg", "puxada-alta.jpg", "remada-halter.jpg", "crucifixo-crossover.jpg", "rosca-halteres.jpg", "elevacao-lateral.jpg", "stiff-terra.jpg", "agachamento-barra.jpg", "esteira.jpg", "bike.jpg", "flexao-real.jpg", "prancha-real.jpg", "desenvolvimento.jpg", "barra-fixa.jpg", "afundo-real.jpg", "mesa-flexora.jpg", "abdominal-real.jpg", "agachamento-casa.jpg", "ponte-real.jpg", "panturrilha-real.jpg", "remo-ergometro.jpg", "mergulho-cadeira-real.jpg", "prancha-lateral-real.jpg", "elevacao-pernas-real.jpg", "marcha-lugar.jpg", "flexao-pike.jpg", "rosca-elastico.jpg", "superman-real.jpg"];
+const PEXELS_IMGS=["cadeira-extensora.jpg","cadeira-abdutora.jpg","cadeira-adutora.jpg","encolhimento.jpg","triceps-polia.jpg","triceps-frances.jpg","triceps-coice.jpg","corda-naval.jpg","supino-halteres.jpg", "supino-barra.jpg", "leg-press.jpg", "puxada-alta.jpg", "remada-halter.jpg", "crucifixo-crossover.jpg", "rosca-halteres.jpg", "elevacao-lateral.jpg", "stiff-terra.jpg", "agachamento-barra.jpg", "esteira.jpg", "bike.jpg", "flexao-real.jpg", "prancha-real.jpg", "desenvolvimento.jpg", "barra-fixa.jpg", "afundo-real.jpg", "mesa-flexora.jpg", "abdominal-real.jpg", "agachamento-casa.jpg", "ponte-real.jpg", "panturrilha-real.jpg", "remo-ergometro.jpg", "mergulho-cadeira-real.jpg", "prancha-lateral-real.jpg", "elevacao-pernas-real.jpg", "marcha-lugar.jpg", "flexao-pike.jpg", "rosca-elastico.jpg", "superman-real.jpg"];
 function openExercise(e,scheme){
   const p=PATTERNS[e.pat]||PATTERNS.mobilidade;
-  $("mArt").innerHTML=e.img?`<img src="${e.img}" alt="${esc(e.n)}" style="width:100%;height:100%;object-fit:cover;background:#111;border-radius:12px">`:patSVG(e.pat);
+  const GIFS={"Flexão de braço":"gif-flexao.gif","Agachamento livre":"gif-agachamento.gif","Afundo com halteres":"gif-afundo.gif","Abdominal curto no colchonete":"gif-abdominal.gif","Panturrilha máquina":"gif-panturrilha.gif","Panturrilha em pé com halteres":"gif-panturrilha.gif"};
+  const gif=GIFS[e.n]||(/superman/i.test(e.n)?"gif-superman.gif":/flexão/i.test(e.n)?"gif-flexao.gif":/agachamento/i.test(e.n)?"gif-agachamento.gif":/afundo/i.test(e.n)?"gif-afundo.gif":/abdominal/i.test(e.n)?"gif-abdominal.gif":/panturrilha/i.test(e.n)?"gif-panturrilha.gif":null);
+  $("mArt").innerHTML=gif?`<img src="exercicios/${gif}" alt="${esc(e.n)} (animação)" style="width:100%;height:100%;object-fit:contain;background:#fff;border-radius:12px">`:(e.img?`<img src="${e.img}" alt="${esc(e.n)}" style="width:100%;height:100%;object-fit:cover;background:#111;border-radius:12px">`:patSVG(e.pat));
   $("mTitle").textContent=e.n;
   $("mMeta").textContent=`${e.g} · usa: ${e.eq}${scheme?" · "+scheme:""}`;
   $("mBody").innerHTML=
    `<h3>🏁 Posição inicial</h3><p>${p.ini}</p><h3>🔁 Movimento</h3><p>${p.mov}</p>`+
    `<h3>🌬️ Respiração</h3><p>${p.resp}</p><h3>⚠️ Cuidados / erros comuns</h3><p>${p.cui}</p>`+
    (e.note?`<div class="note">⚠️ ${esc(e.note)}</div>`:"")+
-   `<p style="color:#bbb;font-size:13px">${e.img?(PEXELS_IMGS.some(f=>e.img.endsWith(f))?"📷 Foto real de execução: Pexels, licença livre (sem direitos autorais).":"Ilustração: Everkinetic/Wikimedia Commons, CC BY-SA 3.0."):"Ilustração própria do app (referência do movimento)."} Em caso de dor, pare e avise o personal.</p>`;
+   `<p style="color:#bbb;font-size:13px">${gif?"🎞️ Animação de execução: Everkinetic/Wikimedia Commons, CC BY-SA 3.0.":e.img?(PEXELS_IMGS.some(f=>e.img.endsWith(f))?"📷 Foto real de execução: Pexels, licença livre (sem direitos autorais).":"Foto/ilustração: Wikimedia Commons, CC BY-SA 3.0."):"Ilustração própria do app (referência do movimento)."} Em caso de dor, pare e avise o personal.</p>`;
   modal.style.display="block";modal.scrollTop=0;
 }
 </script>
@@ -581,14 +647,14 @@ const DB=[
  {n:"Agachamento livre",img:"exercicios/agachamento-barra.jpg",eq:"Barra e anilhas",g:"Pernas",pat:"agachamento",avoid:["joelho","coluna"],lvl:2},
  {n:"Agachamento goblet com halter",img:"exercicios/agachamento-barra.jpg",eq:"Halteres",g:"Pernas",pat:"agachamento",avoid:["joelho"]},
  {n:"Agachamento no smith",img:"exercicios/agachamento-barra.jpg",eq:"Smith machine",g:"Pernas",pat:"agachamento",avoid:["joelho"]},
- {n:"Cadeira extensora",eq:"Cadeira extensora",g:"Pernas",pat:"extensora"},
+ {n:"Cadeira extensora",img:"exercicios/cadeira-extensora.jpg",eq:"Cadeira extensora",g:"Pernas",pat:"extensora"},
  {n:"Mesa flexora",img:"exercicios/mesa-flexora.jpg",eq:"Mesa flexora",g:"Pernas",pat:"flexora"},
  {n:"Cadeira flexora",img:"exercicios/mesa-flexora.jpg",eq:"Cadeira flexora",g:"Pernas",pat:"flexora"},
  {n:"Stiff com halteres",img:"exercicios/stiff-terra.jpg",eq:"Halteres",g:"Pernas",pat:"remada",avoid:["coluna"],note:"Quadril para trás, coluna neutra; alonga posterior."},
  {n:"Levantamento terra romeno com barra",img:"exercicios/stiff-terra.jpg",eq:"Barra e anilhas",g:"Pernas",pat:"remada",avoid:["coluna"],lvl:2},
  {n:"Afundo com halteres",img:"exercicios/afundo-real.jpg",eq:"Halteres",g:"Pernas",pat:"afundo",avoid:["joelho","tornozelo"]},
- {n:"Cadeira abdutora",eq:"Cadeira abdutora",g:"Pernas",pat:"extensora"},
- {n:"Cadeira adutora",eq:"Cadeira adutora",g:"Pernas",pat:"extensora"},
+ {n:"Cadeira abdutora",img:"exercicios/cadeira-abdutora.jpg",eq:"Cadeira abdutora",g:"Pernas",pat:"extensora"},
+ {n:"Cadeira adutora",img:"exercicios/cadeira-adutora.jpg",eq:"Cadeira adutora",g:"Pernas",pat:"extensora"},
  {n:"Elevação de quadril com halter",img:"exercicios/ponte-real.jpg",eq:"Halteres",g:"Pernas",pat:"ponte",need2:"Banco reto"},
  {n:"Panturrilha máquina",img:"exercicios/panturrilha-real.jpg",eq:"Panturrilha máquina",g:"Pernas",pat:"panturrilha"},
  {n:"Panturrilha em pé com halteres",img:"exercicios/panturrilha-real.jpg",eq:"Halteres",g:"Pernas",pat:"panturrilha"},
@@ -599,18 +665,18 @@ const DB=[
  {n:"Elevação lateral com halteres",img:"exercicios/elevacao-lateral.jpg",eq:"Halteres",g:"Ombros",pat:"elevacao"},
  {n:"Elevação frontal com halteres",img:"exercicios/elevacao-lateral.jpg",eq:"Halteres",g:"Ombros",pat:"elevacao",avoid:["ombro"]},
  {n:"Crucifixo inverso no peck deck",img:"exercicios/crucifixo-crossover.jpg",eq:"Peck deck / voador",g:"Ombros",pat:"crucifixo"},
- {n:"Remada alta na polia",eq:"Polia baixa",g:"Ombros",pat:"remada",avoid:["ombro"]},
- {n:"Encolhimento com halteres (trapézio)",eq:"Halteres",g:"Ombros",pat:"panturrilha"},
+ {n:"Remada alta na polia",img:"exercicios/remada-alta.jpg",eq:"Polia baixa",g:"Ombros",pat:"remada",avoid:["ombro"]},
+ {n:"Encolhimento com halteres (trapézio)",img:"exercicios/encolhimento.jpg",eq:"Halteres",g:"Ombros",pat:"panturrilha"},
  // Braços
  {n:"Rosca direta com barra",img:"exercicios/rosca-halteres.jpg",eq:"Barra e anilhas",g:"Braços",pat:"rosca",avoid:["punho"]},
  {n:"Rosca com halteres alternada",img:"exercicios/rosca-halteres.jpg",eq:"Halteres",g:"Braços",pat:"rosca"},
  {n:"Rosca martelo com halteres",img:"exercicios/rosca-halteres.jpg",eq:"Halteres",g:"Braços",pat:"rosca"},
  {n:"Rosca na polia baixa",img:"exercicios/rosca-halteres.jpg",eq:"Polia baixa",g:"Braços",pat:"rosca"},
  {n:"Rosca com elástico",img:"exercicios/rosca-halteres.jpg",eq:"Elástico / miniband",g:"Braços",pat:"rosca"},
- {n:"Tríceps na polia (corda)",eq:"Crossover / polia dupla",g:"Braços",pat:"triceps"},
- {n:"Tríceps francês com halter",eq:"Halteres",g:"Braços",pat:"triceps",avoid:["ombro"]},
+ {n:"Tríceps na polia (corda)",img:"exercicios/triceps-polia.jpg",eq:"Crossover / polia dupla",g:"Braços",pat:"triceps"},
+ {n:"Tríceps francês com halter",img:"exercicios/triceps-frances.jpg",eq:"Halteres",g:"Braços",pat:"triceps",avoid:["ombro"]},
  {n:"Tríceps banco",img:"exercicios/mergulho-cadeira-real.jpg",eq:"Banco reto",g:"Braços",pat:"flexao",avoid:["ombro","punho"]},
- {n:"Tríceps coice com halter",eq:"Halteres",g:"Braços",pat:"triceps"},
+ {n:"Tríceps coice com halter",img:"exercicios/triceps-coice.jpg",eq:"Halteres",g:"Braços",pat:"triceps"},
  // Core
  {n:"Prancha abdominal",img:"exercicios/prancha-real.jpg",eq:"Colchonete",g:"Core",pat:"prancha"},
  {n:"Prancha lateral",img:"exercicios/prancha-lateral-real.jpg",eq:"Colchonete",g:"Core",pat:"prancha"},
@@ -625,7 +691,7 @@ const DB=[
  {n:"Elíptico",img:"exercicios/bike.jpg",eq:"Elíptico",g:"Cardio",pat:"cardio"},
  {n:"Escada / simulador",img:"exercicios/esteira.jpg",eq:"Escada / simulador",g:"Cardio",pat:"cardio",avoid:["joelho"]},
  {n:"Remo ergômetro",img:"exercicios/remo-ergometro.jpg",eq:"Remo ergômetro",g:"Cardio",pat:"remada",avoid:["coluna"]},
- {n:"Corda naval (ondas)",eq:"Corda naval",g:"Cardio",pat:"cardio",avoid:["ombro","cardiaco"],lvl:2}
+ {n:"Corda naval (ondas)",img:"exercicios/corda-naval.jpg",eq:"Corda naval",g:"Cardio",pat:"cardio",avoid:["ombro","cardiaco"],lvl:2}
 ];
 const schemes={
  "Hipertrofia":{s:"4 × 10–12",r:"60–90s",cardio:"10–15 min"},
@@ -676,10 +742,12 @@ function generate(){
   renderPlan();
 }
 function exRow(e,di,ei,home){
-  return `<div class="ex"><div style="width:74px;height:70px;flex:none;cursor:pointer" data-open="${home?"h":"p"}:${di}:${ei}">${e.img?`<img src="${e.img}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;background:#fff;border-radius:12px">`:patSVG(e.pat)}</div>
-   <div class="info" data-open="${home?"h":"p"}:${di}:${ei}" style="cursor:pointer"><b>${esc(e.n)}</b>
-   <small>${esc(schemeText(e))} · ${esc(e.eq||"peso do corpo")}${e.note?" · ⚠️ "+esc(e.note):""}<br>👆 toque para ver como executar</small></div>
-   ${home?"":`<button class="swap" data-swap="${di}:${ei}">🔁 Trocar</button>`}</div>`;
+  return `<div class="ex"><div class="photo" data-open="${home?"h":"p"}:${di}:${ei}">${e.img?`<img src="${e.img}" alt="${esc(e.n)}" loading="lazy">`:patSVG(e.pat)}</div>
+   <div class="info" data-open="${home?"h":"p"}:${di}:${ei}"><b>${esc(e.n)}</b>
+   <span class="scheme">${esc(schemeText(e))}</span>
+   <span class="eqline">🏋️ ${esc(e.eq||"peso do corpo")}${e.note?`<br>⚠️ ${esc(e.note)}`:""}</span>
+   <span class="tap">👆 toque para ver foto e passo a passo</span></div>
+   ${home?"":`<button class="swap" data-swap="${di}:${ei}">🔁 Trocar exercício</button>`}</div>`;
 }
 function bindExRows(){
   document.querySelectorAll("[data-open]").forEach(el=>el.onclick=()=>{

@@ -50,3 +50,34 @@ cortesia). Redimensionadas para ~600px e otimizadas.
 - flexao-pike.jpg — Vlada Karpovich (4534578)
 - rosca-elastico.jpg — Gustavo Fring (6285246)
 - superman-real.jpg — ROMAN ODINTSOV (8038634)
+
+## Fotos reais (v3) — Pexels/Wikimedia
+Mesma licença Pexels acima (uso livre, crédito por cortesia), ~600px otimizadas:
+- cadeira-extensora.jpg — RDNE Stock project (6539840)
+- cadeira-abdutora.jpg — RDNE Stock project (6539861, máquina combinada
+  "HIP ABDUCTION/ADDUCTION", almofadas por fora das coxas)
+- cadeira-adutora.jpg — RDNE Stock project (6539853, mesma máquina combinada;
+  foto mais próxima encontrada, posição de adutora não é inequívoca)
+- encolhimento.jpg — Tima Miroshnichenko (5327471, halteres ao lado do corpo;
+  mais próxima encontrada, ombros não estão visivelmente encolhidos)
+- triceps-polia.jpg — Andrea Piacquadio (3931299, corda)
+- triceps-frances.jpg — Miguel González (14623619)
+- triceps-coice.jpg — Tima Miroshnichenko (5327487, tronco inclinado apoiado
+  no banco, cotovelo flexionado junto ao corpo; mais próxima encontrada,
+  também lembra o topo da remada unilateral)
+- corda-naval.jpg — Leon Mart (1552244)
+- remada-alta.jpg — "CableMachineUprightRow.JPG", GeorgeStepanek, via
+  Wikimedia Commons, licença CC BY-SA 3.0
+  (https://creativecommons.org/licenses/by-sa/3.0/). Redimensionada.
+
+## GIFs animados de execução — Everkinetic, CC BY-SA 3.0
+GIFs em `exercicios/gif-*.gif` montados a partir dos pares de poses
+(início/fim) Everkinetic via Wikimedia Commons, licença CC BY-SA 3.0
+(https://creativecommons.org/licenses/by-sa/3.0/): alternância das duas
+poses com transição curta, redimensionados (~360px) e otimizados.
+Arquivos originais: Push-ups-1/2.png (gif-flexao.gif),
+Squats-1/2.png (gif-agachamento.gif, com barra),
+Lunges-1/2.png (gif-afundo.gif, com barra),
+Crunches-1/2.png (gif-abdominal.gif),
+Standing-calf-raises-1/2.gif (gif-panturrilha.gif, com barra),
+Supermans-1/2.png (gif-superman.gif).
