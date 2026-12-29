@@ -59,6 +59,14 @@ img.preview{width:100%;border-radius:14px;margin-top:12px;display:none}
 .ex .scheme{display:block;font-size:16px;font-weight:800;color:#ff8fa3;line-height:1.35}
 .ex .eqline{display:block;font-size:14px;color:#ccc;line-height:1.4;margin-top:3px}
 .ex .tap{display:block;font-size:13px;color:#999;margin-top:7px}
+.ex .target{display:block;font-size:14px;font-weight:800;color:#fff;margin-top:4px}
+.pop{margin-top:10px;background:#181818;border:1px solid #3a3a3a;border-radius:12px;padding:11px 12px}
+.pop h4{margin:0 0 8px;font-size:14px;color:#ff8fa3;letter-spacing:.02em}
+.pop ol{margin:0;padding:0;list-style:none;counter-reset:pop}
+.pop li{counter-increment:pop;position:relative;padding-left:34px;margin:0 0 9px;font-size:15px;line-height:1.45;color:#eee}
+.pop li:last-child{margin-bottom:0}
+.pop li::before{content:counter(pop);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:#d90429;color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}
+.pop li b{color:#fff}
 .swap{display:block;width:calc(100% - 30px);margin:0 15px 15px;border:1px solid #555;background:#111;color:#fff;border-radius:12px;padding:13px;font-size:15px;font-weight:800;cursor:pointer}
 .sug{display:flex;gap:10px;align-items:center;background:#242424;border:1px solid #3a3a3a;border-radius:14px;padding:13px;margin:8px 0;cursor:pointer;font-size:16px;text-transform:none;letter-spacing:0}
 .sug input{width:24px;height:24px;accent-color:#d90429;flex:none}
@@ -234,7 +242,7 @@ footer button{flex:1;border:0;border-radius:14px;padding:15px;font-size:16px;fon
     <button class="btn dark" id="btnShareHomePdf">📄 Compartilhar / baixar PDF</button>
     <button class="btn dark" id="btnWhatsHome">💬 Enviar no WhatsApp do aluno</button>
   </section>
-  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-12</div>
+  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-13</div>
 </div>
 <footer><div class="inner">
   <button id="back">← Voltar</button>
@@ -242,7 +250,7 @@ footer button{flex:1;border:0;border-radius:14px;padding:15px;font-size:16px;fon
 </div></footer>
 <div id="toast"></div>
 <script>
-const VERSION="jailson-treino-12";
+const VERSION="jailson-treino-13";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2800)}
@@ -457,7 +465,7 @@ const catalog={
  "Máquinas":["Leg press","Hack machine","Cadeira extensora","Mesa flexora","Cadeira flexora","Supino máquina","Peck deck / voador","Puxada alta (pulley)","Remada máquina","Cadeira abdutora","Cadeira adutora","Panturrilha máquina","Smith machine","Graviton / barra assistida"],
  "Cabos e polias":["Crossover / polia dupla","Polia baixa"],
  "Cardio":["Esteira","Bicicleta ergométrica","Elíptico","Escada / simulador","Remo ergômetro"],
- "Corpo livre / acessórios":["Colchonete","Elástico / miniband","Barra fixa","TRX / fita suspensa","Bola suíça","Corda naval","Step / caixote"]
+ "Corpo livre / acessórios":["Colchonete","Elástico / miniband","Barra fixa","TRX / fita suspensa","Bola suíça","Corda naval","Corda de pular","Step / caixote"]
 };
 const DEFAULT_GYMS={"Academia completa (exemplo)":["Halteres","Barra e anilhas","Banco reto","Banco inclinável","Leg press","Cadeira extensora","Mesa flexora","Supino máquina","Puxada alta (pulley)","Remada máquina","Crossover / polia dupla","Polia baixa","Esteira","Bicicleta ergométrica","Colchonete","Cadeira abdutora","Panturrilha máquina"],
 "Treino em casa":["Halteres","Elástico / miniband","Colchonete"]};
@@ -724,7 +732,7 @@ const EQUIP_PROMPTS={
  "Esteira":"a treadmill","Bicicleta ergométrica":"a stationary exercise bike","Elíptico":"an elliptical machine",
  "Escada / simulador":"a stair climber machine","Remo ergômetro":"a rowing machine",
  "Colchonete":"a yoga exercise mat","Elástico / miniband":"resistance bands","Barra fixa":"a pull-up bar",
- "TRX / fita suspensa":"suspension training straps","Bola suíça":"a swiss exercise ball","Corda naval":"battle ropes",
+ "TRX / fita suspensa":"suspension training straps","Bola suíça":"a swiss exercise ball","Corda naval":"battle ropes","Corda de pular":"a jump rope",
  "Step / caixote":"an aerobic step platform"};
 let photoFile=null,clipModel=null;
 $("photoEquip").addEventListener("change",e=>{
@@ -823,8 +831,40 @@ const PATTERNS={
  flexao:{t:"Flexão de braço",ini:"Mãos sob os ombros, corpo em linha reta (joelhos apoiados se precisar), abdômen firme.",mov:"Desça até o peito perto do chão (cotovelos ~45°) e empurre de volta.",resp:"Inspire ao descer, expire ao empurrar.",cui:"Quadril não cai nem sobe; pescoço alinhado, olhar para o chão."},
  ponte:{t:"Elevação de quadril (ponte)",ini:"Deitado, joelhos flexionados, pés no chão na largura do quadril, braços ao lado do corpo.",mov:"Eleve o quadril contraindo os glúteos até alinhar joelhos-quadril-ombros; desça devagar.",resp:"Expire ao elevar, inspire ao descer.",cui:"Não arqueie a lombar no topo; empurre pelos calcanhares."},
  afundo:{t:"Afundo (passo à frente)",ini:"Em pé, tronco ereto, mãos na cintura ou segurando apoio.",mov:"Dê um passo curto à frente, desça controlando e volte empurrando o pé da frente. Alterne as pernas.",resp:"Inspire ao descer, expire ao voltar.",cui:"Joelho da frente alinhado ao pé; passo curto se houver dor; use apoio para equilibrar."},
+ cordaNaval:{t:"Corda naval (ondas)",ini:"Em pé de frente para a corda, pés na largura dos ombros, joelhos levemente flexionados, quadril para trás, tronco inclinado com coluna reta e abdômen firme. Segure uma ponta em cada mão, cotovelos junto ao corpo.",mov:"Faça ondas alternadas subindo e descendo os braços com rapidez, sem soltar a corda; a onda deve chegar até a âncora. Mantenha o ritmo pelo tempo combinado.",resp:"Respiração ritmada e contínua; expire no esforço, sem prender o ar.",cui:"Não curve a lombar nem fique totalmente ereto; ombros longe das orelhas; pare se sentir dor no ombro ou tontura."},
+ pularCorda:{t:"Pular corda",ini:"Corda atrás dos calcanhares, cotovelos junto ao corpo, punhos na altura do quadril, olhar para frente e abdômen firme. Ajuste o tamanho: pisando no meio, as alças devem chegar perto das axilas.",mov:"Gire a corda com os punhos (não com os braços) e salte baixo, só o suficiente para a corda passar, aterrissando na ponta dos pés com joelhos macios.",resp:"Respiração ritmada pelo nariz e boca; sem prender o ar.",cui:"Saltos baixos e silenciosos; não dobre os joelhos demais nem caia com o calcanhar; superfície firme e espaço livre ao redor."},
+ abdutora:{t:"Abrir as pernas (abdutora)",ini:"Sentado com costas apoiadas, almofadas na parte externa das coxas, pés nos apoios e tronco firme.",mov:"Abra as pernas empurrando as almofadas para fora, segure 1s e volte devagar sem bater as placas.",resp:"Expire ao abrir, inspire ao voltar.",cui:"Não incline o tronco para ajudar; amplitude sem dor no quadril."},
+ adutora:{t:"Fechar as pernas (adutora)",ini:"Sentado com costas apoiadas, almofadas na parte interna das coxas/joelhos, abertura inicial confortável e tronco firme.",mov:"Feche as pernas apertando as almofadas uma contra a outra, segure 1s e abra devagar controlando.",resp:"Expire ao fechar, inspire ao abrir.",cui:"Não abra além do confortável na volta; sem impulso, movimento lento."},
+ encolhimento:{t:"Encolher os ombros (trapézio)",ini:"Em pé, halteres ao lado do corpo, braços estendidos, tronco ereto e olhar para frente.",mov:"Eleve os ombros em direção às orelhas, segure 1–2s no topo e desça devagar até alongar.",resp:"Expire ao subir, inspire ao descer.",cui:"Não gire os ombros nem dobre os cotovelos; só os ombros sobem e descem."},
+ stiff:{t:"Stiff / terra romeno (quadril para trás)",ini:"Em pé, pés na largura do quadril, joelhos levemente flexionados e fixos, peso junto às coxas, peito aberto e coluna reta.",mov:"Empurre o quadril para trás descendo o peso rente às pernas até sentir alongar a parte de trás da coxa; volte empurrando o quadril para frente e contraindo os glúteos.",resp:"Inspire ao descer, expire ao subir.",cui:"Coluna neutra sempre, sem arredondar; o peso não afasta do corpo; pare antes de perder a postura."},
+ elevacaoPernas:{t:"Elevar as pernas deitado",ini:"Deitado de costas, mãos sob o quadril ou ao lado do corpo, lombar encostada no chão e pernas estendidas (ou joelhos levemente flexionados).",mov:"Eleve as pernas até perto de 90° sem tirar a lombar do chão e desça devagar até quase tocar o chão.",resp:"Expire ao elevar, inspire ao descer.",cui:"Se a lombar descolar ou doer, dobre os joelhos e reduza a amplitude; sem impulso."},
+ pranchaLateral:{t:"Prancha lateral",ini:"De lado, antebraço no chão com cotovelo sob o ombro, pernas estendidas e empilhadas (ou joelhos apoiados), corpo em linha reta.",mov:"Eleve o quadril e segure a posição sem deixar o tronco girar ou cair.",resp:"Respiração contínua e calma; nunca prenda o ar.",cui:"Quadril alinhado com ombros e calcanhares; se doer o ombro, apoie os joelhos e reduza o tempo."},
+ mergulho:{t:"Mergulho no banco/cadeira/sofá",ini:"Mãos na borda do banco, cadeira firme ou sofá, dedos para frente, pernas estendidas ou joelhos flexionados, tronco perto do apoio e peito aberto.",mov:"Desça flexionando os cotovelos para trás até amplitude confortável e empurre de volta até quase estender os braços.",resp:"Inspire ao descer, expire ao empurrar.",cui:"Cotovelos apontam para trás, não para os lados; não desça além do confortável para o ombro; apoio firme que não deslize."},
+ barraFixa:{t:"Barra fixa (puxar o corpo)",ini:"Pegada firme na barra um pouco mais larga que os ombros, corpo pendurado e firme, abdômen contraído e ombros longe das orelhas.",mov:"Puxe o corpo até o queixo passar da barra (ou até onde conseguir com técnica) e desça controlando até alongar os braços.",resp:"Expire ao puxar, inspire ao descer.",cui:"Sem balançar nem chutar; se não conseguir, use graviton/elástico ou faça só a descida lenta."},
  mobilidade:{t:"Mobilidade / alongamento",ini:"Posição confortável, sem forçar; aqueça antes com movimento leve.",mov:"Mova devagar até sentir alongar (sem dor), segure respirando e volte.",resp:"Respiração lenta e profunda durante todo o alongamento.",cui:"Alongar não é doer: pare no limite confortável, sem quicar."}
 };
+/* POP do exercício: aparelho + peso + postura + execução, numerado.
+   Padrão ficha de exercício: 1 por página, foto grande mostrando
+   aparelho/corpo/braços, passos curtos junto da foto. */
+function pesoText(e){
+  if(e.g==="Cardio")return "ritmo moderado, que permita falar frases curtas";
+  if(!e.eq||e.eq==="peso do corpo")return "peso do corpo (ajuste a dificuldade pela posição)";
+  return "comece leve e anote o peso usado; o certo é completar as repetições com postura perfeita";
+}
+function exerciseSteps(e){
+  const p=PATTERNS[e.pat]||PATTERNS.mobilidade;
+  const aparelho=(e.eq||e.need||"peso do corpo");
+  return [
+    ["Aparelho e posição inicial","Use: "+aparelho+". "+p.ini],
+    ["Execução correta",p.mov],
+    ["Respiração",p.resp],
+    ["Postura e cuidados",p.cui+(e.note?" "+e.note:"")]
+  ];
+}
+function stepsHTML(e){
+  return `<div class="pop"><h4>📋 COMO FAZER — PASSO A PASSO</h4><ol>`+
+    exerciseSteps(e).map(st=>`<li><b>${st[0]}:</b> ${esc(st[1])}</li>`).join("")+`</ol></div>`;
+}
 function patSVG(pat){
   const c="#ff3355",w="#f5f5f5",g="#9ca3af";
   const head=(x,y)=>`<circle cx="${x}" cy="${y}" r="7" fill="${w}"/>`;
@@ -879,7 +919,7 @@ modal.innerHTML=`<div style="max-width:520px;margin:24px auto;background:#1b1b1b
 document.body.appendChild(modal);
 modal.onclick=e=>{if(e.target===modal)modal.style.display="none"};
 $("mClose").onclick=()=>modal.style.display="none";
-const PEXELS_IMGS=["cadeira-extensora.jpg","cadeira-abdutora.jpg","cadeira-adutora.jpg","encolhimento.jpg","triceps-polia.jpg","triceps-frances.jpg","triceps-coice.jpg","corda-naval.jpg","supino-halteres.jpg", "supino-barra.jpg", "leg-press.jpg", "puxada-alta.jpg", "remada-halter.jpg", "crucifixo-crossover.jpg", "rosca-halteres.jpg", "elevacao-lateral.jpg", "stiff-terra.jpg", "agachamento-barra.jpg", "esteira.jpg", "bike.jpg", "flexao-real.jpg", "prancha-real.jpg", "desenvolvimento.jpg", "barra-fixa.jpg", "afundo-real.jpg", "mesa-flexora.jpg", "abdominal-real.jpg", "agachamento-casa.jpg", "ponte-real.jpg", "panturrilha-real.jpg", "remo-ergometro.jpg", "mergulho-cadeira-real.jpg", "prancha-lateral-real.jpg", "elevacao-pernas-real.jpg", "marcha-lugar.jpg", "flexao-pike.jpg", "rosca-elastico.jpg", "superman-real.jpg"];
+const PEXELS_IMGS=["cadeira-extensora.jpg","cadeira-abdutora.jpg","cadeira-adutora.jpg","encolhimento.jpg","triceps-polia.jpg","triceps-frances.jpg","triceps-coice.jpg","corda-naval.jpg","pular-corda.jpg","rosca-barra.jpg","supino-halteres.jpg", "supino-barra.jpg", "leg-press.jpg", "puxada-alta.jpg", "remada-halter.jpg", "crucifixo-crossover.jpg", "rosca-halteres.jpg", "elevacao-lateral.jpg", "stiff-terra.jpg", "agachamento-barra.jpg", "esteira.jpg", "bike.jpg", "flexao-real.jpg", "prancha-real.jpg", "desenvolvimento.jpg", "barra-fixa.jpg", "afundo-real.jpg", "abdominal-real.jpg", "agachamento-casa.jpg", "ponte-real.jpg", "panturrilha-real.jpg", "remo-ergometro.jpg", "mergulho-cadeira-real.jpg", "prancha-lateral-real.jpg", "elevacao-pernas-real.jpg", "marcha-lugar.jpg", "flexao-pike.jpg", "rosca-elastico.jpg", "superman-real.jpg"];
 function openExercise(e,scheme){
   const p=PATTERNS[e.pat]||PATTERNS.mobilidade;
   const GIFS={"Flexão de braço":"gif-flexao.gif","Agachamento livre":"gif-agachamento.gif","Afundo com halteres":"gif-afundo.gif","Abdominal curto no colchonete":"gif-abdominal.gif","Panturrilha máquina":"gif-panturrilha.gif","Panturrilha em pé com halteres":"gif-panturrilha.gif"};
@@ -888,9 +928,8 @@ function openExercise(e,scheme){
   $("mTitle").textContent=e.n;
   $("mMeta").textContent=`${e.g} · usa: ${e.eq}${scheme?" · "+scheme:""}`;
   $("mBody").innerHTML=
-   `<h3>🏁 Posição inicial</h3><p>${p.ini}</p><h3>🔁 Movimento</h3><p>${p.mov}</p>`+
-   `<h3>🌬️ Respiração</h3><p>${p.resp}</p><h3>⚠️ Cuidados / erros comuns</h3><p>${p.cui}</p>`+
-   (e.note?`<div class="note">⚠️ ${esc(e.note)}</div>`:"")+
+   `<p style="margin:10px 0 0"><b>🎯 Trabalha:</b> ${esc(e.g)} · <b>🏋️ Aparelho:</b> ${esc(e.eq||e.need||"peso do corpo")}<br><b>⚖️ Peso:</b> ${esc(pesoText(e))}</p>`+
+   stepsHTML(e)+
    `<p style="color:#bbb;font-size:13px">${e.custom?"📷 Foto do seu equipamento, salva neste aparelho. Confira a execução com o aluno.":gif?"🎞️ Animação de execução: Everkinetic/Wikimedia Commons, CC BY-SA 3.0.":e.img?(PEXELS_IMGS.some(f=>e.img.endsWith(f))?"📷 Foto real de execução: Pexels, licença livre (sem direitos autorais).":"Foto/ilustração: Wikimedia Commons, CC BY-SA 3.0."):"Ilustração própria do app (referência do movimento)."} Em caso de dor, pare e avise o personal.</p>`;
   modal.style.display="block";modal.scrollTop=0;
 }
@@ -915,7 +954,7 @@ const DB=[
  {n:"Remada unilateral com halter",img:"exercicios/remada-halter.jpg",eq:"Halteres",g:"Costas",pat:"remada",need2:"Banco reto"},
  {n:"Remada baixa na polia",img:"exercicios/remada-halter.jpg",eq:"Polia baixa",g:"Costas",pat:"remada"},
  {n:"Barra fixa assistida (graviton)",img:"exercicios/puxada-alta.jpg",eq:"Graviton / barra assistida",g:"Costas",pat:"puxada"},
- {n:"Barra fixa",img:"exercicios/barra-fixa.jpg",eq:"Barra fixa",g:"Costas",pat:"puxada",lvl:2},
+ {n:"Barra fixa",img:"exercicios/barra-fixa.jpg",eq:"Barra fixa",g:"Costas",pat:"barraFixa",lvl:2},
  {n:"Remada no TRX",img:"exercicios/remada-halter.jpg",eq:"TRX / fita suspensa",g:"Costas",pat:"remada"},
  {n:"Remada com elástico",img:"exercicios/remada-halter.jpg",eq:"Elástico / miniband",g:"Costas",pat:"remada"},
  // Pernas
@@ -927,11 +966,11 @@ const DB=[
  {n:"Cadeira extensora",img:"exercicios/cadeira-extensora.jpg",eq:"Cadeira extensora",g:"Pernas",pat:"extensora"},
  {n:"Mesa flexora",img:"exercicios/mesa-flexora.jpg",eq:"Mesa flexora",g:"Pernas",pat:"flexora"},
  {n:"Cadeira flexora",img:"exercicios/mesa-flexora.jpg",eq:"Cadeira flexora",g:"Pernas",pat:"flexora"},
- {n:"Stiff com halteres",img:"exercicios/stiff-terra.jpg",eq:"Halteres",g:"Pernas",pat:"remada",avoid:["coluna"],note:"Quadril para trás, coluna neutra; alonga posterior."},
- {n:"Levantamento terra romeno com barra",img:"exercicios/stiff-terra.jpg",eq:"Barra e anilhas",g:"Pernas",pat:"remada",avoid:["coluna"],lvl:2},
+ {n:"Stiff com halteres",img:"exercicios/stiff-terra.jpg",eq:"Halteres",g:"Pernas",pat:"stiff",avoid:["coluna"],note:"Quadril para trás, coluna neutra; alonga posterior."},
+ {n:"Levantamento terra romeno com barra",img:"exercicios/stiff-terra.jpg",eq:"Barra e anilhas",g:"Pernas",pat:"stiff",avoid:["coluna"],lvl:2},
  {n:"Afundo com halteres",img:"exercicios/afundo-real.jpg",eq:"Halteres",g:"Pernas",pat:"afundo",avoid:["joelho","tornozelo"]},
- {n:"Cadeira abdutora",img:"exercicios/cadeira-abdutora.jpg",eq:"Cadeira abdutora",g:"Pernas",pat:"extensora"},
- {n:"Cadeira adutora",img:"exercicios/cadeira-adutora.jpg",eq:"Cadeira adutora",g:"Pernas",pat:"extensora"},
+ {n:"Cadeira abdutora",img:"exercicios/cadeira-abdutora.jpg",eq:"Cadeira abdutora",g:"Pernas",pat:"abdutora"},
+ {n:"Cadeira adutora",img:"exercicios/cadeira-adutora.jpg",eq:"Cadeira adutora",g:"Pernas",pat:"adutora"},
  {n:"Elevação de quadril com halter",img:"exercicios/ponte-real.jpg",eq:"Halteres",g:"Pernas",pat:"ponte",need2:"Banco reto"},
  {n:"Panturrilha máquina",img:"exercicios/panturrilha-real.jpg",eq:"Panturrilha máquina",g:"Pernas",pat:"panturrilha"},
  {n:"Panturrilha em pé com halteres",img:"exercicios/panturrilha-real.jpg",eq:"Halteres",g:"Pernas",pat:"panturrilha"},
@@ -943,22 +982,22 @@ const DB=[
  {n:"Elevação frontal com halteres",img:"exercicios/elevacao-lateral.jpg",eq:"Halteres",g:"Ombros",pat:"elevacao",avoid:["ombro"]},
  {n:"Crucifixo inverso no peck deck",img:"exercicios/crucifixo-crossover.jpg",eq:"Peck deck / voador",g:"Ombros",pat:"crucifixo"},
  {n:"Remada alta na polia",img:"exercicios/remada-alta.jpg",eq:"Polia baixa",g:"Ombros",pat:"remada",avoid:["ombro"]},
- {n:"Encolhimento com halteres (trapézio)",img:"exercicios/encolhimento.jpg",eq:"Halteres",g:"Ombros",pat:"panturrilha"},
+ {n:"Encolhimento com halteres (trapézio)",img:"exercicios/encolhimento.jpg",eq:"Halteres",g:"Ombros",pat:"encolhimento"},
  // Braços
- {n:"Rosca direta com barra",img:"exercicios/rosca-halteres.jpg",eq:"Barra e anilhas",g:"Braços",pat:"rosca",avoid:["punho"]},
+ {n:"Rosca direta com barra",img:"exercicios/rosca-barra.jpg",eq:"Barra e anilhas",g:"Braços",pat:"rosca",avoid:["punho"]},
  {n:"Rosca com halteres alternada",img:"exercicios/rosca-halteres.jpg",eq:"Halteres",g:"Braços",pat:"rosca"},
  {n:"Rosca martelo com halteres",img:"exercicios/rosca-halteres.jpg",eq:"Halteres",g:"Braços",pat:"rosca"},
  {n:"Rosca na polia baixa",img:"exercicios/rosca-halteres.jpg",eq:"Polia baixa",g:"Braços",pat:"rosca"},
  {n:"Rosca com elástico",img:"exercicios/rosca-halteres.jpg",eq:"Elástico / miniband",g:"Braços",pat:"rosca"},
  {n:"Tríceps na polia (corda)",img:"exercicios/triceps-polia.jpg",eq:"Crossover / polia dupla",g:"Braços",pat:"triceps"},
  {n:"Tríceps francês com halter",img:"exercicios/triceps-frances.jpg",eq:"Halteres",g:"Braços",pat:"triceps",avoid:["ombro"]},
- {n:"Tríceps banco",img:"exercicios/mergulho-cadeira-real.jpg",eq:"Banco reto",g:"Braços",pat:"flexao",avoid:["ombro","punho"]},
+ {n:"Tríceps banco",img:"exercicios/mergulho-cadeira-real.jpg",eq:"Banco reto",g:"Braços",pat:"mergulho",avoid:["ombro","punho"]},
  {n:"Tríceps coice com halter",img:"exercicios/triceps-coice.jpg",eq:"Halteres",g:"Braços",pat:"triceps"},
  // Core
  {n:"Prancha abdominal",img:"exercicios/prancha-real.jpg",eq:"Colchonete",g:"Core",pat:"prancha"},
- {n:"Prancha lateral",img:"exercicios/prancha-lateral-real.jpg",eq:"Colchonete",g:"Core",pat:"prancha"},
+ {n:"Prancha lateral",img:"exercicios/prancha-lateral-real.jpg",eq:"Colchonete",g:"Core",pat:"pranchaLateral"},
  {n:"Abdominal curto no colchonete",img:"exercicios/abdominal-real.jpg",eq:"Colchonete",g:"Core",pat:"abdominal",avoid:["coluna"]},
- {n:"Elevação de pernas deitado",img:"exercicios/elevacao-pernas-real.jpg",eq:"Colchonete",g:"Core",pat:"abdominal",avoid:["coluna"]},
+ {n:"Elevação de pernas deitado",img:"exercicios/elevacao-pernas-real.jpg",eq:"Colchonete",g:"Core",pat:"elevacaoPernas",avoid:["coluna"]},
  {n:"Abdominal na polia (ajoelhado)",img:"exercicios/abdominal-real.jpg",eq:"Crossover / polia dupla",g:"Core",pat:"abdominal",avoid:["coluna","joelho"]},
  {n:"Ponte de glúteos",img:"exercicios/ponte-real.jpg",eq:"Colchonete",g:"Core",pat:"ponte"},
  {n:"Perdigueiro (bird-dog)",img:"exercicios/perdigueiro.jpg",eq:"Colchonete",g:"Core",pat:"prancha",note:"Ótimo para coluna: braço e perna opostos, quadril parado."},
@@ -968,7 +1007,8 @@ const DB=[
  {n:"Elíptico",img:"exercicios/bike.jpg",eq:"Elíptico",g:"Cardio",pat:"cardio"},
  {n:"Escada / simulador",img:"exercicios/esteira.jpg",eq:"Escada / simulador",g:"Cardio",pat:"cardio",avoid:["joelho"]},
  {n:"Remo ergômetro",img:"exercicios/remo-ergometro.jpg",eq:"Remo ergômetro",g:"Cardio",pat:"remada",avoid:["coluna"]},
- {n:"Corda naval (ondas)",img:"exercicios/corda-naval.jpg",eq:"Corda naval",g:"Cardio",pat:"cardio",avoid:["ombro","cardiaco"],lvl:2}
+ {n:"Corda naval (ondas)",img:"exercicios/corda-naval.jpg",eq:"Corda naval",g:"Cardio",pat:"cordaNaval",avoid:["ombro","cardiaco"],lvl:2},
+ {n:"Pular corda",img:"exercicios/pular-corda.jpg",eq:"Corda de pular",g:"Cardio",pat:"pularCorda",avoid:["joelho","tornozelo","cardiaco"]}
 ];
 const schemes={
  "Hipertrofia":{s:"4 × 10–12",r:"60–90s",cardio:"10–15 min"},
@@ -1022,27 +1062,29 @@ function generate(){
    na pessoa + aparelho, sem laterais borradas e sem foto pequena. */
 const PHOTO_FOCUS={
 "abdominal-real.jpg":[.48,.55],"afundo-real.jpg":[.58,.48],"agachamento-barra.jpg":[.68,.48],
-"agachamento-casa.jpg":[.42,.42],"barra-fixa.jpg":[.55,.42],"bike.jpg":[.62,.45],
+"agachamento-casa.jpg":[.42,.42],"barra-fixa.jpg":[.5,.42],"bike.jpg":[.45,.5],
 "cadeira-abdutora.jpg":[.62,.48],"cadeira-adutora.jpg":[.5,.48],"cadeira-extensora.jpg":[.55,.45],
 "corda-naval.jpg":[.52,.48],"crucifixo-crossover.jpg":[.55,.48],"desenvolvimento.jpg":[.72,.42],
 "elevacao-lateral.jpg":[.5,.45],"elevacao-pernas-real.jpg":[.45,.48],"encolhimento.jpg":[.52,.48],
-"esteira.jpg":[.62,.45],"flexao-pike.jpg":[.55,.52],"flexao-real.jpg":[.48,.55],
+"esteira.jpg":[.5,.45],"pular-corda.jpg":[.5,.45],"rosca-barra.jpg":[.5,.45],"flexao-pike.jpg":[.55,.52],"flexao-real.jpg":[.48,.55],
 "leg-press.jpg":[.55,.5],"marcha-lugar.jpg":[.38,.45],"mergulho-cadeira-real.jpg":[.62,.58],
-"mesa-flexora.jpg":[.48,.45],"panturrilha-real.jpg":[.5,.5],"perdigueiro.jpg":[.52,.5],
+"mesa-flexora.jpg":[.5,.5],"panturrilha-real.jpg":[.5,.5],"perdigueiro.jpg":[.52,.5],
 "ponte-real.jpg":[.5,.58],"prancha-lateral-real.jpg":[.52,.5],"prancha-real.jpg":[.58,.52],
 "puxada-alta.jpg":[.52,.45],"remada-alta.jpg":[.5,.48],"remada-halter.jpg":[.48,.40],
 "remo-ergometro.jpg":[.42,.48],"rosca-elastico.jpg":[.68,.45],"rosca-halteres.jpg":[.45,.48],
-"stiff-terra.jpg":[.52,.52],"superman-real.jpg":[.5,.52],"supino-barra.jpg":[.62,.52],
+"stiff-terra.jpg":[.52,.52],"superman-real.jpg":[.5,.52],"supino-barra.jpg":[.5,.5],
 "supino-halteres.jpg":[.45,.42],"triceps-coice.jpg":[.5,.45],"triceps-frances.jpg":[.48,.4],
 "triceps-polia.jpg":[.52,.45]};
 function photoFocus(src){const f=PHOTO_FOCUS[String(src||"").split("/").pop()]||[.5,.45];return f}
 function photoPos(src){const f=photoFocus(src);return Math.round(f[0]*100)+"% "+Math.round(f[1]*100)+"%"}
 function exRow(e,di,ei,home){
   return `<div class="ex"><div class="photo" data-open="${home?"h":"p"}:${di}:${ei}">${e.img?`<img src="${e.img}" alt="${esc(e.n)}" loading="lazy" style="object-position:${photoPos(e.img)}">`:patSVG(e.pat)}</div>
-   <div class="info" data-open="${home?"h":"p"}:${di}:${ei}"><b>${esc(e.n)}</b>
+   <div class="info"><b>${esc(e.n)}</b>
    <span class="scheme">${esc(schemeText(e))}</span>
-   <span class="eqline">🏋️ ${esc(e.eq||"peso do corpo")}${e.note?`<br>⚠️ ${esc(e.note)}`:""}</span>
-   <span class="tap">👆 toque para ver foto e passo a passo</span></div>
+   <span class="target">🎯 Trabalha: ${esc(e.g)}</span>
+   <span class="eqline">🏋️ Aparelho: ${esc(e.eq||e.need||"peso do corpo")}<br>⚖️ Peso: ${esc(pesoText(e))}</span>
+   ${stepsHTML(e)}
+   <span class="tap" data-open="${home?"h":"p"}:${di}:${ei}">👆 toque na foto para ampliar</span></div>
    ${home?"":`<button class="swap" data-swap="${di}:${ei}">🔁 Trocar exercício</button>`}</div>`;
 }
 function bindExRows(){
@@ -1096,10 +1138,12 @@ generate=function(){_generate();$("planWhy").innerHTML=whyHTML("academia","só o
 $("btnGenerate").onclick=generate;
 
 /* ---------- treino em casa / calistenia ---------- */
-const homeCatalog=["Nada (só peso do corpo)","Halteres","Elástico / miniband","Cadeira firme","Mochila com peso","Colchonete / tapete","Garrafa de água cheia","Degrau / escada"];
+const homeCatalog=["Nada (só peso do corpo)","Halteres","Elástico / miniband","Cadeira firme","Sofá","Mochila com peso","Colchonete / tapete","Garrafa de água cheia","Degrau / escada","Corda de pular","Corda naval"];
 const homeDB=[
+ {n:"Flexão inclinada no sofá (mãos no sofá)",img:"exercicios/flexao-real.jpg",need:"Sofá",g:"Peito/tríceps",pat:"flexao",note:"Mãos na borda firme do sofá; quanto mais inclinado, mais fácil."},
  {n:"Flexão de braço (parede, joelhos ou tradicional)",img:"exercicios/flexao-real.jpg",need:null,g:"Peito/tríceps",pat:"flexao",avoid:["punho"]},
- {n:"Mergulho entre cadeiras",img:"exercicios/mergulho-cadeira-real.jpg",need:"Cadeira firme",g:"Tríceps",pat:"flexao",avoid:["ombro","punho"]},
+ {n:"Mergulho no sofá ou cadeira firme",img:"exercicios/mergulho-cadeira-real.jpg",need:"Sofá",g:"Tríceps",pat:"mergulho",avoid:["ombro","punho"]},
+ {n:"Mergulho entre cadeiras",img:"exercicios/mergulho-cadeira-real.jpg",need:"Cadeira firme",g:"Tríceps",pat:"mergulho",avoid:["ombro","punho"]},
  {n:"Remada com mochila",img:"exercicios/remada-halter.jpg",need:"Mochila com peso",g:"Costas",pat:"remada"},
  {n:"Remada com elástico na porta",img:"exercicios/remada-halter.jpg",need:"Elástico / miniband",g:"Costas",pat:"remada"},
  {n:"Remada unilateral com halter",img:"exercicios/remada-halter.jpg",need:"Halteres",g:"Costas",pat:"remada"},
@@ -1107,9 +1151,10 @@ const homeDB=[
  {n:"Agachamento até a cadeira (sentar e levantar)",img:"exercicios/agachamento-casa.jpg",need:"Cadeira firme",g:"Pernas",pat:"agachamento",note:"Amplitude segura, sentando e levantando da cadeira."},
  {n:"Agachamento livre parcial",img:"exercicios/agachamento-casa.jpg",need:null,g:"Pernas",pat:"agachamento",note:"Amplitude curta, sem dor no joelho."},
  {n:"Afundo curto alternado",img:"exercicios/afundo-real.jpg",need:null,g:"Pernas",pat:"afundo",avoid:["joelho","tornozelo"]},
+ {n:"Elevação de quadril com costas no sofá",img:"exercicios/ponte-real.jpg",need:"Sofá",g:"Glúteos",pat:"ponte",note:"Costas apoiadas na borda do sofá, pés firmes no chão."},
  {n:"Elevação de quadril (ponte)",img:"exercicios/ponte-real.jpg",need:null,g:"Glúteos",pat:"ponte",note:"Sem impacto, ótimo para o joelho."},
  {n:"Prancha abdominal",img:"exercicios/prancha-real.jpg",need:null,g:"Core",pat:"prancha"},
- {n:"Elevação de pernas deitado (quadril)",img:"exercicios/elevacao-pernas-real.jpg",need:null,g:"Core",pat:"abdominal",avoid:["coluna"]},
+ {n:"Elevação de pernas deitado (quadril)",img:"exercicios/elevacao-pernas-real.jpg",need:null,g:"Core",pat:"elevacaoPernas",avoid:["coluna"]},
  {n:"Elevação de panturrilha em pé",img:"exercicios/panturrilha-real.jpg",need:null,g:"Panturrilha",pat:"panturrilha"},
  {n:"Subida no degrau baixo",img:"exercicios/afundo-real.jpg",need:"Degrau / escada",g:"Pernas",pat:"afundo",avoid:["joelho","tornozelo"]},
  {n:"Flexão pike (ombros, quadril alto)",img:"exercicios/flexao-pike.jpg",need:null,g:"Ombros",pat:"flexao",avoid:["ombro","punho"],note:"Quadril alto, cabeça entre os braços; amplitude curta."},
@@ -1118,9 +1163,11 @@ const homeDB=[
  {n:"Flexão diamante (tríceps)",img:"exercicios/flexao-real.jpg",need:null,g:"Braços",pat:"flexao",avoid:["punho"],note:"Mãos juntas sob o peito; joelhos apoiados se precisar."},
  {n:"Rosca com mochila",img:"exercicios/rosca-halteres.jpg",need:"Mochila com peso",g:"Braços",pat:"rosca"},
  {n:"Rosca com elástico",img:"exercicios/rosca-elastico.jpg",need:"Elástico / miniband",g:"Braços",pat:"rosca"},
- {n:"Prancha lateral",img:"exercicios/prancha-lateral-real.jpg",need:null,g:"Core",pat:"prancha",avoid:["ombro"]},
+ {n:"Prancha lateral",img:"exercicios/prancha-lateral-real.jpg",need:null,g:"Core",pat:"pranchaLateral",avoid:["ombro"]},
  {n:"Abdominal curto no tapete",img:"exercicios/abdominal-real.jpg",need:"Colchonete / tapete",g:"Core",pat:"abdominal",avoid:["coluna"]},
  {n:"Perdigueiro (bird-dog)",img:"exercicios/perdigueiro.jpg",need:null,g:"Core",pat:"prancha",note:"Foto: Wikimedia Commons, CC BY 2.0. Ótimo para a coluna."},
+ {n:"Pular corda em casa",img:"exercicios/pular-corda.jpg",need:"Corda de pular",g:"Cardio",pat:"pularCorda",avoid:["joelho","tornozelo","cardiaco"]},
+ {n:"Corda naval em casa",img:"exercicios/corda-naval.jpg",need:"Corda naval",g:"Cardio",pat:"cordaNaval",avoid:["ombro","cardiaco"]},
  {n:"Marcha no lugar (sem impacto)",img:"exercicios/marcha-lugar.jpg",need:null,g:"Cardio",pat:"cardio",note:"Sem pular; protege as articulações."}
 ];
 let homeData=[];
@@ -1130,11 +1177,11 @@ function renderHomeItems(){
 function generateHome(){
   readProfile();
   const items=[...document.querySelectorAll(".hi:checked")].map(e=>e.value);
-  const groups=["Peito/tríceps","Costas","Pernas","Glúteos","Ombros","Braços","Core","Panturrilha","Cardio"];
-  homeData=[];
+  const groups=["Peito/tríceps","Tríceps","Costas","Pernas","Glúteos","Ombros","Braços","Core","Core","Panturrilha","Cardio"];
+  homeData=[];const usedHome=new Set();
   groups.forEach(g=>{
-    const opts=homeDB.filter(e=>e.g===g&&(!e.need||items.includes(e.need))&&!(e.avoid||[]).some(a=>student.limitTags.includes(a)));
-    if(opts.length)homeData.push({...opts[0],eq:opts[0].need||"peso do corpo"});
+    const opts=homeDB.filter(e=>e.g===g&&!usedHome.has(e.n)&&(!e.need||items.includes(e.need))&&!(e.avoid||[]).some(a=>student.limitTags.includes(a)));
+    if(opts.length){usedHome.add(opts[0].n);homeData.push({...opts[0],eq:opts[0].need||"peso do corpo"})}
   });
   $("homeWhy").innerHTML=whyHTML("em casa, faltou à academia","calistenia + o que ele tem em casa ("+items.join(", ")+")");
   $("homePlan").innerHTML=`<div class="day"><h3>🏠 Treino em casa — Jailson Silva Personal Trainer</h3><div class="focus">Aluno: ${esc(student.nome||"Aluno")} · Força, segurança e constância. · CREF 8406-G/MA</div>
@@ -1153,8 +1200,10 @@ function fichaLines(home){
   L.push(student.objetivo+" · "+student.nivel+(home?"":" · "+weekText()));
   if(student.limitTags.length||student.limitsText)L.push("⚠️ Limitações: "+[student.limitTags.join(", "),student.limitsText].filter(Boolean).join(" — "));
   L.push("");
-  if(home){homeData.forEach((e,i)=>L.push((i+1)+". "+e.n+" — "+schemeText(e)))}
-  else{WEEK_ORDER.forEach(wd=>{const d=planData.find(x=>x.weekday===wd);if(!d){L.push(WEEK[wd][0]+": descanso 🛌");L.push("");return}L.push(WEEK[wd][0]+" — Treino "+d.name);d.exs.forEach(e=>L.push("• "+e.n+" — "+schemeText(e)));L.push("")})}
+  const popLines=e=>{L.push("🎯 Trabalha: "+e.g+" · 🏋️ Aparelho: "+(e.eq||e.need||"peso do corpo")+" · ⚖️ Peso: "+pesoText(e));
+    exerciseSteps(e).forEach((st,i)=>L.push("   "+(i+1)+") "+st[0]+": "+st[1]))};
+  if(home){homeData.forEach((e,i)=>{L.push((i+1)+". "+e.n+" — "+schemeText(e));popLines(e);L.push("")})}
+  else{WEEK_ORDER.forEach(wd=>{const d=planData.find(x=>x.weekday===wd);if(!d){L.push(WEEK[wd][0]+": descanso 🛌");L.push("");return}L.push(WEEK[wd][0]+" — Treino "+d.name);d.exs.forEach(e=>{L.push("• "+e.n+" — "+schemeText(e));popLines(e)});L.push("")})}
   L.push("Qualquer dor, pare e avise o personal.");
   return L;
 }
@@ -1288,7 +1337,7 @@ async function makeCards(home){
     const img=preloaded.get(e.img);
     if(!img)return 460;
     const ar=img.naturalWidth/img.naturalHeight;
-    return ar<0.9?760:ar<1.25?560:460;
+    return ar<0.9?720:ar<1.25?600:500;
   };
   const sections=fichaData.map(section=>({
     ...section,
@@ -1297,10 +1346,15 @@ async function makeCards(home){
     cards:section.exs.map((e,index)=>{
       const nameLines=wrap(e.n,"800 40px system-ui,sans-serif",contentW-48);
       const schemeLines=wrap(schemeText(e),"800 36px system-ui,sans-serif",contentW-48);
-      const eqText="🏋️ "+(e.eq||e.need||"peso do corpo")+(e.note?"\n⚠️ "+e.note:"");
-      const eqLines=eqText.split("\n").flatMap(line=>wrap(line,"400 30px system-ui,sans-serif",contentW-48));
-      const infoH=24+nameLines.length*48+8+schemeLines.length*44+6+eqLines.length*38+24;
-      const photoH=photoHeightFor(e);return{e,index,nameLines,schemeLines,eqLines,photoH,h:photoH+infoH};
+      const eqText="🎯 Trabalha: "+e.g+"\n🏋️ Aparelho: "+(e.eq||e.need||"peso do corpo")+"\n⚖️ Peso: "+pesoText(e);
+      const eqLines=eqText.split("\n").flatMap(line=>wrap(line,"700 31px system-ui,sans-serif",contentW-48));
+      const stepBlocks=exerciseSteps(e).map(st=>({
+        label:st[0],
+        lines:wrap(st[0]+": "+st[1],"400 31px system-ui,sans-serif",contentW-48-62)
+      }));
+      const stepsH=52+stepBlocks.reduce((a,b)=>a+b.lines.length*40+16,0);
+      const infoH=24+nameLines.length*48+8+schemeLines.length*44+6+eqLines.length*40+14+stepsH+24;
+      const photoH=photoHeightFor(e);return{e,index,nameLines,schemeLines,eqLines,stepBlocks,photoH,h:photoH+infoH};
     })
   }));
   sections.forEach(section=>section.headingH=section.titleLines.length*50+section.focusLines.length*38+22);
@@ -1332,7 +1386,7 @@ async function makeCards(home){
     let firstInSection=true;
     section.cards.forEach(card=>{
       const headingH=section.headingH;
-      if((page.exCount>=2||page.y+headingH+card.h+footerH>maxBottom)&&page.blocks.length){
+      if((page.exCount>=1||page.y+headingH+card.h+footerH>maxBottom)&&page.blocks.length){
         newPage();
       }
       if(!page.blocks.length||page.blocks[page.blocks.length-1].section!==section||firstInSection&&page.y===(pages.length===1?introH:150)){
@@ -1421,8 +1475,20 @@ async function makeCards(home){
       x.fillStyle="#ff8fa3";x.font="800 36px system-ui,sans-serif";
       card.schemeLines.forEach(line=>{x.fillText(line,pad+24,y);y+=44});
       y+=6;
-      x.fillStyle="#e5e7eb";x.font="400 30px system-ui,sans-serif";
-      card.eqLines.forEach(line=>{x.fillText(line,pad+24,y);y+=38});
+      x.fillStyle="#e5e7eb";x.font="700 31px system-ui,sans-serif";
+      card.eqLines.forEach(line=>{x.fillText(line,pad+24,y);y+=40});
+      y+=14;
+      x.fillStyle="#ff8fa3";x.font="800 33px system-ui,sans-serif";
+      x.fillText("📋 COMO FAZER — PASSO A PASSO",pad+24,y);y+=52;
+      card.stepBlocks.forEach((st,i)=>{
+        const top=y-30;
+        x.fillStyle="#d90429";x.beginPath();x.arc(pad+24+22,top+22,22,0,Math.PI*2);x.fill();
+        x.fillStyle="#ffffff";x.font="800 28px system-ui,sans-serif";x.textAlign="center";
+        x.fillText(String(i+1),pad+24+22,top+32);x.textAlign="left";
+        x.font="400 31px system-ui,sans-serif";x.fillStyle="#f3f4f6";
+        st.lines.forEach(line=>{x.fillText(line,pad+24+62,y);y+=40});
+        y+=16;
+      });
       x.restore();
       x.strokeStyle="#3a3a3a";x.lineWidth=2;rr(x,pad,block.y,contentW,card.h,24);x.stroke();
     });

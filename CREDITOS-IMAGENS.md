@@ -91,3 +91,14 @@ Biblioteca rebaixada em 800px com nitidez; substituições conferidas visualment
 - mesa-flexora.jpg — André Henrique (11191177, 800px)
 - remada-halter.jpg — Luis Pelegrin (38641887, 800px)
 - triceps-polia.jpg — Andrea Piacquadio (3931299, 800px)
+
+## jailson-treino-13 (29/12/2026) — fotos reais trocadas/recortadas
+- Pexels (licença livre): rosca-barra.jpg (6998865), stiff-terra.jpg (4944006, Anastasia Shuraeva),
+  esteira.jpg (6455936, Julia Larson), barra-fixa.jpg (6388975, Tima Miroshnichenko),
+  supino-barra.jpg (4944955, Anastasia Shuraeva), bike.jpg (11870826, Yuliya Mulyukina),
+  pular-corda.jpg (9602284, Leon Mart).
+- mesa-flexora.jpg: "LyingLegCurlMachineExercise.JPG", GeorgeStepanek, Wikimedia Commons,
+  CC BY-SA 3.0 — foto real em dois quadros (início e fim do movimento).
+- Recortes ampliando pessoa + aparelho: afundo-real, mergulho-cadeira-real, ponte-real,
+  prancha-lateral-real, superman-real, elevacao-pernas-real, triceps-coice, encolhimento,
+  rosca-elastico, cadeira-adutora (mesmas fontes/licenças anteriores).
