@@ -198,6 +198,7 @@ footer button{flex:1;border:0;border-radius:14px;padding:15px;font-size:16px;fon
 
   <section class="card screen hidden">
     <h2>6. 🏠 Treino em casa</h2>
+    <p class="slogan">Jailson Silva Personal Trainer · Força, segurança e constância. · CREF 8406-G/MA</p>
     <p class="sub">Aluno não pôde ir à academia hoje? Plano alternativo com o que ele tem em casa — incluindo calistenia (peso do corpo).</p>
     <h3>O que ele tem em casa?</h3>
     <div class="grid" id="homeItems"></div>
@@ -209,7 +210,7 @@ footer button{flex:1;border:0;border-radius:14px;padding:15px;font-size:16px;fon
     <button class="btn dark" id="btnShareHomePdf">📄 Compartilhar / baixar PDF</button>
     <button class="btn dark" id="btnWhatsHome">💬 Enviar no WhatsApp do aluno</button>
   </section>
-  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-4</div>
+  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-5</div>
 </div>
 <footer><div class="inner">
   <button id="back">← Voltar</button>
@@ -217,7 +218,7 @@ footer button{flex:1;border:0;border-radius:14px;padding:15px;font-size:16px;fon
 </div></footer>
 <div id="toast"></div>
 <script>
-const VERSION="jailson-treino-4";
+const VERSION="jailson-treino-5";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2800)}
@@ -841,7 +842,7 @@ function generateHome(){
     if(opts.length)homeData.push({...opts[0],eq:opts[0].need||"peso do corpo"});
   });
   $("homeWhy").innerHTML=whyHTML("em casa, faltou à academia","calistenia + o que ele tem em casa ("+items.join(", ")+")");
-  $("homePlan").innerHTML=`<div class="day"><h3>🏠 Treino em casa — ${esc(student.nome||"Aluno")}</h3>
+  $("homePlan").innerHTML=`<div class="day"><h3>🏠 Treino em casa — Jailson Silva Personal Trainer</h3><div class="focus">Aluno: ${esc(student.nome||"Aluno")} · Força, segurança e constância. · CREF 8406-G/MA</div>
     <div class="focus">${esc(student.objetivo)} · ${esc(student.nivel)} · toque num exercício para ver a imagem e o passo a passo</div>`+
     homeData.map((e,ei)=>exRow(e,0,ei,true)).join("")+"</div>";
   bindExRows();
@@ -851,8 +852,9 @@ $("btnHome").onclick=generateHome;
 /* ---------- ficha, texto, WhatsApp, pasta de alunos ---------- */
 function fichaLines(home){
   const L=[];
-  L.push(home?"TREINO EM CASA":"FICHA DE TREINO");
-  L.push((student.nome||"Aluno")+(student.idade?" · "+student.idade+" anos":"")+(imcText()?" · IMC "+imcText():""));
+  L.push(home?"TREINO EM CASA — JAILSON SILVA PERSONAL TRAINER":"FICHA DE TREINO — JAILSON SILVA PERSONAL TRAINER");
+  L.push("Força, segurança e constância. · CREF 8406-G/MA");
+  L.push("Aluno: "+(student.nome||"Aluno")+(student.idade?" · "+student.idade+" anos":"")+(imcText()?" · IMC "+imcText():""));
   L.push(student.objetivo+" · "+student.nivel+(home?"":" · "+weekText()));
   if(student.limitTags.length||student.limitsText)L.push("⚠️ Limitações: "+[student.limitTags.join(", "),student.limitsText].filter(Boolean).join(" — "));
   L.push("");
