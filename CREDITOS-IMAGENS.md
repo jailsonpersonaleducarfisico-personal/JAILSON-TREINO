@@ -102,3 +102,185 @@ Biblioteca rebaixada em 800px com nitidez; substituições conferidas visualment
 - Recortes ampliando pessoa + aparelho: afundo-real, mergulho-cadeira-real, ponte-real,
   prancha-lateral-real, superman-real, elevacao-pernas-real, triceps-coice, encolhimento,
   rosca-elastico, cadeira-adutora (mesmas fontes/licenças anteriores).
+
+## jailson-treino-14 — fotos homem/mulher conforme sexo da ficha
+
+### g1
+Créditos — fotos reais livres (homem executando o exercício) — grupo g1
+Licença Pexels: uso gratuito, inclusive comercial, sem atribuição obrigatória (https://www.pexels.com/license/).
+
+abdominal-real-homem.jpg — abdominal curto (crunch) no chão
+  fonte (page_url): https://www.pexels.com/photo/man-in-black-tank-top-4720508/
+  mídia (media_url): https://images.pexels.com/photos/4720495/pexels-photo-4720495.jpeg?cs=tinysrgb&dpr=1&w=500
+  licença: Pexels License (foto Pexels; quando a mídia veio de site terceiro, o nome do arquivo/host indica a foto Pexels de origem)
+
+afundo-real-homem.jpg — afundo/lunge com halteres
+  fonte (page_url): https://www.pexels.com/photo/serious-aged-man-doing-lunges-on-stadium-5067743/
+  mídia (media_url): https://images.pexels.com/photos/5067743/pexels-photo-5067743.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1
+  licença: Pexels License (foto Pexels; quando a mídia veio de site terceiro, o nome do arquivo/host indica a foto Pexels de origem)
+
+agachamento-barra-homem.jpg — agachamento com barra nas costas
+  fonte (page_url): https://davidpwahr.com/tag/working-out-2/
+  mídia (media_url): https://davidpwahr.com/wp-content/uploads/2018/10/pexels-photo-497934.jpeg
+  licença: Pexels License (foto Pexels; quando a mídia veio de site terceiro, o nome do arquivo/host indica a foto Pexels de origem)
+
+agachamento-casa-homem.jpg — agachamento em casa sem aparelho
+  fonte (page_url): https://www.themanual.com/fitness/best-research-based-11-minute-hotel-room-workout/
+  mídia (media_url): https://www.themanual.com/tachyon/sites/9/2024/11/pexels-mart-production-man-squatting-down-doing-jump-squats-at-home-workout-e1737666900934.jpg?resize=1920%2C1152
+  licença: Pexels License (foto Pexels; quando a mídia veio de site terceiro, o nome do arquivo/host indica a foto Pexels de origem)
+
+bike-homem.jpg — bicicleta ergométrica
+  fonte (page_url): https://generalhealthmagazine.com/tag/health/
+  mídia (media_url): https://generalhealthmagazine.com/wp-content/uploads/2026/09/pexels-jean-daniel-19254708-e1789807926265.jpg?w=720&h=426&crop=1
+  licença: Pexels License (foto Pexels; quando a mídia veio de site terceiro, o nome do arquivo/host indica a foto Pexels de origem)
+
+cadeira-extensora-homem.jpg — cadeira extensora (close homem+aparelho)
+  fonte (page_url): https://www.pexels.com/it-it/cerca/wide%20leg%20velour%20tracksuit/
+  mídia (media_url): https://images.pexels.com/photos/19254709/pexels-photo-19254709/free-photo-of-uomo-gambe-seduto-sport.jpeg?auto=compress&cs=tinysrgb&dpr=1&w=500
+  licença: Pexels License (foto Pexels; quando a mídia veio de site terceiro, o nome do arquivo/host indica a foto Pexels de origem)
+
+corda-naval-homem.jpg — corda naval/battle ropes
+  fonte (page_url): https://favipic.com/photos-vectors/gym-workout-exercise
+  mídia (media_url): https://images.pexels.com/photos/13583539/pexels-photo-13583539.jpeg?auto=compress&cs=tinysrgb&w=750
+  licença: Pexels License (foto Pexels; quando a mídia veio de site terceiro, o nome do arquivo/host indica a foto Pexels de origem)
+
+elevacao-pernas-real-homem.jpg — elevação de pernas deitado no colchonete
+  fonte (page_url): https://www.vitonica.com/entrenamiento/detalles-que-debes-tener-cuenta-quieres-tener-abdomen-marcado
+  mídia (media_url): https://i.blogs.es/5f930e/pexels-li-sun-2294362-1-/840_560.jpeg
+  licença: Pexels License (foto Pexels; quando a mídia veio de site terceiro, o nome do arquivo/host indica a foto Pexels de origem)
+
+esteira-homem.jpg — caminhada na esteira
+  fonte (page_url): https://manualdohomemmoderno.com.br/fitness/caminhada-inclinada-na-esteira-como-melhorar-o-folego-sem-correr
+  mídia (media_url): https://images.pexels.com/photos/6455853/pexels-photo-6455853.jpeg?auto=compress&cs=tinysrgb&w=1200
+  licença: Pexels License (foto Pexels; quando a mídia veio de site terceiro, o nome do arquivo/host indica a foto Pexels de origem)
+
+flexao-pike-homem.jpg — pike/downward dog
+  fonte (page_url): https://www.pexels.com/photo/a-man-in-black-tank-top-exercising-in-the-gym-6388465/
+  mídia (media_url): https://images.pexels.com/photos/6388465/pexels-photo-6388465.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1
+  licença: Pexels License (foto Pexels; quando a mídia veio de site terceiro, o nome do arquivo/host indica a foto Pexels de origem)
+
+FALTANTE: cadeira-abdutora-homem.jpg — não encontrada foto livre (Pexels/Wikimedia/Openverse CC) de homem na cadeira abdutora/hip abduction machine com licença confirmável; as candidatas achadas eram de blogs/lojas sem licença registrada, por isso não foram salvas.
+
+### g2
+Créditos das fotos — g2 (homem executando o exercício)
+Baixadas em 29/12/2026, redimensionadas para máx. 800px, JPG qualidade 82.
+Licença Pexels (Pexels License): uso gratuito, inclusive comercial, sem atribuição obrigatória — https://www.pexels.com/license/
+
+flexao-real-homem.jpg — Flexão de braço (push-up)
+  Fonte: Pexels, foto 8173436 — https://www.pexels.com/photo/8173436/
+  Licença: Pexels License (gratuita)
+
+leg-press-homem.jpg — Leg press
+  Fonte: Wikimedia Commons, "Marian-Leg-Press.jpg", autor Abooyeah
+  Página: https://commons.wikimedia.org/wiki/File:Marian-Leg-Press.jpg
+  Licença: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0/
+
+marcha-lugar-homem.jpg — Marcha no lugar / elevação de joelho (marching/high knee)
+  Fonte: Pexels, foto 7869521 — https://www.pexels.com/photo/7869521/
+  Licença: Pexels License (gratuita)
+
+mergulho-cadeira-real-homem.jpg — Mergulho no banco/mureta (bench dips)
+  Fonte: Pexels, foto 4803892 — https://www.pexels.com/photo/a-man-exercising-4803892/
+  Licença: Pexels License (gratuita)
+
+mesa-flexora-homem.jpg — Flexora (ATENÇÃO: é a flexora SENTADO/cadeira flexora, não a mesa deitada)
+  Fonte: Pexels, foto 19254709 (Jean Daniel) — https://www.pexels.com/photo/19254709/
+  Licença: Pexels License (gratuita)
+  Obs.: não foi encontrada foto livre (Pexels/Wikimedia/Openverse) de homem na mesa flexora deitada (lying leg curl) com pessoa+aparelho nítidos; esta é a flexora sentado, mesmo grupo muscular.
+
+panturrilha-real-homem.jpg — Panturrilha sentado na máquina (seated calf raise)
+  Fonte: Pexels, foto 9152548 — https://www.pexels.com/photo/9152548/
+  Licença: Pexels License (gratuita)
+
+perdigueiro-homem.jpg — Perdigueiro (bird dog), com fisioterapeuta ao fundo
+  Fonte: Pexels, foto 20860617 — https://www.pexels.com/photo/20860617/
+  Licença: Pexels License (gratuita)
+
+ponte-real-homem.jpg — Ponte de glúteo unilateral com faixa (single-leg glute bridge)
+  Fonte: Pexels, foto 11869770 — https://www.pexels.com/photo/11869770/
+  Licença: Pexels License (gratuita)
+
+prancha-lateral-real-homem.jpg — Prancha lateral (side plank)
+  Fonte: Pexels, foto 2294363 — https://www.pexels.com/photo/man-doing-yoga-2294363/
+  Licença: Pexels License (gratuita)
+
+prancha-real-homem.jpg — Prancha de antebraço (forearm plank), foto de Gustavo Fring
+  Fonte: Pexels, foto 6496107 — https://www.pexels.com/photo/6496107/
+  Licença: Pexels License (gratuita)
+
+pular-corda-homem.jpg — Pular corda (jump rope)
+  Fonte: Pexels, foto 4804340 — https://www.pexels.com/photo/4804340/
+  Licença: Pexels License (gratuita)
+
+### g3
+Fotos reais livres — Pexels License (uso gratuito, sem atribuição obrigatória; fonte registrada abaixo)
+Consulta em 29/12/2026. Arquivos redimensionados para no máximo 800px, JPG qualidade 82.
+
+puxada-alta-homem.jpg — Pexels foto 19254705 — https://www.pexels.com/photo/19254705/ — Pexels License
+remada-halter-homem.jpg — Pexels foto 5327476 — https://www.pexels.com/photo/5327476/ — Pexels License
+remo-ergometro-homem.jpg — Pexels foto 7690214 — https://www.pexels.com/photo/7690214/ — Pexels License
+rosca-barra-homem.jpg — Pexels foto 29780130 — https://www.pexels.com/photo/29780130/ — Pexels License
+rosca-elastico-homem.jpg — Pexels foto 28970127 — https://www.pexels.com/photo/28970127/ — Pexels License
+stiff-terra-homem.jpg — Pexels foto 1552103 — https://www.pexels.com/photo/1552103/ — Pexels License
+triceps-frances-homem.jpg — Pexels vídeo 13466562 (still do vídeo) — https://images.pexels.com/videos/13466562/pexels-photo-13466562.jpeg — Pexels License
+triceps-polia-homem.jpg — Pexels foto 30672398 — https://www.pexels.com/photo/30672398/ — Pexels License
+cadeira-adutora-mulher.jpg — Pexels foto 6539861 — https://www.pexels.com/photo/6539861/ — Pexels License — mulher sentada de perfil na cadeira abdutora/adutora
+
+FALTANTES (sem foto livre correta e nítida encontrada em Pexels/Wikimedia; Openverse API retornou 403):
+remada-alta-homem.jpg — só ilustrações Wikimedia (Cable-upright-rows-2.png, CC BY 3.0) e fotos pagas/sem licença livre; candidatos Pexels conferidos eram agachamento frontal, crossover, face pull ou remada sentada.
+superman-real-homem.jpg — Wikimedia "Superman exercise, isometric back hyperextension.png" (CC BY 4.0) é real, mas borrada e com pernas dobradas/braços recolhidos (não é a postura clássica); candidatos Pexels eram cobra/ioga. Rejeitada por qualidade/postura.
+cadeira-adutora-homem.jpg — nenhum homem na cadeira adutora em fonte livre; candidatos Pexels eram cadeira extensora/leg press e os demais eram Shutterstock/sites sem licença livre.
+
+### g4
+Fotos reais de mulher executando exercícios — grupo g4
+Baixadas em 29/12/2026 via image-search, direto do CDN do Pexels (images.pexels.com).
+Redimensionadas para no máximo 800px no lado maior, JPG qualidade 82.
+Licença de todas: Pexels License (uso gratuito, inclusive comercial, sem atribuição obrigatória).
+Página da licença: https://www.pexels.com/license/
+
+barra-fixa-mulher.jpg
+  Fonte: Pexels, foto 10606344 — https://www.pexels.com/photo/a-woman-doing-pull-ups-10606344/
+  Licença: Pexels License
+
+crucifixo-crossover-mulher.jpg
+  Fonte: Pexels, foto 17839573 — https://www.pexels.com/photo/17839573/
+  Licença: Pexels License
+
+desenvolvimento-mulher.jpg
+  Fonte: Pexels, foto 14604677 — https://www.pexels.com/photo/14604677/
+  Licença: Pexels License
+
+elevacao-lateral-mulher.jpg
+  Fonte: Pexels, foto 6339688 — https://www.pexels.com/photo/6339688/
+  Licença: Pexels License
+
+encolhimento-mulher.jpg
+  Fonte: Pexels, foto 6388990 — https://www.pexels.com/photo/6388990/
+  Licença: Pexels License
+  OBS: foto aproximada — mulher em pé segurando halteres ao lado do corpo (postura do
+  encolhimento), mas os ombros não estão visivelmente elevados. Não foi encontrada foto
+  livre (Pexels/Wikimedia/Openverse) de mulher executando o encolhimento com ombros
+  elevados; Openverse retornou limite de requisições (429) e Wikimedia estava ocupado.
+
+rosca-halteres-mulher.jpg
+  Fonte: Pexels, foto 34103460 — https://www.pexels.com/photo/34103460/
+  Licença: Pexels License
+
+supino-barra-mulher.jpg
+  Fonte: Pexels, foto 16890699 — https://www.pexels.com/photo/16890699/
+  Licença: Pexels License
+
+supino-halteres-mulher.jpg
+  Fonte: Pexels, foto 38576479 — https://www.pexels.com/photo/38576479/
+  Licença: Pexels License
+  OBS: supino com halteres em banco inclinado.
+
+triceps-coice-mulher.jpg
+  Fonte: Pexels, foto 31818701 — https://www.pexels.com/photo/31818701/
+  Licença: Pexels License
+  OBS: tronco inclinado com apoio e halter na mão em movimento do coice; braço ainda
+  não totalmente estendido para trás no instante da foto.
+
+- remo-ergometro-homem.jpg — Pexels 6551064 (licença Pexels), substitui candidata anterior
+- marcha-lugar-homem.jpg — Pexels 4115039 cottonbro studio (licença Pexels)
+- Sem foto livre encontrada (mantém foto atual p/ homem): cadeira-abdutora, cadeira-adutora, remada-alta, superman.
