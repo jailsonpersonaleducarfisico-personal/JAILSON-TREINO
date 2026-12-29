@@ -317,3 +317,47 @@ Pexels License (uso gratuito, inclusive comercial, sem atribuição obrigatória
 
 Sem foto livre correta encontrada (mantida foto anterior, sem repetir no plano pela seleção):
 barra fixa assistida/graviton e abdominal na polia ajoelhado.
+
+
+## jailson-treino-16 — acervo, músculo-alvo e execução correta × incorreta
+
+### Fotos (acervo livre usado no app)
+- **Pexels** — fotos reais de execução, licença Pexels: uso gratuito pessoal/comercial,
+  sem atribuição obrigatória; créditos por foto mantidos neste arquivo por cortesia/auditoria.
+  Licença: https://help.pexels.com/hc/en-us/articles/360042295174-What-is-the-license-of-the-photos-and-videos-on-Pexels
+  Limites respeitados: sem vender foto isolada/inalterada, sem usar como marca/logotipo,
+  sem sugerir endosso das pessoas/marcas fotografadas.
+- **Wikimedia Commons / Everkinetic** — ilustrações e GIFs de execução início/fim,
+  CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/), com atribuição neste arquivo.
+- Foto do perdigueiro: Wikimedia Commons, CC BY 2.0.
+- Nenhuma imagem, pôster, logotipo ou layout de Instagram/Google foi copiado para o app;
+  referências visuais serviram só como padrão de leitura (pessoa inteira, número, nome, séries,
+  músculo destacado, correta × incorreta), redesenhado com a identidade do Jailson.
+
+### Base técnica (literatura aberta, síntese própria)
+- Optimizing Resistance Training Technique to Maximize Muscle Hypertrophy: A Narrative Review.
+  PMC10801605, CC BY 4.0 — https://pmc.ncbi.nlm.nih.gov/articles/PMC10801605/
+  (amplitude que enfatiza músculo alongado, tempo de repetição controlado, técnica específica).
+- Most Common Injuries in Resistance Training: Mechanisms, Therapeutic Interventions, and
+  Preventive Strategies. PMC12591260, CC BY 4.0 — https://pmc.ncbi.nlm.nih.gov/articles/PMC12591260/
+  (técnica inadequada e carga excessiva como fatores de lesão; progressão e supervisão).
+- Addressing Biomechanical Errors in the Back Squat for Older Adults. PMC11587132, CC BY 4.0 —
+  https://pmc.ncbi.nlm.nih.gov/articles/PMC11587132
+  (coluna neutra e joelhos alinhados; evitar valgo/hiperlordose).
+- Reliability of a Simple Physical Therapist Screening Tool to Assess Errors during Resistance
+  Exercises. PMC3971509, CC BY — https://pmc.ncbi.nlm.nih.gov/articles/PMC3971509/
+  (observar desvio articular de ombro/cotovelo/punho na execução).
+Os textos de músculo-alvo e correta × incorreta do app são redação própria resumida a partir
+dessas bases e do POP já existente; não substituem avaliação do personal. Dor = parar.
+
+### Imagens geradas próprias (v16)
+Onde a foto livre não mostrava a execução com clareza, foram geradas imagens
+realistas próprias, conferidas visualmente uma a uma (aparelho, corpo, braços/pernas
+e postura), sem texto/logotipo/marca de terceiros:
+- `exercicios/graviton.jpg` — barra fixa assistida, joelhos na plataforma (homem).
+- `exercicios/abdominal-polia.jpg` — abdominal ajoelhado na polia com corda (mulher).
+- `exercicios/cadeira-adutora.jpg` — almofadas na parte interna das coxas (mulher).
+- `exercicios/escada-simulador.jpg` — corpo inteiro no simulador de escada (mulher).
+São imagens geradas por IA para fins instrucionais do app; não são fotos de pessoas reais
+nem endosso de marca. Contrapartes homem/mulher dessas 4 ainda não geradas: o app mantém
+a imagem gerada quando o sexo não tem contraparte, sem repetir foto no plano.

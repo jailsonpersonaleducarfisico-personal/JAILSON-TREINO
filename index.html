@@ -67,6 +67,15 @@ img.preview{width:100%;border-radius:14px;margin-top:12px;display:none}
 .pop li:last-child{margin-bottom:0}
 .pop li::before{content:counter(pop);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:#d90429;color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}
 .pop li b{color:#fff}
+.muscle{margin-top:10px;background:#2a0a12;border:1px solid #7f1d2d;border-radius:12px;padding:11px 12px;line-height:1.45}
+.muscle b{color:#ff8fa3}.muscle .main{font-size:16px;font-weight:800;color:#fff}
+.execgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.execgrid .good,.execgrid .bad{border-radius:12px;padding:11px 12px;line-height:1.42;font-size:14px}
+.execgrid .good{background:#0d2b18;border:1px solid #1f7a45}.execgrid .bad{background:#3a0d12;border:1px solid #a4133c}
+.execgrid h5{margin:0 0 7px;font-size:15px}.execgrid ul{margin:0;padding-left:18px}.execgrid li{margin:0 0 6px}
+@media(max-width:430px){.execgrid{grid-template-columns:1fr}}
+.sourcebox{background:#181818;border:1px solid #3a3a3a;border-radius:12px;padding:12px;line-height:1.5;color:#ddd;font-size:14px;margin:10px 0}
+.sourcebox a{color:#ff8fa3;font-weight:700}
 .swap{display:block;width:calc(100% - 30px);margin:0 15px 15px;border:1px solid #555;background:#111;color:#fff;border-radius:12px;padding:13px;font-size:15px;font-weight:800;cursor:pointer}
 .sug{display:flex;gap:10px;align-items:center;background:#242424;border:1px solid #3a3a3a;border-radius:14px;padding:13px;margin:8px 0;cursor:pointer;font-size:16px;text-transform:none;letter-spacing:0}
 .sug input{width:24px;height:24px;accent-color:#d90429;flex:none}
@@ -256,7 +265,8 @@ footer button{flex:1;border:0;border-radius:14px;padding:15px;font-size:16px;fon
   <section class="card screen hidden">
     <h2>7. 📚 Biblioteca de exercícios</h2>
     <p class="slogan">Jailson Silva Personal Trainer · Força, segurança e constância. · CREF 8406-G/MA</p>
-    <p class="sub">Todos os exercícios do app descritos com imagem: foto real, aparelho, peso e passo a passo (POP). Alterne homem/mulher, busque pelo nome ou filtre pelo grupo.</p>
+    <p class="sub">Todos os exercícios descritos com imagem: foto real, <b>músculo-alvo</b>, aparelho, peso, POP e <b>execução correta × incorreta</b>. Alterne homem/mulher, busque pelo nome ou filtre pelo grupo.</p>
+    <div class="sourcebox">📚 <b>Acervo e base técnica:</b> fotos reais livres do Pexels e Wikimedia Commons/Everkinetic; onde a foto livre não mostrava a execução, imagem gerada própria conferida (graviton, abdominal na polia, cadeira adutora e escada) (licenças e créditos em <a href="CREDITOS-IMAGENS.md" target="_blank" rel="noopener">CREDITOS-IMAGENS.md</a>); técnica conferida em literatura aberta sobre amplitude, tempo de repetição, alinhamento e prevenção de lesões. Sem copiar marca, pôster ou imagem de terceiros.</div>
     <div style="display:flex;gap:8px;margin:10px 0">
       <button class="btn dark" id="libSexoHomem" style="flex:1;margin-top:0">👨 Homem</button>
       <button class="btn dark" id="libSexoMulher" style="flex:1;margin-top:0">👩 Mulher</button>
@@ -270,7 +280,7 @@ footer button{flex:1;border:0;border-radius:14px;padding:15px;font-size:16px;fon
     <div id="libCount" class="ok"></div>
     <div id="libList"></div>
   </section>
-  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-15</div>
+  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-16</div>
 </div>
 <footer><div class="inner">
   <button id="back">← Voltar</button>
@@ -278,7 +288,7 @@ footer button{flex:1;border:0;border-radius:14px;padding:15px;font-size:16px;fon
 </div></footer>
 <div id="toast"></div>
 <script>
-const VERSION="jailson-treino-15";
+const VERSION="jailson-treino-16";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2800)}
@@ -877,6 +887,63 @@ const PATTERNS={
  barraFixa:{t:"Barra fixa (puxar o corpo)",ini:"Pegada firme na barra um pouco mais larga que os ombros, corpo pendurado e firme, abdômen contraído e ombros longe das orelhas.",mov:"Puxe o corpo até o queixo passar da barra (ou até onde conseguir com técnica) e desça controlando até alongar os braços.",resp:"Expire ao puxar, inspire ao descer.",cui:"Sem balançar nem chutar; se não conseguir, use graviton/elástico ou faça só a descida lenta."},
  mobilidade:{t:"Mobilidade / alongamento",ini:"Posição confortável, sem forçar; aqueça antes com movimento leve.",mov:"Mova devagar até sentir alongar (sem dor), segure respirando e volte.",resp:"Respiração lenta e profunda durante todo o alongamento.",cui:"Alongar não é doer: pare no limite confortável, sem quicar."}
 };
+
+/* Músculo-alvo + execução correta x incorreta.
+   Síntese própria, sem copiar marca/pôster: foto real livre mostra a posição;
+   o painel nomeia o músculo principal/auxiliares e os erros que roubam o estímulo.
+   Base: literatura aberta PMC sobre técnica, amplitude/tempo e prevenção
+   (créditos/fontes em CREDITOS-IMAGENS.md). */
+const TECH={
+ supino:{m:"Peitoral maior",a:"deltoide anterior e tríceps",ok:["Escápulas juntas e pés firmes","Descer controlando até perto do peito","Cotovelos ~45° do tronco"],err:["Quicar o peso no peito","Abrir cotovelos a 90° e encolher ombros","Tirar quadril do banco / punhos dobrados"]},
+ crucifixo:{m:"Peitoral maior",a:"deltoide anterior",ok:["Cotovelos levemente flexionados e fixos","Abrir até alongar sem dor","Fechar apertando o peito"],err:["Transformar em supino dobrando cotovelos","Abrir demais forçando ombro","Usar impulso do tronco"]},
+ puxada:{m:"Grande dorsal (costas)",a:"bíceps, romboides e trapézio médio",ok:["Peito aberto e ombros longe das orelhas","Puxar até a parte alta do peito","Subir controlando até alongar"],err:["Puxar atrás da nuca","Balançar tronco para trás","Encolher ombros e usar só braço"]},
+ remada:{m:"Grande dorsal e meio das costas",a:"romboides, trapézio, deltoide posterior e bíceps",ok:["Coluna neutra e abdômen firme","Cotovelos para trás, perto do corpo","Apertar escápulas no final"],err:["Arredondar lombar","Puxar com impulso/balanço","Encolher ombros até as orelhas"]},
+ agachamento:{m:"Quadríceps e glúteos",a:"adutores, posteriores e core",ok:["Pés firmes e joelhos na linha dos pés","Quadril e joelhos dobram juntos","Subir empurrando o chão inteiro"],err:["Joelhos caindo para dentro","Calcanhares levantando","Arredondar lombar / cair sem controle"]},
+ legpress:{m:"Quadríceps e glúteos",a:"posteriores e adutores",ok:["Pés inteiros na plataforma","Descer sem tirar quadril do banco","Não travar joelhos no topo"],err:["Amplitude curta com carga excessiva","Joelhos fechando para dentro","Travar joelhos e relaxar no topo"]},
+ extensora:{m:"Quadríceps (frente da coxa)",a:"reto femoral em destaque",ok:["Eixo da máquina alinhado ao joelho","Estender controlando e segurar 1s","Descer sem bater as placas"],err:["Chutar a carga com impulso","Quadril saindo do banco","Soltar a volta sem controle"]},
+ flexora:{m:"Posteriores de coxa",a:"gastrocnêmio (panturrilha)",ok:["Quadril colado no apoio","Flexionar até contrair atrás da coxa","Voltar devagar alongando"],err:["Levantar quadril para ajudar","Usar impulso e bater placas","Amplitude parcial sempre"]},
+ panturrilha:{m:"Panturrilha (gastrocnêmio e sóleo)",a:"tornozelo e equilíbrio",ok:["Subir até a ponta dos pés","Segurar 1s no topo","Descer alongando sem quicar"],err:["Quicar rápido sem amplitude","Dobrar joelhos para ajudar","Não descer até alongar"]},
+ desenvolvimento:{m:"Deltoides (ombros)",a:"tríceps e trapézio superior",ok:["Abdômen firme e costelas baixas","Empurrar para cima sem arquear lombar","Descer controlando até a altura das orelhas"],err:["Arquear lombar para empurrar","Carga excessiva com impulso das pernas","Descer rápido sem controle"]},
+ elevacao:{m:"Deltoide (ombro)",a:"trapézio superior",ok:["Tronco parado e abdômen firme","Subir só até a linha dos ombros","Descer devagar, sem balanço"],err:["Balançar corpo para levantar","Elevar acima dos ombros encolhendo","Carga excessiva e punhos dobrados"]},
+ rosca:{m:"Bíceps braquial",a:"braquial, braquiorradial e antebraço",ok:["Cotovelos colados ao tronco","Subir sem mover ombros","Descer controlando até alongar"],err:["Balançar tronco para subir","Cotovelos fugindo para frente","Descansar peso embaixo / impulso"]},
+ triceps:{m:"Tríceps braquial",a:"ancôneo e estabilizadores do ombro",ok:["Cotovelos fixos, só antebraço move","Estender até o final e segurar 1s","Voltar controlando"],err:["Abrir cotovelos para os lados","Mover ombros/tronco junto","Não estender até o final"]},
+ prancha:{m:"Core (reto abdominal e transverso)",a:"glúteos, ombros e quadril",ok:["Corpo em linha reta cabeça-calcanhares","Abdômen e glúteos contraídos","Respirar contínuo"],err:["Quadril caindo ou subindo demais","Prender a respiração","Olhar para frente forçando pescoço"]},
+ abdominal:{m:"Reto abdominal",a:"oblíquos e flexores do quadril",ok:["Enrolar tronco tirando ombros do chão","Expire ao subir","Descer devagar"],err:["Puxar pescoço com as mãos","Usar impulso e bater costas","Prender respiração"]},
+ cardio:{m:"Coração, pulmões e pernas",a:"glúteos e panturrilhas",ok:["Postura ereta e ritmo sustentável","Falar frases curtas no esforço","Aumentar inclinação/resistência antes da velocidade"],err:["Segurar no apoio descarregando o peso","Ritmo forte demais no início","Impacto desnecessário nas articulações"]},
+ flexao:{m:"Peitoral maior",a:"tríceps, deltoide anterior e core",ok:["Corpo em linha reta","Cotovelos ~45° e peito perto do chão","Empurrar sem deixar quadril cair"],err:["Quadril caído ou bumbum alto","Amplitude curta só mexendo cabeça","Mãos muito à frente / cotovelos abertos"]},
+ ponte:{m:"Glúteo máximo",a:"posteriores de coxa e core",ok:["Empurrar pelos calcanhares","Alinhar joelhos-quadril-ombros","Contrair glúteos no topo"],err:["Arquear lombar no topo","Joelhos caindo para dentro","Subir com impulso rápido"]},
+ afundo:{m:"Quadríceps e glúteos",a:"posteriores, adutores e core",ok:["Tronco ereto e passo controlado","Joelho da frente alinhado ao pé","Empurrar o pé da frente para voltar"],err:["Joelho caindo para dentro","Passo longo demais perdendo equilíbrio","Bater joelho de trás no chão"]},
+ cordaNaval:{m:"Ombros, core e condicionamento",a:"costas, glúteos e pernas",ok:["Quadril para trás e coluna reta","Ondas chegando até a âncora","Abdômen firme o tempo todo"],err:["Curvar lombar","Ficar ereto demais só mexendo braço","Prender respiração"]},
+ pularCorda:{m:"Panturrilhas e condicionamento",a:"core, ombros e coordenação",ok:["Saltos baixos na ponta dos pés","Girar com punhos, cotovelos junto ao corpo","Joelhos macios ao pousar"],err:["Pular alto dobrando joelhos demais","Cair com calcanhar","Girar com braços abertos"]},
+ abdutora:{m:"Glúteo médio e mínimo",a:"tensor da fáscia lata",ok:["Tronco firme no encosto","Abrir controlando e segurar 1s","Voltar sem bater placas"],err:["Inclinar tronco para ajudar","Impulso rápido","Amplitude com dor no quadril"]},
+ adutora:{m:"Adutores (parte interna da coxa)",a:"grácil e pectíneo",ok:["Fechar apertando as almofadas","Segurar 1s fechado","Abrir devagar até confortável"],err:["Abrir além do confortável","Impulso sem controle","Tronco balançando"]},
+ encolhimento:{m:"Trapézio superior",a:"levantador da escápula e antebraço",ok:["Ombros sobem em direção às orelhas","Segurar 1–2s no topo","Descer alongando devagar"],err:["Girar ombros","Dobrar cotovelos para puxar","Balançar tronco"]},
+ stiff:{m:"Posteriores de coxa e glúteos",a:"eretores da coluna e core",ok:["Quadril para trás, joelhos levemente flexionados","Peso rente às pernas","Coluna neutra até alongar atrás da coxa"],err:["Arredondar lombar","Peso longe do corpo","Dobrar joelhos virando agachamento"]},
+ elevacaoPernas:{m:"Abdômen inferior e flexores do quadril",a:"reto abdominal e oblíquos",ok:["Lombar encostada no chão","Elevar sem impulso","Descer devagar sem tocar o chão"],err:["Lombar descolando do chão","Balançar pernas com impulso","Prender respiração"]},
+ pranchaLateral:{m:"Oblíquos e glúteo médio",a:"ombro e core profundo",ok:["Cotovelo sob o ombro","Quadril alinhado com ombros/calcanhares","Corpo em linha reta"],err:["Quadril caindo","Tronco girando para frente","Prender respiração"]},
+ mergulho:{m:"Tríceps",a:"peitoral e deltoide anterior",ok:["Cotovelos apontando para trás","Tronco perto do apoio","Descer até amplitude confortável"],err:["Cotovelos abrindo para os lados","Descer demais forçando ombro","Apoio deslizando/instável"]},
+ barraFixa:{m:"Grande dorsal",a:"bíceps, romboides e core",ok:["Corpo firme sem balançar","Puxar peito em direção à barra","Descer controlando até alongar"],err:["Chutar/balançar para subir","Amplitude curta sem alongar","Encolher ombros até as orelhas"]},
+ mobilidade:{m:"Mobilidade e alongamento",a:"respiração e postura",ok:["Alongar sem dor","Respirar lento e profundo","Voltar devagar"],err:["Forçar até doer","Quicar no alongamento","Prender respiração"]}
+};
+function techFor(e){
+  const n=(e.n||"").toLowerCase();
+  let t=TECH[e.pat]||TECH.mobilidade;
+  if(/elevação lateral/.test(n))t={...TECH.elevacao,m:"Deltoide lateral (lado do ombro)",a:"trapézio superior"};
+  if(/elevação frontal/.test(n))t={...TECH.elevacao,m:"Deltoide anterior (frente do ombro)",a:"peitoral superior e trapézio"};
+  if(/crucifixo inverso|voador inverso/.test(n))t={...TECH.crucifixo,m:"Deltoide posterior (atrás do ombro)",a:"romboides e trapézio médio",ok:["Cotovelos levemente flexionados","Abrir até a linha dos ombros","Apertar escápulas sem encolher"],err:["Usar impulso do tronco","Subir mãos acima dos ombros","Transformar em remada dobrando cotovelos"]};
+  if(/supino inclinado/.test(n))t={...TECH.supino,m:"Peitoral superior (parte alta do peito)",a:"deltoide anterior e tríceps"};
+  if(/rosca martelo/.test(n))t={...TECH.rosca,m:"Braquiorradial e bíceps",a:"braquial e antebraço"};
+  if(/panturrilha/.test(n))t=TECH.panturrilha;
+  if(/glúteo|ponte|elevação de quadril/.test(n)&&e.pat==="ponte")t=TECH.ponte;
+  return t;
+}
+function muscleText(e){const t=techFor(e);return t.m+" · auxiliares: "+t.a}
+function guideHTML(e){
+  const t=techFor(e);
+  return `<div class="muscle">🎯 <b>Músculo-alvo</b><br><span class="main">${esc(t.m)}</span><br><small>Auxiliares: ${esc(t.a)}</small></div>
+  <div class="execgrid"><div class="good"><h5>✅ EXECUÇÃO CORRETA</h5><ul>${t.ok.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
+  <div class="bad"><h5>❌ EVITE</h5><ul>${t.err.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>`;
+}
 /* POP do exercício: aparelho + peso + postura + execução, numerado.
    Padrão ficha de exercício: 1 por página, foto grande mostrando
    aparelho/corpo/braços, passos curtos junto da foto. */
@@ -896,7 +963,7 @@ function exerciseSteps(e){
   ];
 }
 function stepsHTML(e){
-  return `<div class="pop"><h4>📋 COMO FAZER — PASSO A PASSO</h4><ol>`+
+  return guideHTML(e)+`<div class="pop"><h4>📋 COMO FAZER — PASSO A PASSO</h4><ol>`+
     exerciseSteps(e).map(st=>`<li><b>${st[0]}:</b> ${esc(st[1])}</li>`).join("")+`</ol></div>`;
 }
 function patSVG(pat){
@@ -962,7 +1029,7 @@ function openExercise(e,scheme){
   $("mTitle").textContent=e.n;
   $("mMeta").textContent=`${e.g} · usa: ${e.eq}${scheme?" · "+scheme:""}`;
   $("mBody").innerHTML=
-   `<p style="margin:10px 0 0"><b>🎯 Trabalha:</b> ${esc(e.g)} · <b>🏋️ Aparelho:</b> ${esc(e.eq||e.need||"peso do corpo")}<br><b>⚖️ Peso:</b> ${esc(pesoText(e))}</p>`+
+   `<p style="margin:10px 0 0"><b>🎯 Músculo-alvo:</b> ${esc(muscleText(e))} · <b>🏋️ Aparelho:</b> ${esc(e.eq||e.need||"peso do corpo")}<br><b>⚖️ Peso:</b> ${esc(pesoText(e))}</p>`+
    stepsHTML(e)+
    `<p style="color:#bbb;font-size:13px">${e.custom?"📷 Foto do seu equipamento, salva neste aparelho. Confira a execução com o aluno.":gif?"🎞️ Animação de execução: Everkinetic/Wikimedia Commons, CC BY-SA 3.0.":e.img?"📷 Foto real de execução, licença livre (Pexels/Wikimedia — créditos no app).":"Ilustração própria do app (referência do movimento)."} Em caso de dor, pare e avise o personal.</p>`;
   modal.style.display="block";modal.scrollTop=0;
@@ -987,7 +1054,7 @@ const DB=[
  {n:"Remada curvada com barra",img:"exercicios/remada-curvada-barra.jpg",eq:"Barra e anilhas",g:"Costas",pat:"remada",avoid:["coluna"]},
  {n:"Remada unilateral com halter",img:"exercicios/remada-halter.jpg",eq:"Halteres",g:"Costas",pat:"remada",need2:"Banco reto"},
  {n:"Remada baixa na polia",img:"exercicios/remada-baixa-polia.jpg",eq:"Polia baixa",g:"Costas",pat:"remada"},
- {n:"Barra fixa assistida (graviton)",img:"exercicios/puxada-alta.jpg",eq:"Graviton / barra assistida",g:"Costas",pat:"puxada"},
+ {n:"Barra fixa assistida (graviton)",img:"exercicios/graviton.jpg",eq:"Graviton / barra assistida",g:"Costas",pat:"puxada"},
  {n:"Barra fixa",img:"exercicios/barra-fixa.jpg",eq:"Barra fixa",g:"Costas",pat:"barraFixa",lvl:2},
  {n:"Remada no TRX",img:"exercicios/remada-trx.jpg",eq:"TRX / fita suspensa",g:"Costas",pat:"remada"},
  {n:"Remada com elástico",img:"exercicios/remada-elastico.jpg",eq:"Elástico / miniband",g:"Costas",pat:"remada"},
@@ -1032,7 +1099,7 @@ const DB=[
  {n:"Prancha lateral",img:"exercicios/prancha-lateral-real.jpg",eq:"Colchonete",g:"Core",pat:"pranchaLateral"},
  {n:"Abdominal curto no colchonete",img:"exercicios/abdominal-real.jpg",eq:"Colchonete",g:"Core",pat:"abdominal",avoid:["coluna"]},
  {n:"Elevação de pernas deitado",img:"exercicios/elevacao-pernas-real.jpg",eq:"Colchonete",g:"Core",pat:"elevacaoPernas",avoid:["coluna"]},
- {n:"Abdominal na polia (ajoelhado)",img:"exercicios/abdominal-real.jpg",eq:"Crossover / polia dupla",g:"Core",pat:"abdominal",avoid:["coluna","joelho"]},
+ {n:"Abdominal na polia (ajoelhado)",img:"exercicios/abdominal-polia.jpg",eq:"Crossover / polia dupla",g:"Core",pat:"abdominal",avoid:["coluna","joelho"]},
  {n:"Ponte de glúteos",img:"exercicios/ponte-real.jpg",eq:"Colchonete",g:"Core",pat:"ponte"},
  {n:"Perdigueiro (bird-dog)",img:"exercicios/perdigueiro.jpg",eq:"Colchonete",g:"Core",pat:"prancha",note:"Ótimo para coluna: braço e perna opostos, quadril parado."},
  // Cardio
@@ -1119,15 +1186,15 @@ function photoPos(src){const f=photoFocus(src);return Math.round(f[0]*100)+"% "+
 /* Foto conforme o sexo da ficha: homem vê foto de homem, mulher vê foto de
    mulher. Sem sexo informado (ou foto do equipamento do profissional),
    mantém a foto atual. Contrapartes: exercicios/<base>-homem.jpg / -mulher.jpg */
-const PHOTO_SEXO={"barra-fixa.jpg":"homem","crucifixo-crossover.jpg":"homem","desenvolvimento.jpg":"homem","elevacao-lateral.jpg":"homem","encolhimento.jpg":"homem","rosca-halteres.jpg":"homem","supino-barra.jpg":"homem","supino-halteres.jpg":"homem","supino-inclinado.jpg":"mulher","triceps-coice.jpg":"homem","abdominal-real.jpg":"mulher","afundo-real.jpg":"mulher","agachamento-barra.jpg":"mulher","agachamento-casa.jpg":"mulher","bike.jpg":"mulher","cadeira-abdutora.jpg":"mulher","cadeira-extensora.jpg":"mulher","corda-naval.jpg":"mulher","elevacao-pernas-real.jpg":"mulher","esteira.jpg":"mulher","flexao-pike.jpg":"mulher","flexao-real.jpg":"mulher","leg-press.jpg":"mulher","marcha-lugar.jpg":"mulher","mergulho-cadeira-real.jpg":"mulher","mesa-flexora.jpg":"mulher","panturrilha-real.jpg":"mulher","perdigueiro.jpg":"mulher","ponte-real.jpg":"mulher","prancha-lateral-real.jpg":"mulher","prancha-real.jpg":"mulher","pular-corda.jpg":"mulher","puxada-alta.jpg":"mulher","remada-alta.jpg":"mulher","remada-halter.jpg":"mulher","remo-ergometro.jpg":"mulher","rosca-barra.jpg":"mulher","rosca-elastico.jpg":"mulher","stiff-terra.jpg":"mulher","superman-real.jpg":"mulher","triceps-frances.jpg":"mulher","triceps-polia.jpg":"mulher","cadeira-adutora.jpg":"misto","supino-maquina.jpg":"mulher","peck-deck.jpg":"homem","flexao-inclinada-banco.jpg":"mulher","remada-maquina.jpg":"mulher","remada-curvada-barra.jpg":"homem","remada-baixa-polia.jpg":"homem","remada-trx.jpg":"homem","remada-elastico.jpg":"mulher","hack-machine.jpg":"homem","agachamento-goblet.jpg":"mulher","agachamento-smith.jpg":"homem","cadeira-flexora.jpg":"mulher","terra-romeno.jpg":"mulher","subida-step.jpg":"mulher","panturrilha-maquina.jpg":"mulher","elevacao-quadril.jpg":"mulher","desenvolvimento-barra.jpg":"homem","elevacao-frontal.jpg":"homem","crucifixo-inverso.jpg":"homem","rosca-martelo.jpg":"homem","rosca-polia.jpg":"homem","eliptico.jpg":"mulher"};
+const PHOTO_SEXO={"barra-fixa.jpg":"homem","crucifixo-crossover.jpg":"homem","desenvolvimento.jpg":"homem","elevacao-lateral.jpg":"homem","encolhimento.jpg":"homem","rosca-halteres.jpg":"homem","supino-barra.jpg":"homem","supino-halteres.jpg":"homem","supino-inclinado.jpg":"mulher","triceps-coice.jpg":"homem","abdominal-real.jpg":"mulher","afundo-real.jpg":"mulher","agachamento-barra.jpg":"mulher","agachamento-casa.jpg":"mulher","bike.jpg":"mulher","cadeira-abdutora.jpg":"mulher","cadeira-extensora.jpg":"mulher","corda-naval.jpg":"mulher","elevacao-pernas-real.jpg":"mulher","esteira.jpg":"mulher","flexao-pike.jpg":"mulher","flexao-real.jpg":"mulher","leg-press.jpg":"mulher","marcha-lugar.jpg":"mulher","mergulho-cadeira-real.jpg":"mulher","mesa-flexora.jpg":"mulher","panturrilha-real.jpg":"mulher","perdigueiro.jpg":"mulher","ponte-real.jpg":"mulher","prancha-lateral-real.jpg":"mulher","prancha-real.jpg":"mulher","pular-corda.jpg":"mulher","puxada-alta.jpg":"mulher","remada-alta.jpg":"mulher","remada-halter.jpg":"mulher","remo-ergometro.jpg":"mulher","rosca-barra.jpg":"mulher","rosca-elastico.jpg":"mulher","stiff-terra.jpg":"mulher","superman-real.jpg":"mulher","triceps-frances.jpg":"mulher","triceps-polia.jpg":"mulher","cadeira-adutora.jpg":"mulher","graviton.jpg":"homem","abdominal-polia.jpg":"mulher","escada-simulador.jpg":"mulher","supino-maquina.jpg":"mulher","peck-deck.jpg":"homem","flexao-inclinada-banco.jpg":"mulher","remada-maquina.jpg":"mulher","remada-curvada-barra.jpg":"homem","remada-baixa-polia.jpg":"homem","remada-trx.jpg":"homem","remada-elastico.jpg":"mulher","hack-machine.jpg":"homem","agachamento-goblet.jpg":"mulher","agachamento-smith.jpg":"homem","cadeira-flexora.jpg":"mulher","terra-romeno.jpg":"mulher","subida-step.jpg":"mulher","panturrilha-maquina.jpg":"mulher","elevacao-quadril.jpg":"mulher","desenvolvimento-barra.jpg":"homem","elevacao-frontal.jpg":"homem","crucifixo-inverso.jpg":"homem","rosca-martelo.jpg":"homem","rosca-polia.jpg":"homem","eliptico.jpg":"mulher"};
 function imgFor(e){return imgForSexo(e,student.sexo)}
 function imgForSexo(e,sexo){
   if(!e||!e.img||e.custom||/^data:/.test(e.img))return e?e.img:null;
   const base=String(e.img).split("/").pop();
   if(!sexo||!PHOTO_SEXO[base]||PHOTO_SEXO[base]===sexo)return e.img;
   /* sem foto livre correta da contraparte ainda: mantém a atual (não quebra) */
-  const semContraparte={homem:["cadeira-abdutora.jpg","cadeira-adutora.jpg","remada-alta.jpg","superman-real.jpg","remada-elastico.jpg","agachamento-goblet.jpg","cadeira-flexora.jpg","subida-step.jpg","elevacao-quadril.jpg"],
-    mulher:["agachamento-smith.jpg"]};
+  const semContraparte={homem:["cadeira-abdutora.jpg","cadeira-adutora.jpg","remada-alta.jpg","superman-real.jpg","remada-elastico.jpg","agachamento-goblet.jpg","cadeira-flexora.jpg","subida-step.jpg","elevacao-quadril.jpg","abdominal-polia.jpg","escada-simulador.jpg"],
+    mulher:["agachamento-smith.jpg","graviton.jpg"]};
   if((semContraparte[sexo]||[]).includes(base))return e.img;
   return "exercicios/"+base.replace(/\.jpg$/,"-"+sexo+".jpg");
 }
@@ -1135,7 +1202,7 @@ function exRow(e,di,ei,home){
   return `<div class="ex"><div class="photo" data-open="${home?"h":"p"}:${di}:${ei}">${imgFor(e)?`<img src="${imgFor(e)}" alt="${esc(e.n)}" loading="lazy" style="object-position:${photoPos(imgFor(e))}">`:patSVG(e.pat)}</div>
    <div class="info"><b>${esc(e.n)}</b>
    <span class="scheme">${esc(schemeText(e))}</span>
-   <span class="target">🎯 Trabalha: ${esc(e.g)}</span>
+   <span class="target">🎯 Músculo-alvo: ${esc(techFor(e).m)}</span>
    <span class="eqline">🏋️ Aparelho: ${esc(e.eq||e.need||"peso do corpo")}<br>⚖️ Peso: ${esc(pesoText(e))}</span>
    ${stepsHTML(e)}
    <span class="tap" data-open="${home?"h":"p"}:${di}:${ei}">👆 toque na foto para ampliar</span></div>
@@ -1278,7 +1345,7 @@ function renderLibrary(){
     const order=["Peito","Costas","Pernas","Ombros","Bíceps","Tríceps","Core","Cardio"];
     const mini=(e,i)=>{const img=imgForSexo(e,libSexo);return `<div class="mini"><div class="photo">${img?`<img src="${img}" alt="${esc(e.n)}" loading="lazy" style="object-position:${photoPos(img)}">`:patSVG(e.pat)}</div>
       <div class="info"><span class="num">${i+1}</span><b>${esc(e.n)}</b><span class="scheme">${esc(schemeText(e))}</span>
-      <small>🏋️ ${esc(e.eq||e.need||"peso do corpo")}</small></div></div>`};
+      <small>🎯 ${esc(techFor(e).m)}</small><small>🏋️ ${esc(e.eq||e.need||"peso do corpo")}</small></div></div>`};
     $("libList").innerHTML=order.filter(g=>libGroupFilter==="Todos"||libGroupFilter===g).map(g=>{
       const gym=list.filter(e=>e.onde.includes("Academia")&&e.g===g);
       const home=list.filter(e=>e.onde.includes("casa")&&homeGroup(e.g)===g);
@@ -1295,7 +1362,7 @@ function renderLibrary(){
     const head=e.onde!==lastOnde?`<h3>${esc(e.onde)}</h3>`:"";lastOnde=e.onde;
     return head+`<div class="ex"><div class="photo">${img?`<img src="${img}" alt="${esc(e.n)}" loading="lazy" style="object-position:${photoPos(img)}">`:patSVG(e.pat)}</div>
      <div class="info"><b>${esc(e.n)}</b>
-     <span class="target">🎯 Trabalha: ${esc(e.g)}</span>
+     <span class="target">🎯 Músculo-alvo: ${esc(techFor(e).m)}</span>
      <span class="eqline">🏋️ Aparelho: ${esc(e.eq||e.need||"peso do corpo")}<br>⚖️ Peso: ${esc(pesoText(e))}</span>
      ${e.note?`<span class="eqline">📝 ${esc(e.note)}</span>`:""}
      ${stepsHTML(e)}</div></div>`;
@@ -1316,8 +1383,9 @@ function fichaLines(home){
   L.push(student.objetivo+" · "+student.nivel+(home?"":" · "+weekText()));
   if(student.limitTags.length||student.limitsText)L.push("⚠️ Limitações: "+[student.limitTags.join(", "),student.limitsText].filter(Boolean).join(" — "));
   L.push("");
-  const popLines=e=>{L.push("🎯 Trabalha: "+e.g+" · 🏋️ Aparelho: "+(e.eq||e.need||"peso do corpo")+" · ⚖️ Peso: "+pesoText(e));
-    exerciseSteps(e).forEach((st,i)=>L.push("   "+(i+1)+") "+st[0]+": "+st[1]))};
+  const popLines=e=>{L.push("🎯 Músculo-alvo: "+muscleText(e)+" · 🏋️ Aparelho: "+(e.eq||e.need||"peso do corpo")+" · ⚖️ Peso: "+pesoText(e));
+    exerciseSteps(e).forEach((st,i)=>L.push("   "+(i+1)+") "+st[0]+": "+st[1]));
+    const t=techFor(e);L.push("   ✅ Correta: "+t.ok.join("; "));L.push("   ❌ Evite: "+t.err.join("; "))};
   if(home){homeData.forEach((e,i)=>{L.push((i+1)+". "+e.n+" — "+schemeText(e));popLines(e);L.push("")})}
   else{WEEK_ORDER.forEach(wd=>{const d=planData.find(x=>x.weekday===wd);if(!d){L.push(WEEK[wd][0]+": descanso 🛌");L.push("");return}L.push(WEEK[wd][0]+" — Treino "+d.name);d.exs.forEach(e=>{L.push("• "+e.n+" — "+schemeText(e));popLines(e)});L.push("")})}
   L.push("Qualquer dor, pare e avise o personal.");
@@ -1462,7 +1530,8 @@ async function makeCards(home){
     cards:section.exs.map((e,index)=>{
       const nameLines=wrap(e.n,"800 40px system-ui,sans-serif",contentW-48);
       const schemeLines=wrap(schemeText(e),"800 36px system-ui,sans-serif",contentW-48);
-      const eqText="🎯 Trabalha: "+e.g+"\n🏋️ Aparelho: "+(e.eq||e.need||"peso do corpo")+"\n⚖️ Peso: "+pesoText(e);
+      const t=techFor(e);
+      const eqText="🎯 Músculo-alvo: "+t.m+"\nAuxiliares: "+t.a+"\n🏋️ Aparelho: "+(e.eq||e.need||"peso do corpo")+"\n⚖️ Peso: "+pesoText(e)+"\n✅ Correta: "+t.ok.join("; ")+"\n❌ Evite: "+t.err.join("; ");
       const eqLines=eqText.split("\n").flatMap(line=>wrap(line,"700 31px system-ui,sans-serif",contentW-48));
       const stepBlocks=exerciseSteps(e).map(st=>({
         label:st[0],
