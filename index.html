@@ -210,7 +210,7 @@ footer button{flex:1;border:0;border-radius:14px;padding:15px;font-size:16px;fon
     <button class="btn dark" id="btnShareHomePdf">📄 Compartilhar / baixar PDF</button>
     <button class="btn dark" id="btnWhatsHome">💬 Enviar no WhatsApp do aluno</button>
   </section>
-  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-7</div>
+  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-8</div>
 </div>
 <footer><div class="inner">
   <button id="back">← Voltar</button>
@@ -218,7 +218,7 @@ footer button{flex:1;border:0;border-radius:14px;padding:15px;font-size:16px;fon
 </div></footer>
 <div id="toast"></div>
 <script>
-const VERSION="jailson-treino-7";
+const VERSION="jailson-treino-8";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2800)}
@@ -332,13 +332,48 @@ function parseFichaText(raw){
   else if(/\bforca\b/.test(low))objetivo="Força";
   let dias="";const dm=low.match(/(\d)\s*(?:x|vezes|dias?)\s*(?:por|\/)?\s*semana/)||low.match(/dias?\s*(?:de treino)?\s*[:\-]?\s*(\d)/);
   if(dm&&+dm[1]>=2&&+dm[1]<=6)dias=dm[1];
-  const tags=[];
-  const limMap=[["joelho",/joelho/],["ombro",/ombro/],["coluna",/coluna|lombar|costas|hernia/],["quadril",/quadril/],["tornozelo",/tornozelo/],["punho",/punho|pulso/],["hipertensao",/hipertens|pressao alta/],["diabetes",/diabet/],["cardiaco",/cardiaco|coracao/],["respiracao",/asma|respirat/]];
-  limMap.forEach(([tag,re])=>{if(re.test(low))tags.push(tag)});
-  let limitsText="";
-  const lm=t.match(/(?:limitac|dor|lesao|restric|observac)[^\n:]*[:\-]\s*([^\n]{3,160})/i);
-  if(lm)limitsText=lm[1].trim();
-  else if(tags.length)limitsText="Detectado na ficha: "+tags.join(", ");
+  /* Limitações: só marca quando a resposta é Sim ou há dor/lesão relatada.
+     Linha com "Não", pergunta sem resposta e histórico familiar são ignorados —
+     a palavra aparecer na ficha (ex.: "Lesões (joelho, ombro...): Não") não é limitação. */
+  const limMap=[["joelho",/joelho/],["ombro",/ombro/],["coluna",/coluna|lombar|hernia|escoliose|lombalgia/],["quadril",/quadril/],["tornozelo",/tornozelo/],["punho",/punho|pulso|cotovelo/],["hipertensao",/hipertens|pressao alta/],["diabetes",/diabet/],["cardiaco",/doencas? cardiacas?|cardiaco|coracao/],["respiratorio",/asma|respirat/]];
+  const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  const tagsIn=str=>limMap.filter(([,re])=>re.test(str)).map(([tag])=>tag);
+  const tags=[];let limitsText="";
+  /* segmentos por linha/bullet; resposta "Sim/Não" sozinha na linha seguinte junta na anterior */
+  const segs=[];
+  t.split(/[\n•·;]+/).map(s=>s.trim()).filter(Boolean).forEach(s=>{
+    if(/^(sim|nao)\b/i.test(norm(s))&&segs.length)segs[segs.length-1]+=": "+s;
+    else segs.push(s);
+  });
+  let inFamily=false;
+  for(const segRaw of segs){
+    const seg=norm(segRaw);
+    if(/historico familiar|antecedentes familiares/.test(seg)){inFamily=true;continue}
+    if(/^\d+\s*[\)\.\-]?\s*(estilo de vida|objetivos|termo|historico de saude|aluno|identifica)/.test(seg)||/^(estilo de vida|objetivos|termo e privacidade)\b/.test(seg))inFamily=false;
+    if(inFamily)continue;
+    const segTags=tagsIn(seg);
+    if(!segTags.length)continue;
+    const simAt=seg.search(/[:\-–—]\s*(sim|5im)\b|\b(sim|5im)\s*\.?$/);
+    const naoAt=seg.search(/[:\-–—]\s*nao\b|\bnao\s*\.?$/);
+    const negated=(naoAt>=0&&(simAt<0||naoAt<simAt))||(simAt<0&&/\b(nega|sem dor|nenhuma? dor|nao sente|nao possui|nao tem)\b/.test(seg));
+    if(negated)continue;
+    const isQuestion=seg.includes("?")&&simAt<0;
+    if(isQuestion)continue;
+    const painReported=/\b(dor|dores|lesao|lesoes|limitac|restric)\b/.test(seg)&&!/^(lesoes articulares|problemas de)\b/.test(seg.replace(/^[•\-\s]+/,""));
+    if(simAt>=0){
+      /* detalhe depois do Sim manda: "Lesões (joelho, ombro): Sim — ombro direito" marca só ombro */
+      const detail=seg.slice(simAt).replace(/^[:\-–—\s]*(sim|5im)\b/,"");
+      const detailTags=tagsIn(detail);
+      (detailTags.length?detailTags:segTags).forEach(tag=>{if(!tags.includes(tag))tags.push(tag)});
+    }else if(painReported){
+      segTags.forEach(tag=>{if(!tags.includes(tag))tags.push(tag)});
+      if(!limitsText&&/(limitac|dor|lesao|restric|observac)/.test(seg)){
+        const m=segRaw.match(/[:\-–—]\s*(.{3,160})$/);
+        if(m&&!/^(nao|nenhum)/i.test(norm(m[1].trim())))limitsText=m[1].trim();
+      }
+    }
+  }
+  if(!limitsText&&tags.length)limitsText="Detectado na ficha: "+tags.join(", ");
   return {nome,idade,peso,altura,fone,objetivo,dias,limitTags:tags,limitsText};
 }
 function loadScript(src){return new Promise((res,rej)=>{const sc=document.createElement("script");sc.src=src;sc.onload=res;sc.onerror=()=>rej(new Error("Sem internet para baixar o leitor de ficha. Conecte e tente de novo, ou preencha manualmente."));document.head.appendChild(sc)})}
