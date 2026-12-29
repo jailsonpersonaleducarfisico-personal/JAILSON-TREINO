@@ -63,6 +63,15 @@ img.preview{width:100%;border-radius:14px;margin-top:12px;display:none}
 .sug{display:flex;gap:10px;align-items:center;background:#242424;border:1px solid #3a3a3a;border-radius:14px;padding:13px;margin:8px 0;cursor:pointer;font-size:16px;text-transform:none;letter-spacing:0}
 .sug input{width:24px;height:24px;accent-color:#d90429;flex:none}
 .sug .conf{margin-left:auto;font-weight:800;color:#ff8fa3;white-space:nowrap}
+.libitem{display:flex;gap:10px;align-items:center;background:#242424;border:1px solid #3a3a3a;border-radius:14px;padding:10px;margin:8px 0}
+.libitem img.thumb{width:56px;height:56px;object-fit:cover;border-radius:10px;flex:none;background:#111}
+.libitem .noimg{width:56px;height:56px;border-radius:10px;flex:none;background:#111;display:flex;align-items:center;justify-content:center;font-size:26px}
+.libitem .libinfo{flex:1;min-width:0}
+.libitem .libinfo b{display:block;font-size:16px}
+.libitem .libinfo small{color:#bbb;display:block;line-height:1.35}
+.libitem .libbtns{display:flex;flex-direction:column;gap:6px;flex:none}
+.libitem .libbtns button{border:1px solid #555;background:#111;color:#fff;border-radius:10px;padding:8px 10px;font-size:14px;font-weight:800;cursor:pointer}
+.libitem label.opt{flex:none;margin:0;padding:10px}
 progress{width:100%;height:16px;accent-color:#d90429}
 footer{position:fixed;left:0;right:0;bottom:0;background:rgba(10,10,10,.96);border-top:1px solid #333;padding:10px 14px calc(10px + env(safe-area-inset-bottom));z-index:5}
 footer .inner{max-width:560px;margin:0 auto;display:flex;gap:10px}
@@ -120,16 +129,31 @@ footer button{flex:1;border:0;border-radius:14px;padding:15px;font-size:16px;fon
       <button class="btn dark" id="btnSaveGym" style="flex:0 0 110px;margin-top:0">Salvar</button>
     </div>
     <div id="equip"></div>
-    <label>Descrever outro equipamento</label>
+    <h3>⭐ Minha biblioteca de equipamentos</h3>
+    <p class="sub">Aparelho novo na academia? Descreva ou fotografe e salve aqui: fica <b>guardado neste aparelho</b>, entra na lista acima e o plano passa a usar ele. <b>Atualizar o app não apaga sua biblioteca.</b></p>
+    <label>Nome do equipamento</label>
+    <input id="customEquip" placeholder="Ex.: hack machine, máquina de glúteo, corda naval…">
     <div class="row">
-      <input id="customEquip" placeholder="Ex.: hack machine, corda naval…">
-      <button class="btn dark" id="btnAddCustom" style="flex:0 0 110px;margin-top:0">Adicionar</button>
+      <div><label>Categoria</label>
+        <select id="libCat"><option>Pesos livres</option><option selected>Máquinas</option><option>Cabos e polias</option><option>Cardio</option><option>Corpo livre / acessórios</option><option>Outros</option></select></div>
+      <div><label>Grupo principal</label>
+        <select id="libGroup"><option>Peito</option><option>Costas</option><option selected>Pernas</option><option>Ombros</option><option>Braços</option><option>Core</option><option>Cardio</option></select></div>
     </div>
+    <label>Foto do equipamento (opcional)</label>
+    <input type="file" id="libPhoto" accept="image/*">
+    <img id="libPhotoPreview" class="preview" alt="Foto do equipamento">
+    <button class="btn dark hidden" id="btnLibRemovePhoto">🗑️ Tirar foto</button>
+    <label>Exercícios básicos nele (um por linha — pode editar)</label>
+    <textarea id="libExercises" placeholder="Um exercício por linha. Se deixar vazio, o app sugere pelo grupo."></textarea>
+    <button class="btn red" id="btnAddCustom">➕ Salvar na minha biblioteca</button>
+    <button class="btn dark hidden" id="btnLibCancelEdit">Cancelar edição</button>
+    <div id="libMsg"></div>
     <h3>📷 Foto dos aparelhos — reconhecimento automático</h3>
     <p class="sub">Envie uma foto da academia e toque em reconhecer: o app sugere os aparelhos que enxergou, <b>aqui no aparelho</b> (a foto não sai daqui). Você confirma o que estiver certo.</p>
     <input type="file" id="photoEquip" accept="image/*">
     <img id="photo" class="preview" alt="Foto da academia">
     <button class="btn red" id="btnRecognize" style="display:none">🔎 Reconhecer aparelhos na foto</button>
+    <button class="btn dark" id="btnPhotoToLib" style="display:none">➕ Adicionar esta foto como equipamento meu</button>
     <div id="recogMsg"></div>
     <div id="recogSug"></div>
     <div class="note">🤖 Reconhecimento por IA no aparelho: na <b>primeira vez</b> baixa o modelo (~60 MB — prefira Wi-Fi); depois fica guardado e funciona até sem internet. Ele <b>acerta os aparelhos grandes e visíveis, mas pode errar ou não ver os escondidos</b> — confira sempre na lista. Foto de frente, bem iluminada e de um canto por vez funciona melhor.</div>
@@ -210,7 +234,7 @@ footer button{flex:1;border:0;border-radius:14px;padding:15px;font-size:16px;fon
     <button class="btn dark" id="btnShareHomePdf">📄 Compartilhar / baixar PDF</button>
     <button class="btn dark" id="btnWhatsHome">💬 Enviar no WhatsApp do aluno</button>
   </section>
-  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-9</div>
+  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-10</div>
 </div>
 <footer><div class="inner">
   <button id="back">← Voltar</button>
@@ -218,7 +242,7 @@ footer button{flex:1;border:0;border-radius:14px;padding:15px;font-size:16px;fon
 </div></footer>
 <div id="toast"></div>
 <script>
-const VERSION="jailson-treino-9";
+const VERSION="jailson-treino-10";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2800)}
@@ -440,6 +464,197 @@ const DEFAULT_GYMS={"Academia completa (exemplo)":["Halteres","Barra e anilhas",
 function loadGyms(){try{return JSON.parse(localStorage.getItem("jailsonTreinoAcademias")||"null")||{...DEFAULT_GYMS}}catch(e){return{...DEFAULT_GYMS}}}
 function saveGyms(g){try{localStorage.setItem("jailsonTreinoAcademias",JSON.stringify(g))}catch(e){}}
 let gyms=loadGyms(),customEquip=[];
+
+/* ---------- minha biblioteca de equipamentos (salva no aparelho) ----------
+   Fica em localStorage próprio: atualizar o app (cache novo) NÃO apaga.
+   Cada item: nome, categoria, grupo, foto (comprimida) e exercícios editáveis.
+   Entra na lista marcável e na geração do plano como exercício compatível. */
+const LIB_KEY="jailsonTreinoBibliotecaEquipamentosV1";
+const LIB_GROUPS=["Peito","Costas","Pernas","Ombros","Braços","Core","Cardio"];
+const LIB_PAT={Peito:"supino",Costas:"remada",Pernas:"agachamento",Ombros:"desenvolvimento","Braços":"rosca",Core:"prancha",Cardio:"cardio"};
+function libNorm(v){return String(v||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
+function defaultLibExercises(nome,grupo){
+  const n=nome||"equipamento";
+  const T={
+    Peito:["Empurrar no "+n+" (peito)","Abertura/crucifixo no "+n],
+    Costas:["Puxada no "+n+" (costas)","Remada no "+n],
+    Pernas:["Agachamento/empurrar no "+n+" (pernas)","Extensão/flexão no "+n],
+    Ombros:["Desenvolvimento no "+n+" (ombros)","Elevação no "+n],
+    "Braços":["Rosca no "+n+" (bíceps)","Tríceps no "+n],
+    Core:["Core no "+n,"Prancha com apoio no "+n],
+    Cardio:["Cardio no "+n+" (ritmo moderado)"]
+  };
+  return T[grupo]||["Exercício no "+n];
+}
+function loadLib(){
+  try{
+    const raw=JSON.parse(localStorage.getItem(LIB_KEY)||"null");
+    if(raw&&Array.isArray(raw.items))return{items:raw.items,migrados:Array.isArray(raw.migrados)?raw.migrados:[]};
+    if(Array.isArray(raw))return{items:raw,migrados:[]};
+  }catch(e){}
+  return{items:[],migrados:[]};
+}
+let libState=loadLib();
+function saveLib(){
+  try{const{items,migrados}=libState;localStorage.setItem(LIB_KEY,JSON.stringify({items,migrados}));return true}
+  catch(e){toast("⚠️ Memória do aparelho cheia — apague algum equipamento da biblioteca ou use foto menor");return false}
+}
+function libItems(){return libState.items}
+function libByName(nome){const k=libNorm(nome);return libState.items.find(i=>libNorm(i.nome)===k)||null}
+function catalogNames(){return Object.values(catalog).flat()}
+function inferLibGroup(nome){
+  const n=libNorm(nome);
+  if(/esteira|bike|bicicleta|eliptico|escada|remo erg|cardio|corrida/.test(n))return"Cardio";
+  if(/peck|voador|supino|peito|crucifixo/.test(n))return"Peito";
+  if(/puxada|remada|costas|graviton|barra fixa/.test(n))return"Costas";
+  if(/ombro|desenvolvimento|elevacao lateral/.test(n))return"Ombros";
+  if(/rosca|triceps|biceps|braco/.test(n))return"Braços";
+  if(/abdominal|core|prancha/.test(n))return"Core";
+  return"Pernas";
+}
+function migrateCustomToLib(){
+  /* equipamentos descritos antes (só nome, nas academias salvas) viram biblioteca */
+  const known=new Set(catalogNames().map(libNorm));
+  let changed=false;
+  Object.values(gyms).flat().forEach(nome=>{
+    const k=libNorm(nome);
+    if(!nome||known.has(k)||libByName(nome)||libState.migrados.includes(k))return;
+    const grupo=inferLibGroup(nome);
+    libState.items.push({id:"lib"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+      nome:String(nome).trim(),categoria:"Outros",grupo,foto:"",exercicios:defaultLibExercises(String(nome).trim(),grupo),
+      criadoEm:new Date().toISOString()});
+    libState.migrados.push(k);changed=true;
+  });
+  if(changed)saveLib();
+}
+function libraryExercises(){
+  /* exercícios da biblioteca no mesmo formato do DB: entram no plano/troca/ficha */
+  const out=[];
+  libState.items.forEach(item=>{
+    const exs=(item.exercicios&&item.exercicios.length)?item.exercicios:defaultLibExercises(item.nome,item.grupo);
+    exs.forEach(nome=>{
+      out.push({n:nome,img:item.foto||null,eq:item.nome,g:LIB_GROUPS.includes(item.grupo)?item.grupo:"Pernas",
+        pat:LIB_PAT[item.grupo]||"agachamento",custom:true,
+        note:"Equipamento da sua biblioteca ("+item.categoria+") — confira execução e carga."});
+    });
+  });
+  return out;
+}
+function allExercises(){return DB.concat(libraryExercises())}
+let editingLibId=null,pendingLibPhoto=null,libPhotoTouched=false;
+function libFormReset(){
+  editingLibId=null;pendingLibPhoto=null;libPhotoTouched=false;
+  $("customEquip").value="";$("libExercises").value="";$("libPhoto").value="";
+  $("libPhotoPreview").style.display="none";$("libPhotoPreview").removeAttribute("src");
+  $("btnLibRemovePhoto").classList.add("hidden");
+  $("btnLibCancelEdit").classList.add("hidden");
+  $("btnAddCustom").textContent="➕ Salvar na minha biblioteca";
+  $("libMsg").innerHTML="";
+}
+function suggestLibExercisesIfEmpty(){
+  const nome=$("customEquip").value.trim(),grupo=$("libGroup").value;
+  if(!nome)return;
+  const cur=$("libExercises").value.trim();
+  const sug=defaultLibExercises(nome,grupo).join("\n");
+  if(!cur||libState._lastSug===cur)$("libExercises").value=sug;
+  libState._lastSug=sug;
+}
+function compressPhoto(file){
+  return new Promise((resolve,reject)=>{
+    const url=URL.createObjectURL(file),img=new Image();
+    img.onload=()=>{
+      URL.revokeObjectURL(url);
+      const make=(max,q)=>{
+        const scale=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+        const c=document.createElement("canvas");
+        c.width=Math.max(1,Math.round(img.naturalWidth*scale));
+        c.height=Math.max(1,Math.round(img.naturalHeight*scale));
+        c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+        return c.toDataURL("image/jpeg",q);
+      };
+      let out=make(640,.72);
+      if(out.length>280000)out=make(480,.6);
+      if(out.length>280000)out=make(360,.55);
+      resolve(out);
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("Não consegui ler essa foto"))};
+    img.src=url;
+  });
+}
+async function setPendingLibPhoto(file){
+  try{
+    pendingLibPhoto=await compressPhoto(file);libPhotoTouched=true;
+    const prev=$("libPhotoPreview");prev.src=pendingLibPhoto;prev.style.display="block";
+    $("btnLibRemovePhoto").classList.remove("hidden");
+    toast("Foto pronta 📷 agora dê o nome e salve");
+  }catch(e){toast("⚠️ "+e.message)}
+}
+function editLibItem(id){
+  const item=libState.items.find(i=>i.id===id);if(!item)return;
+  editingLibId=id;pendingLibPhoto=null;libPhotoTouched=false;
+  $("customEquip").value=item.nome;$("libCat").value=item.categoria||"Outros";
+  $("libGroup").value=LIB_GROUPS.includes(item.grupo)?item.grupo:"Pernas";
+  $("libExercises").value=(item.exercicios||[]).join("\n");
+  const prev=$("libPhotoPreview");
+  if(item.foto){prev.src=item.foto;prev.style.display="block";$("btnLibRemovePhoto").classList.remove("hidden")}
+  else{prev.style.display="none";prev.removeAttribute("src");$("btnLibRemovePhoto").classList.add("hidden")}
+  $("btnAddCustom").textContent="💾 Salvar alterações";
+  $("btnLibCancelEdit").classList.remove("hidden");
+  $("customEquip").scrollIntoView({behavior:"smooth",block:"center"});
+  toast("Editando: "+item.nome);
+}
+function deleteLibItem(id){
+  const item=libState.items.find(i=>i.id===id);if(!item)return;
+  if(!confirm("Apagar \""+item.nome+"\" da sua biblioteca? Ele sai da lista e das academias salvas."))return;
+  libState.items=libState.items.filter(i=>i.id!==id);
+  customEquip=customEquip.filter(n=>libNorm(n)!==libNorm(item.nome));
+  Object.keys(gyms).forEach(g=>{gyms[g]=(gyms[g]||[]).filter(n=>libNorm(n)!==libNorm(item.nome))});
+  saveGyms(gyms);saveLib();
+  if(editingLibId===id)libFormReset();
+  planData=[]; /* força gerar de novo sem o equipamento apagado */
+  renderEquip(markedEquip().filter(n=>libNorm(n)!==libNorm(item.nome)));
+  toast("Equipamento apagado 🗑️");
+}
+function saveLibItem(){
+  const nome=$("customEquip").value.trim().replace(/\s+/g," ");
+  if(nome.length<2){toast("Dê um nome ao equipamento");$("customEquip").focus();return}
+  if(catalogNames().some(n=>libNorm(n)===libNorm(nome))){
+    toast("Esse já está na lista do app — é só marcar acima ✅");return;
+  }
+  const dup=libByName(nome);
+  if(dup&&dup.id!==editingLibId){toast("Já existe na sua biblioteca: "+dup.nome+" (toque em ✏️ para editar)");return}
+  const categoria=$("libCat").value,grupo=$("libGroup").value;
+  let exercicios=$("libExercises").value.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,6);
+  if(!exercicios.length)exercicios=defaultLibExercises(nome,grupo);
+  const marked=markedEquip();
+  if(editingLibId){
+    const item=libState.items.find(i=>i.id===editingLibId);if(!item){libFormReset();return}
+    const oldName=item.nome;
+    Object.assign(item,{nome,categoria,grupo,exercicios,atualizadoEm:new Date().toISOString()});
+    if(libPhotoTouched)item.foto=pendingLibPhoto||"";
+    if(libNorm(oldName)!==libNorm(nome)){
+      Object.keys(gyms).forEach(g=>{gyms[g]=(gyms[g]||[]).map(n=>libNorm(n)===libNorm(oldName)?nome:n)});
+      saveGyms(gyms);
+      const i=marked.findIndex(n=>libNorm(n)===libNorm(oldName));if(i>=0)marked[i]=nome;
+      customEquip=customEquip.map(n=>libNorm(n)===libNorm(oldName)?nome:n);
+    }
+    if(!saveLib())return;
+    planData=[];
+    libFormReset();renderEquip(marked);
+    toast("Biblioteca atualizada ✅ "+nome);
+    return;
+  }
+  if(libState.items.length>=80){toast("Biblioteca cheia (80 equipamentos) — apague algum para adicionar outro");return}
+  libState.items.push({id:"lib"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+    nome,categoria,grupo,foto:pendingLibPhoto||"",exercicios,criadoEm:new Date().toISOString()});
+  if(!saveLib()){libState.items.pop();return}
+  planData=[];
+  libFormReset();
+  if(!marked.some(n=>libNorm(n)===libNorm(nome)))marked.push(nome);
+  renderEquip(marked);
+  toast("Salvo na sua biblioteca ⭐ "+nome+" — já marcado para o plano");
+  $("equipCount").scrollIntoView({behavior:"smooth",block:"center"});
+}
 function renderGymOptions(sel){
   $("gymSel").innerHTML=Object.keys(gyms).map(n=>`<option ${n===sel?"selected":""}>${esc(n)}</option>`).join("")+`<option value="__nova">+ Nova academia (lista vazia)</option>`;
 }
@@ -449,9 +664,23 @@ function renderEquip(markedList){
   for(const[cat,items]of Object.entries(catalog)){
     h+=`<h3>${cat}</h3><div class="grid">`+items.map(i=>`<label class="opt"><input type="checkbox" class="eq" value="${esc(i)}" ${marked.has(i)?"checked":""}>${esc(i)}</label>`).join("")+"</div>";
   }
-  if(customEquip.length)h+="<h3>Descritos por você</h3><div class='grid'>"+customEquip.map(i=>`<label class="opt"><input type="checkbox" class="eq" value="${esc(i)}" ${marked.has(i)?"checked":""}>${esc(i)}</label>`).join("")+"</div>";
+  const libNames=new Set(libItems().map(i=>libNorm(i.nome)));
+  const legacy=customEquip.filter(i=>!libNames.has(libNorm(i)));
+  if(legacy.length)h+="<h3>Descritos por você</h3><div class='grid'>"+legacy.map(i=>`<label class="opt"><input type="checkbox" class="eq" value="${esc(i)}" ${marked.has(i)?"checked":""}>${esc(i)}</label>`).join("")+"</div>";
+  if(libItems().length){
+    h+="<h3>⭐ Minha biblioteca ("+libItems().length+")</h3>"+libItems().map(item=>`
+     <div class="libitem">
+      ${item.foto?`<img class="thumb" src="${item.foto}" alt="${esc(item.nome)}">`:`<div class="noimg">🏋️</div>`}
+      <div class="libinfo"><b>${esc(item.nome)}</b><small>${esc(item.categoria)} · ${esc(item.grupo)} · ${(item.exercicios||[]).length} exercício(s)</small></div>
+      <label class="opt" title="Usar no plano"><input type="checkbox" class="eq" value="${esc(item.nome)}" ${marked.has(item.nome)?"checked":""}></label>
+      <div class="libbtns"><button type="button" data-libedit="${esc(item.id)}" title="Editar">✏️</button><button type="button" data-libdel="${esc(item.id)}" title="Excluir">🗑️</button></div>
+     </div>`).join("");
+  }
   $("equip").innerHTML=h;
-  document.querySelectorAll(".eq").forEach(c=>c.onchange=countEquip);countEquip();
+  document.querySelectorAll(".eq").forEach(c=>c.onchange=countEquip);
+  document.querySelectorAll("[data-libedit]").forEach(b=>b.onclick=()=>editLibItem(b.dataset.libedit));
+  document.querySelectorAll("[data-libdel]").forEach(b=>b.onclick=()=>deleteLibItem(b.dataset.libdel));
+  countEquip();
 }
 function markedEquip(){return[...document.querySelectorAll(".eq:checked")].map(e=>e.value)}
 function countEquip(){$("equipCount").innerHTML=`🏋️ <b>${markedEquip().length} equipamentos marcados</b> — o plano só usa esses.`}
@@ -472,11 +701,16 @@ $("btnDelGym").onclick=()=>{
   renderGymOptions(first);if(first){$("gymSel").value=first;$("gymSel").onchange()}else renderEquip([]);
   toast("Academia apagada");
 };
-$("btnAddCustom").onclick=()=>{
-  const v=$("customEquip").value.trim();if(!v)return;
-  if(!customEquip.includes(v))customEquip.push(v);
-  const cur=markedEquip();cur.push(v);$("customEquip").value="";renderEquip(cur);
+$("btnAddCustom").onclick=saveLibItem;
+$("btnLibCancelEdit").onclick=libFormReset;
+$("btnLibRemovePhoto").onclick=()=>{
+  pendingLibPhoto="";libPhotoTouched=true;$("libPhoto").value="";
+  $("libPhotoPreview").style.display="none";$("libPhotoPreview").removeAttribute("src");
+  $("btnLibRemovePhoto").classList.add("hidden");
 };
+$("libPhoto").addEventListener("change",e=>{const f=e.target.files[0];if(f)setPendingLibPhoto(f)});
+$("customEquip").addEventListener("blur",suggestLibExercisesIfEmpty);
+$("libGroup").addEventListener("change",suggestLibExercisesIfEmpty);
 /* ---------- reconhecimento de aparelhos na foto (MobileCLIP no aparelho) ---------- */
 const EQUIP_PROMPTS={
  "Halteres":"dumbbells on a rack","Barra e anilhas":"a barbell with weight plates","Banco reto":"a flat weight bench",
@@ -496,9 +730,16 @@ let photoFile=null,clipModel=null;
 $("photoEquip").addEventListener("change",e=>{
   const f=e.target.files[0];if(!f)return;photoFile=f;
   const img=$("photo");img.src=URL.createObjectURL(f);img.style.display="block";
-  $("btnRecognize").style.display="block";$("recogSug").innerHTML="";$("recogMsg").innerHTML="";
+  $("btnRecognize").style.display="block";$("btnPhotoToLib").style.display="block";$("recogSug").innerHTML="";$("recogMsg").innerHTML="";
   toast("Foto carregada — toque em Reconhecer");
 });
+$("btnPhotoToLib").onclick=async()=>{
+  if(!photoFile)return;
+  await setPendingLibPhoto(photoFile);
+  $("customEquip").scrollIntoView({behavior:"smooth",block:"center"});
+  $("customEquip").focus();
+  toast("Foto na biblioteca 📷 dê o nome do equipamento e salve");
+};
 async function loadClip(progress){
   if(clipModel)return clipModel;
   const T=await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.5/dist/transformers.min.js");
@@ -643,14 +884,14 @@ function openExercise(e,scheme){
   const p=PATTERNS[e.pat]||PATTERNS.mobilidade;
   const GIFS={"Flexão de braço":"gif-flexao.gif","Agachamento livre":"gif-agachamento.gif","Afundo com halteres":"gif-afundo.gif","Abdominal curto no colchonete":"gif-abdominal.gif","Panturrilha máquina":"gif-panturrilha.gif","Panturrilha em pé com halteres":"gif-panturrilha.gif"};
   const gif=GIFS[e.n]||(/superman/i.test(e.n)?"gif-superman.gif":/flexão/i.test(e.n)?"gif-flexao.gif":/agachamento/i.test(e.n)?"gif-agachamento.gif":/afundo/i.test(e.n)?"gif-afundo.gif":/abdominal/i.test(e.n)?"gif-abdominal.gif":/panturrilha/i.test(e.n)?"gif-panturrilha.gif":null);
-  $("mArt").innerHTML=gif?`<img src="exercicios/${gif}" alt="${esc(e.n)} (animação)" style="width:100%;height:100%;object-fit:contain;background:#fff;border-radius:12px">`:(e.img?`<img src="${e.img}" alt="${esc(e.n)}" style="width:100%;height:100%;object-fit:cover;background:#111;border-radius:12px">`:patSVG(e.pat));
+  $("mArt").innerHTML=(e.custom&&e.img)?`<img src="${e.img}" alt="${esc(e.n)}" style="width:100%;height:100%;object-fit:cover;background:#111;border-radius:12px">`:gif?`<img src="exercicios/${gif}" alt="${esc(e.n)} (animação)" style="width:100%;height:100%;object-fit:contain;background:#fff;border-radius:12px">`:(e.img?`<img src="${e.img}" alt="${esc(e.n)}" style="width:100%;height:100%;object-fit:cover;background:#111;border-radius:12px">`:patSVG(e.pat));
   $("mTitle").textContent=e.n;
   $("mMeta").textContent=`${e.g} · usa: ${e.eq}${scheme?" · "+scheme:""}`;
   $("mBody").innerHTML=
    `<h3>🏁 Posição inicial</h3><p>${p.ini}</p><h3>🔁 Movimento</h3><p>${p.mov}</p>`+
    `<h3>🌬️ Respiração</h3><p>${p.resp}</p><h3>⚠️ Cuidados / erros comuns</h3><p>${p.cui}</p>`+
    (e.note?`<div class="note">⚠️ ${esc(e.note)}</div>`:"")+
-   `<p style="color:#bbb;font-size:13px">${gif?"🎞️ Animação de execução: Everkinetic/Wikimedia Commons, CC BY-SA 3.0.":e.img?(PEXELS_IMGS.some(f=>e.img.endsWith(f))?"📷 Foto real de execução: Pexels, licença livre (sem direitos autorais).":"Foto/ilustração: Wikimedia Commons, CC BY-SA 3.0."):"Ilustração própria do app (referência do movimento)."} Em caso de dor, pare e avise o personal.</p>`;
+   `<p style="color:#bbb;font-size:13px">${e.custom?"📷 Foto do seu equipamento, salva neste aparelho. Confira a execução com o aluno.":gif?"🎞️ Animação de execução: Everkinetic/Wikimedia Commons, CC BY-SA 3.0.":e.img?(PEXELS_IMGS.some(f=>e.img.endsWith(f))?"📷 Foto real de execução: Pexels, licença livre (sem direitos autorais).":"Foto/ilustração: Wikimedia Commons, CC BY-SA 3.0."):"Ilustração própria do app (referência do movimento)."} Em caso de dor, pare e avise o personal.</p>`;
   modal.style.display="block";modal.scrollTop=0;
 }
 </script>
@@ -761,7 +1002,7 @@ function usable(e,eq){
   return true;
 }
 function pick(group,eq,used){
-  const opts=DB.filter(e=>e.g===group&&usable(e,eq)&&!used.has(e.n));
+  const opts=allExercises().filter(e=>e.g===group&&usable(e,eq)&&!used.has(e.n));
   return opts[0]||null;
 }
 function generate(){
@@ -806,7 +1047,7 @@ function renderPlan(){
 function swapEx(di,ei){
   const curEx=planData[di].exs[ei],eq=markedEquip();
   const inDay=new Set(planData[di].exs.map(e=>e.n));
-  const opts=DB.filter(e=>e.g===curEx.g&&e.n!==curEx.n&&usable(e,eq)&&!inDay.has(e.n));
+  const opts=allExercises().filter(e=>e.g===curEx.g&&e.n!==curEx.n&&usable(e,eq)&&!inDay.has(e.n));
   if(!opts.length){toast("Sem alternativa com os equipamentos marcados/limitações");return}
   planData[di].exs[ei]={...opts[0]};renderPlan();toast("Exercício trocado 🔁");
 }
@@ -1228,6 +1469,7 @@ $("btnShareHomeImg").onclick=()=>shareCard(true,false);
 $("btnShareHomePdf").onclick=()=>shareCard(true,true);
 
 /* ---------- init + PWA/atualização automática ---------- */
+migrateCustomToLib();
 renderGymOptions(Object.keys(gyms)[0]);
 if(Object.keys(gyms)[0]){$("gymSel").value=Object.keys(gyms)[0];$("gymSel").onchange()}
 else renderEquip([]);
