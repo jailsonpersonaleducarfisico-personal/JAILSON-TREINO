@@ -359,3 +359,40 @@ e postura), sem texto/logotipo/marca de terceiros:
 São imagens geradas por IA para fins instrucionais do app; não são fotos de pessoas reais
 nem endosso de marca. Contrapartes homem/mulher dessas 4 ainda não geradas: o app mantém
 a imagem gerada quando o sexo não tem contraparte, sem repetir foto no plano.
+
+## Parede / declinada (29/12/2026)
+Pexels License (uso livre, crédito por cortesia), máx. 800px, JPG q82, <150KB:
+- parede-flexao-homem.jpg — Ketut Subiyanto (4720311, flexão na parede)
+- parede-biceps.jpg — Pavel Danilyuk (7801489, rosca com halter junto à parede; costas não encostadas, um halter)
+- parede-biceps-homem.jpg — RDNE Stock project (7187948, rosca com halteres junto à parede; costas não encostadas)
+- parede-agachamento.jpg — Mikhail Nilov (6740055, wall sit com medicine ball)
+- flexao-declinada-sofa.jpg — RDNE Stock project (8401198, pés em banco)
+- flexao-declinada-sofa-homem.jpg — Itzel Sandoval (14793892, pés elevados em meio-fio, mãos em pedras)
+Imagens geradas próprias por IA, conferidas visualmente (sem foto livre correta):
+- parede-flexao.jpg, parede-triceps.jpg, parede-triceps-homem.jpg,
+  parede-agachamento-homem.jpg
+
+## Treino em casa ampliado (v18, 29/12/2026)
+Fotos reais livres do Pexels (licença Pexels, crédito por cortesia) e, onde não
+havia foto livre correta mostrando a execução, imagem gerada própria conferida
+visualmente e declarada. Arquivos (mulher + homem): parede-flexao,
+parede-triceps, parede-biceps, parede-agachamento, flexao-declinada-sofa,
+agachamento-sumo, bulgaro-cadeira (afundo lateral), stiff-mochila,
+concha-miniband, extensao-joelho-cadeira, dead-bug, escalador, polichinelo,
+deslizamento-posterior, remada-toalha-porta. Detalhes/IDs do lote parede e
+declinada na seção acima. Ressalvas: bíceps na parede com costas não encostadas
+na foto; declinada homem com pés elevados fora do sofá; stiff com peso livre
+na foto (mochila é a adaptação em casa).
+
+### IDs/geradas v18 (lotes casa)
+Pexels: escalador 6516165 Polina Tankilevitch; escalador-homem 2294361 Li Sun;
+polichinelo 4853085 Ketut Subiyanto (recorte); polichinelo-homem 6339477 Pavel
+Danilyuk (recorte); dead-bug still vídeo Pexels 6149638; remada-toalha-porta
+8436154 Yan Krukau (fita em espaldar); agachamento-sumo 30246176;
+agachamento-sumo-homem 4720249; bulgaro-cadeira 23224765; bulgaro-cadeira-homem
+23224763; stiff-mochila 29825217; stiff-mochila-homem 5837267;
+concha-miniband 7479759 (recortada para uma pessoa).
+Geradas por IA declaradas: dead-bug-homem, deslizamento-posterior,
+deslizamento-posterior-homem, remada-toalha-porta-homem, concha-miniband-homem,
+extensao-joelho-cadeira, extensao-joelho-cadeira-homem, parede-flexao,
+parede-triceps, parede-triceps-homem, parede-agachamento-homem.
