@@ -210,7 +210,7 @@ footer button{flex:1;border:0;border-radius:14px;padding:15px;font-size:16px;fon
     <button class="btn dark" id="btnShareHomePdf">📄 Compartilhar / baixar PDF</button>
     <button class="btn dark" id="btnWhatsHome">💬 Enviar no WhatsApp do aluno</button>
   </section>
-  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-6</div>
+  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-7</div>
 </div>
 <footer><div class="inner">
   <button id="back">← Voltar</button>
@@ -218,7 +218,7 @@ footer button{flex:1;border:0;border-radius:14px;padding:15px;font-size:16px;fon
 </div></footer>
 <div id="toast"></div>
 <script>
-const VERSION="jailson-treino-6";
+const VERSION="jailson-treino-7";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2800)}
@@ -982,7 +982,7 @@ async function makeCards(home){
       const eqText="🏋️ "+(e.eq||e.need||"peso do corpo")+(e.note?"\n⚠️ "+e.note:"");
       const eqLines=eqText.split("\n").flatMap(line=>wrap(line,"400 30px system-ui,sans-serif",contentW-48));
       const infoH=24+nameLines.length*48+8+schemeLines.length*44+6+eqLines.length*38+24;
-      return{e,index,nameLines,schemeLines,eqLines,photoH:320,h:320+infoH};
+      return{e,index,nameLines,schemeLines,eqLines,photoH:160,h:160+infoH};
     })
   }));
   sections.forEach(section=>section.headingH=section.titleLines.length*50+section.focusLines.length*38+22);
@@ -1022,7 +1022,7 @@ async function makeCards(home){
         page.y+=headingH;
       }
       page.blocks.push({type:"exercise",section,card,y:page.y,h:card.h});
-      page.y+=card.h+24;
+      page.y+=card.h+16;
       firstInSection=false;
     });
     page.y+=10;
