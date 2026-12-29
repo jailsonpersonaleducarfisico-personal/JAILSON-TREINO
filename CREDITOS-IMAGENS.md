@@ -170,10 +170,9 @@ flexao-real-homem.jpg — Flexão de braço (push-up)
   Fonte: Pexels, foto 8173436 — https://www.pexels.com/photo/8173436/
   Licença: Pexels License (gratuita)
 
-leg-press-homem.jpg — Leg press
-  Fonte: Wikimedia Commons, "Marian-Leg-Press.jpg", autor Abooyeah
-  Página: https://commons.wikimedia.org/wiki/File:Marian-Leg-Press.jpg
-  Licença: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0/
+leg-press-homem.jpg — Leg press (homem + aparelho inteiros, substituída na v17; antes só pernas)
+  Fonte: Pexels, foto 18060020 — https://www.pexels.com/photo/18060020/
+  Licença: Pexels License (gratuita)
 
 marcha-lugar-homem.jpg — Marcha no lugar / elevação de joelho (marching/high knee)
   Fonte: Pexels, foto 7869521 — https://www.pexels.com/photo/7869521/
@@ -183,10 +182,9 @@ mergulho-cadeira-real-homem.jpg — Mergulho no banco/mureta (bench dips)
   Fonte: Pexels, foto 4803892 — https://www.pexels.com/photo/a-man-exercising-4803892/
   Licença: Pexels License (gratuita)
 
-mesa-flexora-homem.jpg — Flexora (ATENÇÃO: é a flexora SENTADO/cadeira flexora, não a mesa deitada)
-  Fonte: Pexels, foto 19254709 (Jean Daniel) — https://www.pexels.com/photo/19254709/
-  Licença: Pexels License (gratuita)
-  Obs.: não foi encontrada foto livre (Pexels/Wikimedia/Openverse) de homem na mesa flexora deitada (lying leg curl) com pessoa+aparelho nítidos; esta é a flexora sentado, mesmo grupo muscular.
+mesa-flexora-homem.jpg — Mesa flexora deitada (homem de bruços, corpo inteiro)
+  Fonte: imagem gerada própria por IA (v17), conferida visualmente — divulgação de imagem gerada.
+  Obs.: a foto anterior repetia a da cadeira extensora homem (mesma foto Pexels 19254709); substituída para não repetir foto entre exercícios.
 
 panturrilha-real-homem.jpg — Panturrilha sentado na máquina (seated calf raise)
   Fonte: Pexels, foto 9152548 — https://www.pexels.com/photo/9152548/

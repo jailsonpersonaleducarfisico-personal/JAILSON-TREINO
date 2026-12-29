@@ -51,8 +51,9 @@ img.preview{width:100%;border-radius:14px;margin-top:12px;display:none}
 .day h3{margin:0 0 4px;color:#fff;font-size:17px}
 .focus{color:#ff8fa3;font-size:13px;font-weight:700;margin-bottom:10px}
 .ex{display:block;width:100%;background:#222;border:1px solid #333;border-radius:16px;padding:0;margin:12px 0;overflow:hidden}
-.ex .photo{width:100%;height:320px;cursor:pointer;background:#111;position:relative;overflow:hidden}
-.ex .photo img{width:100%;height:100%;object-fit:cover;display:block}
+.ex .photo{width:100%;cursor:zoom-in;background:#111;position:relative;overflow:hidden}
+.ex .photo img{width:100%;height:auto;max-height:72vh;object-fit:contain;display:block;margin:0 auto}
+.zoomhint{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.78);color:#fff;border:1px solid #555;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:800;pointer-events:none}
 .ex .photo svg{width:100%;height:100%}
 .ex .info{padding:13px 15px 15px;cursor:pointer}
 .ex b{display:block;font-size:18px;line-height:1.25;margin-bottom:5px}
@@ -99,7 +100,7 @@ footer button{flex:1;border:0;border-radius:14px;padding:15px;font-size:16px;fon
 .duo h4{margin:6px 0 8px;font-size:15px;text-align:center;padding:8px 4px;border-radius:10px}
 .duo .colGym h4{background:#374151;color:#fff}.duo .colHome h4{background:#7f1d1d;color:#fff}
 .mini{background:#222;border:1px solid #333;border-radius:14px;overflow:hidden;margin:0 0 10px}
-.mini .photo{height:190px;background:#111}.mini .photo img{width:100%;height:100%;object-fit:cover;display:block}
+.mini .photo{background:#111;cursor:zoom-in}.mini .photo img{width:100%;height:auto;max-height:300px;object-fit:contain;display:block;margin:0 auto}
 .mini .info{padding:10px}.mini b{font-size:15px;line-height:1.25;display:block}
 .mini .num{display:inline-flex;width:24px;height:24px;border-radius:50%;background:#d90429;color:#fff;font-weight:800;align-items:center;justify-content:center;margin-bottom:6px}
 .mini .scheme{color:#ff8fa3;font-weight:800;font-size:14px;display:block;margin-top:3px}
@@ -114,6 +115,13 @@ footer button{flex:1;border:0;border-radius:14px;padding:15px;font-size:16px;fon
 .ver{text-align:center;color:#777;font-size:12px;margin:18px 0}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:#000;color:#fff;border:1px solid #555;padding:12px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:9;max-width:92%;text-align:center}
 #toast.on{opacity:1}
+#lightbox{display:none;position:fixed;inset:0;background:#000;z-index:60;overflow:hidden;touch-action:none}
+#lightbox.on{display:block}
+#lbImg{position:absolute;left:50%;top:50%;max-width:100vw;max-height:100dvh;transform-origin:center;user-select:none;-webkit-user-drag:none;cursor:grab}
+#lbBar{position:absolute;left:0;right:0;top:0;display:flex;gap:8px;align-items:center;padding:12px;background:linear-gradient(rgba(0,0,0,.85),transparent);z-index:2}
+#lbTitle{flex:1;color:#fff;font-weight:800;font-size:16px;text-shadow:0 1px 4px #000}
+#lbBar button{border:1px solid #666;background:rgba(20,20,20,.9);color:#fff;border-radius:12px;min-width:48px;height:48px;font-size:20px;font-weight:800;cursor:pointer}
+#lbHint{position:absolute;left:0;right:0;bottom:14px;text-align:center;color:#ddd;font-size:13px;text-shadow:0 1px 4px #000;z-index:2;pointer-events:none}
 </style>
 </head>
 <body>
@@ -280,7 +288,7 @@ footer button{flex:1;border:0;border-radius:14px;padding:15px;font-size:16px;fon
     <div id="libCount" class="ok"></div>
     <div id="libList"></div>
   </section>
-  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-16</div>
+  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-17</div>
 </div>
 <footer><div class="inner">
   <button id="back">← Voltar</button>
@@ -288,7 +296,7 @@ footer button{flex:1;border:0;border-radius:14px;padding:15px;font-size:16px;fon
 </div></footer>
 <div id="toast"></div>
 <script>
-const VERSION="jailson-treino-16";
+const VERSION="jailson-treino-17";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2800)}
@@ -375,7 +383,7 @@ function renderChips(){
 }
 
 $("btnManual").onclick=()=>{readProfile();go(2)};
-$("pSexo").onchange=()=>{readProfile();if(planData.length)renderPlan();if(homeData.length)generateHome();toast(student.sexo?("Fotos de "+student.sexo+" nos exercícios 📷"):"Fotos padrão dos exercícios")};
+$("pSexo").onchange=()=>{readProfile();if(planData.length){sanitizePlan();renderPlan()}if(homeData.length)generateHome();toast(student.sexo?("Fotos de "+student.sexo+" nos exercícios 📷"):"Fotos padrão dos exercícios")};
 /* ---------- OCR da ficha (PDF/JPEG) — roda no aparelho, só ao enviar arquivo ---------- */
 function parseFichaText(raw){
   const t=" "+String(raw||"").replace(/\r/g,"")+" ";
@@ -396,8 +404,14 @@ function parseFichaText(raw){
   if(lab)fone=phoneIn(lab[1]);
   if(!fone){for(const cand of t.match(/(?:\+?55[\s\-]?)?\(?\d{2}\)?[\s\-]?9?\d{4}[\s\-]\d{4}/g)||[]){fone=phoneIn(cand);if(fone)break}}
   let sexo="";
-  const sx=low.match(/(?:sexo|genero)\s*[:\-]?\s*(masculino|feminino|homem|mulher|masc|fem|m|f)\b/);
-  if(sx)sexo=/^(masculino|homem|masc|m)$/.test(sx[1])?"homem":"mulher";
+  const sxSeg=low.match(/(?:sexo|genero)\b([\s\S]{0,60})/);
+  if(sxSeg){
+    const seg=sxSeg[1];
+    const xm=seg.match(/(?:\(x\)|\[x\]|☑|✓)\s*(masculino|feminino|homem|mulher|masc|fem)\b/);
+    const plain=seg.match(/[:\-]?\s*(masculino|feminino|homem|mulher|masc|fem|m|f)\b/);
+    const v=(xm||plain||[])[1];
+    if(v)sexo=/^(masculino|homem|masc|m)$/.test(v)?"homem":"mulher";
+  }
   let objetivo="";
   if(/emagrec|perder peso|perda de peso/.test(low))objetivo="Emagrecimento";
   else if(/hipertrof|ganhar massa|massa muscular/.test(low))objetivo="Hipertrofia";
@@ -1014,24 +1028,74 @@ function patSVG(pat){
 const modal=document.createElement("div");
 modal.style.cssText="display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:20;padding:16px;overflow:auto";
 modal.innerHTML=`<div style="max-width:520px;margin:24px auto;background:#1b1b1b;border:1px solid #444;border-radius:20px;padding:20px;color:#f5f5f5">
-<div id="mArt" style="height:320px"></div><h2 id="mTitle" style="margin:14px 0 4px"></h2>
+<div id="mArt"></div><h2 id="mTitle" style="margin:14px 0 4px"></h2>
 <div id="mMeta" style="color:#ff8fa3;font-weight:700;font-size:14px"></div><div id="mBody" style="line-height:1.55"></div>
 <button id="mClose" style="display:block;width:100%;border:0;border-radius:14px;padding:16px;font-size:16px;font-weight:800;background:linear-gradient(180deg,#ef233c,#c1121f);color:#fff;margin-top:16px;cursor:pointer">Fechar</button></div>`;
 document.body.appendChild(modal);
 modal.onclick=e=>{if(e.target===modal)modal.style.display="none"};
 $("mClose").onclick=()=>modal.style.display="none";
+/* ---------- foto em tela cheia ampliável (pinça, arrastar, 2 toques) ---------- */
+const lightbox=document.createElement("div");lightbox.id="lightbox";
+lightbox.innerHTML=`<div id="lbBar"><div id="lbTitle"></div><button id="lbMinus" aria-label="Diminuir">−</button><button id="lbPlus" aria-label="Ampliar">+</button><button id="lbClose" aria-label="Fechar">✕</button></div><img id="lbImg" alt=""><div id="lbHint">Pinça ou 2 toques para ampliar · arraste para mover</div>`;
+document.body.appendChild(lightbox);
+let lbScale=1,lbX=0,lbY=0;const lbPointers=new Map();let lbPinchD=0,lbLastTap=0;
+function lbApply(){const img=$("lbImg");img.style.transform=`translate(-50%,-50%) translate(${lbX}px,${lbY}px) scale(${lbScale})`}
+function lbSetScale(v){lbScale=Math.max(1,Math.min(5,v));if(lbScale===1){lbX=0;lbY=0}lbApply()}
+function openLightbox(src,title){
+  if(!src)return;const img=$("lbImg");img.src=src;img.alt=title||"Foto do exercício";
+  $("lbTitle").textContent=title||"";lbScale=1;lbX=0;lbY=0;lbApply();
+  lightbox.classList.add("on");document.body.style.overflow="hidden";
+}
+function closeLightbox(){lightbox.classList.remove("on");document.body.style.overflow="";$("lbImg").removeAttribute("src")}
+$("lbClose").onclick=closeLightbox;
+$("lbPlus").onclick=()=>lbSetScale(lbScale*1.4);
+$("lbMinus").onclick=()=>lbSetScale(lbScale/1.4);
+lightbox.addEventListener("wheel",e=>{e.preventDefault();lbSetScale(lbScale*(e.deltaY<0?1.15:0.87))},{passive:false});
+lightbox.addEventListener("pointerdown",e=>{
+  if(e.target.closest("#lbBar"))return;
+  lightbox.setPointerCapture(e.pointerId);
+  lbPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(lbPointers.size===2){const[a,b]=[...lbPointers.values()];lbPinchD=Math.hypot(a.x-b.x,a.y-b.y)}
+});
+lightbox.addEventListener("pointermove",e=>{
+  if(!lbPointers.has(e.pointerId))return;
+  const prev=lbPointers.get(e.pointerId);
+  lbPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(lbPointers.size===2){
+    const[a,b]=[...lbPointers.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);
+    if(lbPinchD>0)lbSetScale(lbScale*d/lbPinchD);lbPinchD=d;
+  }else if(lbScale>1){lbX+=e.clientX-prev.x;lbY+=e.clientY-prev.y;lbApply()}
+});
+const lbUp=e=>{
+  const wasTap=lbPointers.size===1&&Math.hypot(e.clientX-(lbPointers.get(e.pointerId)||e).x,e.clientY-(lbPointers.get(e.pointerId)||e).y)<8;
+  lbPointers.delete(e.pointerId);lbPinchD=0;
+  if(wasTap&&e.target.id==="lbImg"){
+    const now=Date.now();
+    if(now-lbLastTap<350)lbSetScale(lbScale>1?1:2.5);
+    lbLastTap=now;
+  }
+};
+lightbox.addEventListener("pointerup",lbUp);
+lightbox.addEventListener("pointercancel",lbUp);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeLightbox()});
+function bindPhotoZoom(root){
+  (root||document).querySelectorAll(".photo img").forEach(img=>{
+    img.onclick=ev=>{ev.stopPropagation();openLightbox(img.currentSrc||img.src,img.alt)};
+  });
+}
 const PEXELS_IMGS=["cadeira-extensora.jpg","cadeira-abdutora.jpg","cadeira-adutora.jpg","encolhimento.jpg","triceps-polia.jpg","triceps-frances.jpg","triceps-coice.jpg","corda-naval.jpg","pular-corda.jpg","rosca-barra.jpg","supino-halteres.jpg", "supino-barra.jpg", "leg-press.jpg", "puxada-alta.jpg", "remada-halter.jpg", "crucifixo-crossover.jpg", "rosca-halteres.jpg", "elevacao-lateral.jpg", "stiff-terra.jpg", "agachamento-barra.jpg", "esteira.jpg", "bike.jpg", "flexao-real.jpg", "prancha-real.jpg", "desenvolvimento.jpg", "barra-fixa.jpg", "afundo-real.jpg", "abdominal-real.jpg", "agachamento-casa.jpg", "ponte-real.jpg", "panturrilha-real.jpg", "remo-ergometro.jpg", "mergulho-cadeira-real.jpg", "prancha-lateral-real.jpg", "elevacao-pernas-real.jpg", "marcha-lugar.jpg", "flexao-pike.jpg", "rosca-elastico.jpg", "superman-real.jpg"];
 function openExercise(e,scheme){
   const p=PATTERNS[e.pat]||PATTERNS.mobilidade;
   const GIFS={"Flexão de braço":"gif-flexao.gif","Agachamento livre":"gif-agachamento.gif","Afundo com halteres":"gif-afundo.gif","Abdominal curto no colchonete":"gif-abdominal.gif","Panturrilha máquina":"gif-panturrilha.gif","Panturrilha em pé com halteres":"gif-panturrilha.gif"};
   const gif=student.sexo?null:(GIFS[e.n]||(/superman/i.test(e.n)?"gif-superman.gif":/flexão/i.test(e.n)?"gif-flexao.gif":/agachamento/i.test(e.n)?"gif-agachamento.gif":/afundo/i.test(e.n)?"gif-afundo.gif":/abdominal/i.test(e.n)?"gif-abdominal.gif":/panturrilha/i.test(e.n)?"gif-panturrilha.gif":null));
-  $("mArt").innerHTML=(e.custom&&e.img)?`<img src="${e.img}" alt="${esc(e.n)}" style="width:100%;height:100%;object-fit:cover;object-position:${photoPos(e.img)};background:#111;border-radius:12px">`:gif?`<img src="exercicios/${gif}" alt="${esc(e.n)} (animação)" style="width:100%;height:100%;object-fit:contain;background:#fff;border-radius:12px">`:(imgFor(e)?`<img src="${imgFor(e)}" alt="${esc(e.n)}" style="width:100%;height:100%;object-fit:cover;object-position:${photoPos(imgFor(e))};background:#111;border-radius:12px">`:patSVG(e.pat));
+  $("mArt").innerHTML=(e.custom&&e.img)?`<img src="${e.img}" alt="${esc(e.n)}" style="width:100%;height:auto;max-height:60dvh;object-fit:contain;background:#111;border-radius:12px;cursor:zoom-in">`:gif?`<img src="exercicios/${gif}" alt="${esc(e.n)} (animação)" style="width:100%;height:auto;max-height:60dvh;object-fit:contain;background:#fff;border-radius:12px;cursor:zoom-in">`:(imgFor(e)?`<img src="${imgFor(e)}" alt="${esc(e.n)}" style="width:100%;height:auto;max-height:60dvh;object-fit:contain;background:#111;border-radius:12px;cursor:zoom-in">`:patSVG(e.pat));
   $("mTitle").textContent=e.n;
   $("mMeta").textContent=`${e.g} · usa: ${e.eq}${scheme?" · "+scheme:""}`;
   $("mBody").innerHTML=
    `<p style="margin:10px 0 0"><b>🎯 Músculo-alvo:</b> ${esc(muscleText(e))} · <b>🏋️ Aparelho:</b> ${esc(e.eq||e.need||"peso do corpo")}<br><b>⚖️ Peso:</b> ${esc(pesoText(e))}</p>`+
    stepsHTML(e)+
    `<p style="color:#bbb;font-size:13px">${e.custom?"📷 Foto do seu equipamento, salva neste aparelho. Confira a execução com o aluno.":gif?"🎞️ Animação de execução: Everkinetic/Wikimedia Commons, CC BY-SA 3.0.":e.img?"📷 Foto real de execução, licença livre (Pexels/Wikimedia — créditos no app).":"Ilustração própria do app (referência do movimento)."} Em caso de dor, pare e avise o personal.</p>`;
+  const mImg=$("mArt").querySelector("img");if(mImg)mImg.onclick=()=>openLightbox(mImg.currentSrc||mImg.src,e.n);
   modal.style.display="block";modal.scrollTop=0;
 }
 </script>
@@ -1164,6 +1228,44 @@ function generate(){
   $("planSub").textContent=`${student.objetivo} · ${student.nivel} · ${weekText()} · só com os ${eq.length} equipamentos marcados${lim}. Toque num exercício para ver foto/ilustração e passo a passo.`;
   renderPlan();
 }
+/* Dedupe final (plano inteiro): nome normalizado + foto exibida.
+   Roda também antes da ficha/PDF, então plano antigo, troca de sexo ou
+   equipamento da biblioteca nunca gera exercício/foto repetido no PDF.
+   Duplicado é substituído por alternativa do mesmo grupo; sem alternativa, sai. */
+function normExName(n){return String(n||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim()}
+function sanitizePlan(){
+  if(!planData.length)return;
+  const eq=markedEquip(),usedNames=new Set(),usedPhotos=new Set();
+  planData.forEach(d=>{
+    d.exs=d.exs.map(e=>{
+      const slot=e.slot||e.g;
+      if(!usedNames.has(normExName(e.n))&&!usedPhotos.has(photoKey(e))){
+        usedNames.add(normExName(e.n));usedPhotos.add(photoKey(e));return e;
+      }
+      const alt=allExercises().find(x=>x.g===slot&&usable(x,eq)&&
+        !usedNames.has(normExName(x.n))&&!usedPhotos.has(photoKey(x)));
+      if(!alt)return null;
+      usedNames.add(normExName(alt.n));usedPhotos.add(photoKey(alt));
+      return{...alt,slot};
+    }).filter(Boolean);
+  });
+}
+function sanitizeHome(){
+  if(!homeData.length)return;
+  const items=[...document.querySelectorAll(".hi:checked")].map(e=>e.value);
+  const usedNames=new Set(),usedPhotos=new Set();
+  homeData=homeData.map(e=>{
+    if(!usedNames.has(normExName(e.n))&&!usedPhotos.has(photoKey(e))){
+      usedNames.add(normExName(e.n));usedPhotos.add(photoKey(e));return e;
+    }
+    const alt=homeDB.find(x=>x.g===e.g&&(!x.need||items.includes(x.need))&&
+      !(x.avoid||[]).some(a=>student.limitTags.includes(a))&&
+      !usedNames.has(normExName(x.n))&&!usedPhotos.has(photoKey(x)));
+    if(!alt)return null;
+    usedNames.add(normExName(alt.n));usedPhotos.add(photoKey(alt));
+    return{...alt,eq:alt.need||"peso do corpo"};
+  }).filter(Boolean);
+}
 /* Ponto de interesse de cada foto (x,y 0..1): o recorte grande centra
    na pessoa + aparelho, sem laterais borradas e sem foto pequena. */
 const PHOTO_FOCUS={
@@ -1199,16 +1301,17 @@ function imgForSexo(e,sexo){
   return "exercicios/"+base.replace(/\.jpg$/,"-"+sexo+".jpg");
 }
 function exRow(e,di,ei,home){
-  return `<div class="ex"><div class="photo" data-open="${home?"h":"p"}:${di}:${ei}">${imgFor(e)?`<img src="${imgFor(e)}" alt="${esc(e.n)}" loading="lazy" style="object-position:${photoPos(imgFor(e))}">`:patSVG(e.pat)}</div>
+  return `<div class="ex"><div class="photo">${imgFor(e)?`<img src="${imgFor(e)}" alt="${esc(e.n)}" loading="lazy"><span class="zoomhint">🔍 Ampliar</span>`:patSVG(e.pat)}</div>
    <div class="info"><b>${esc(e.n)}</b>
    <span class="scheme">${esc(schemeText(e))}</span>
    <span class="target">🎯 Músculo-alvo: ${esc(techFor(e).m)}</span>
    <span class="eqline">🏋️ Aparelho: ${esc(e.eq||e.need||"peso do corpo")}<br>⚖️ Peso: ${esc(pesoText(e))}</span>
    ${stepsHTML(e)}
-   <span class="tap" data-open="${home?"h":"p"}:${di}:${ei}">👆 toque na foto para ampliar</span></div>
+   <span class="tap" data-open="${home?"h":"p"}:${di}:${ei}">👆 toque na foto para ampliar em tela cheia · toque aqui para o passo a passo</span></div>
    ${home?"":`<button class="swap" data-swap="${di}:${ei}">🔁 Trocar exercício</button>`}</div>`;
 }
 function bindExRows(){
+  bindPhotoZoom(document);
   document.querySelectorAll("[data-open]").forEach(el=>el.onclick=()=>{
     const[t,di,ei]=el.dataset.open.split(":");
     const e=t==="h"?homeData[+ei]:planData[+di].exs[+ei];
@@ -1343,7 +1446,7 @@ function renderLibrary(){
        pessoa inteira na foto, número + nome + séries em cada card */
     const homeGroup=g=>({"Peito/tríceps":"Peito","Glúteos":"Pernas","Panturrilha":"Pernas"}[g]||g);
     const order=["Peito","Costas","Pernas","Ombros","Bíceps","Tríceps","Core","Cardio"];
-    const mini=(e,i)=>{const img=imgForSexo(e,libSexo);return `<div class="mini"><div class="photo">${img?`<img src="${img}" alt="${esc(e.n)}" loading="lazy" style="object-position:${photoPos(img)}">`:patSVG(e.pat)}</div>
+    const mini=(e,i)=>{const img=imgForSexo(e,libSexo);return `<div class="mini"><div class="photo">${img?`<img src="${img}" alt="${esc(e.n)}" loading="lazy">`:patSVG(e.pat)}</div>
       <div class="info"><span class="num">${i+1}</span><b>${esc(e.n)}</b><span class="scheme">${esc(schemeText(e))}</span>
       <small>🎯 ${esc(techFor(e).m)}</small><small>🏋️ ${esc(e.eq||e.need||"peso do corpo")}</small></div></div>`};
     $("libList").innerHTML=order.filter(g=>libGroupFilter==="Todos"||libGroupFilter===g).map(g=>{
@@ -1354,19 +1457,21 @@ function renderLibrary(){
         <div class="colGym"><h4>🏋️ NA ACADEMIA</h4>${gym.map(mini).join("")||'<p class="sub">—</p>'}</div>
         <div class="colHome"><h4>🏠 EM CASA</h4>${home.map(mini).join("")||'<p class="sub">—</p>'}</div></div>`;
     }).join("")||'<p class="sub">Nenhum exercício com esse nome/grupo.</p>';
+    bindPhotoZoom($("libList"));
     return;
   }
   let lastOnde="";
   $("libList").innerHTML=list.map(e=>{
     const img=imgForSexo(e,libSexo);
     const head=e.onde!==lastOnde?`<h3>${esc(e.onde)}</h3>`:"";lastOnde=e.onde;
-    return head+`<div class="ex"><div class="photo">${img?`<img src="${img}" alt="${esc(e.n)}" loading="lazy" style="object-position:${photoPos(img)}">`:patSVG(e.pat)}</div>
+    return head+`<div class="ex"><div class="photo">${img?`<img src="${img}" alt="${esc(e.n)}" loading="lazy">`:patSVG(e.pat)}</div>
      <div class="info"><b>${esc(e.n)}</b>
      <span class="target">🎯 Músculo-alvo: ${esc(techFor(e).m)}</span>
      <span class="eqline">🏋️ Aparelho: ${esc(e.eq||e.need||"peso do corpo")}<br>⚖️ Peso: ${esc(pesoText(e))}</span>
      ${e.note?`<span class="eqline">📝 ${esc(e.note)}</span>`:""}
      ${stepsHTML(e)}</div></div>`;
   }).join("")||'<p class="sub">Nenhum exercício com esse nome/grupo.</p>';
+  bindPhotoZoom($("libList"));
 }
 $("libSexoHomem").onclick=()=>{libSexo="homem";renderLibrary()};
 $("libSexoMulher").onclick=()=>{libSexo="mulher";renderLibrary()};
@@ -1376,6 +1481,7 @@ $("libModeDuo").onclick=()=>{libMode="duo";renderLibrary()};
 
 /* ---------- ficha, texto, WhatsApp, pasta de alunos ---------- */
 function fichaLines(home){
+  if(home)sanitizeHome();else sanitizePlan();
   const L=[];
   L.push(home?"TREINO EM CASA — JAILSON SILVA PERSONAL TRAINER":"FICHA DE TREINO — JAILSON SILVA PERSONAL TRAINER");
   L.push("Força, segurança e constância. · CREF 8406-G/MA");
@@ -1396,6 +1502,7 @@ function fichaText(home){
    fichaLines(home).join("\n")+"\nJailson Silva Personal Trainer · CREF 8406-G/MA\nForça, segurança e constância.";
 }
 function renderFicha(){
+  sanitizePlan();
   const sc=schemes[student.objetivo]||schemes["Hipertrofia"];
   $("ficha").innerHTML=`<img src="logo-branca.jpg" alt="Jailson Silva Personal Trainer">
    <div class="slog">Força, segurança e constância.</div>
@@ -1474,17 +1581,16 @@ function drawCover(x,img,px,py,w,h){
   const sx=(img.naturalWidth-sw)/2,sy=(img.naturalHeight-sh)/2;
   x.drawImage(img,sx,sy,sw,sh,px,py,w,h);
 }
-/* Foto GRANDE ocupando toda a largura (cover), recorte centrado no
-   ponto de interesse da foto: pessoa + aparelho, sem laterais borradas. */
+/* Foto INTEIRA, sem cortar nada (contain): pessoa + aparelho completos,
+   halteres/cabeça/banco nunca cortados. Fundo escuro só onde a proporção
+   da foto não preenche a caixa. */
 function drawPhotoBig(x,img,src,px,py,w,h){
-  const f=photoFocus(src);
-  const scale=Math.max(w/img.naturalWidth,h/img.naturalHeight);
-  const sw=w/scale,sh=h/scale;
-  const sx=Math.min(Math.max(img.naturalWidth*f[0]-sw/2,0),img.naturalWidth-sw);
-  const sy=Math.min(Math.max(img.naturalHeight*f[1]-sh/2,0),img.naturalHeight-sh);
   x.save();x.beginPath();x.rect(px,py,w,h);x.clip();
+  x.fillStyle="#111111";x.fillRect(px,py,w,h);
+  const scale=Math.min(w/img.naturalWidth,h/img.naturalHeight);
+  const dw=img.naturalWidth*scale,dh=img.naturalHeight*scale;
   x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";
-  x.drawImage(img,sx,sy,sw,sh,px,py,w,h);
+  x.drawImage(img,px+(w-dw)/2,py+(h-dh)/2,dw,dh);
   x.restore();
 }
 function fichaSections(home){
@@ -1497,6 +1603,7 @@ function fichaSections(home){
 }
 async function makeCards(home){
   readProfile();
+  if(home)sanitizeHome();else sanitizePlan();
   if(home&&!homeData.length)generateHome();
   if(!home&&!planData.length)generate();
 
@@ -1520,8 +1627,9 @@ async function makeCards(home){
   const photoHeightFor=e=>{
     const img=preloaded.get(imgFor(e));
     if(!img)return 460;
-    const ar=img.naturalWidth/img.naturalHeight;
-    return ar<0.9?720:ar<1.25?600:500;
+    /* altura pela proporção real da foto: paisagem usa a largura toda;
+       retrato fica grande (até 980) sem cortar topo/pés */
+    return Math.max(430,Math.min(980,Math.round(contentW*img.naturalHeight/img.naturalWidth)));
   };
   const sections=fichaData.map(section=>({
     ...section,
@@ -1728,6 +1836,8 @@ function pdfFromJpegs(pages){
   const out=new Uint8Array(len);let pos=0;parts.forEach(b=>{out.set(b,pos);pos+=b.length});return out;
 }
 async function shareCard(home,pdf){
+  readProfile();
+  if(!student.sexo){toast("Informe Homem ou Mulher na etapa 3 para as fotos saírem certas 📷");go(2);return}
   toast(pdf?"Gerando PDF com fotos…":"Gerando imagens com fotos…");
   try{
     const cards=await makeCards(home);
