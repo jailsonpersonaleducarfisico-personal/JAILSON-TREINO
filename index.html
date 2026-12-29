@@ -90,10 +90,10 @@ footer button{flex:1;border:0;border-radius:14px;padding:15px;font-size:16px;fon
     <textarea id="code" placeholder="Cole aqui o código que veio na ficha do aluno (começa com JAILSON1.)"></textarea>
     <button class="btn red" id="btnImport">📥 Importar pelo código</button>
     <div id="importMsg"></div>
-    <h3>Reserva: arquivo da ficha</h3>
+    <h3>Ou envie o PDF/JPEG da ficha — o app lê e preenche</h3>
     <input type="file" id="fileFicha" accept="application/pdf,image/*">
     <img id="filePreview" class="preview" alt="Ficha enviada">
-    <div class="note">📄 PDF/imagem são só para você <b>olhar e conferir</b> — a leitura automática pode errar, então confira e complete os dados na etapa 3. Nada sai deste aparelho.</div>
+    <div class="note">🔎 O app <b>lê a ficha aqui no aparelho</b> (PDF ou foto/JPEG) e preenche nome, idade, peso, altura, WhatsApp, objetivo, dias e limitações. <b>Confira antes de aceitar</b> — leitura automática pode errar. Nada sai deste aparelho.</div>
     <h3>Ou começar do zero</h3>
     <button class="btn dark" id="btnManual">✍️ Preencher manualmente</button>
   </section>
@@ -143,7 +143,7 @@ footer button{flex:1;border:0;border-radius:14px;padding:15px;font-size:16px;fon
     <select id="goal"><option>Hipertrofia</option><option>Emagrecimento</option><option>Força</option><option>Condicionamento</option><option>Saúde e qualidade de vida</option><option>Mobilidade e postura</option></select>
     <div class="row">
       <div><label>Nível</label><select id="level"><option>Iniciante</option><option>Intermediário</option><option>Avançado</option></select></div>
-      <div><label>Dias / semana</label><select id="days"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></div>
+      <div><label>Dias de treino</label><div id="weekDays" style="display:flex;flex-wrap:wrap;gap:6px"></div><small id="weekHint" style="color:#bbb"></small></div>
     </div>
     <h3>⚠️ Limitações — o app evita o que bate</h3>
     <div class="grid" id="limitBox"></div>
@@ -190,7 +190,7 @@ footer button{flex:1;border:0;border-radius:14px;padding:15px;font-size:16px;fon
     <button class="btn dark" id="btnShareHomePdf">📄 Compartilhar / baixar PDF</button>
     <button class="btn dark" id="btnWhatsHome">💬 Enviar no WhatsApp do aluno</button>
   </section>
-  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-1</div>
+  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-2</div>
 </div>
 <footer><div class="inner">
   <button id="back">← Voltar</button>
@@ -198,7 +198,7 @@ footer button{flex:1;border:0;border-radius:14px;padding:15px;font-size:16px;fon
 </div></footer>
 <div id="toast"></div>
 <script>
-const VERSION="jailson-treino-1";
+const VERSION="jailson-treino-2";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2800)}
@@ -221,14 +221,23 @@ $("back").onclick=()=>go(cur-1);
 $("next").onclick=()=>{if(cur<5)go(cur+1);else toast("Ficha pronta 💪")};
 
 /* ---------- estado do aluno ---------- */
-let student={nome:"",idade:"",peso:"",altura:"",fone:"",objetivo:"Hipertrofia",nivel:"Intermediário",dias:3,limitsText:"",limitTags:[]};
+let student={nome:"",idade:"",peso:"",altura:"",fone:"",objetivo:"Hipertrofia",nivel:"Intermediário",dias:3,weekDays:[1,3,5],limitsText:"",limitTags:[]};
+const WEEK=[["Domingo","Dom"],["Segunda","Seg"],["Terça","Ter"],["Quarta","Qua"],["Quinta","Qui"],["Sexta","Sex"],["Sábado","Sáb"]];
+const WEEK_ORDER=[1,2,3,4,5,6,0];
+const DEFAULT_WEEK={1:[1],2:[1,4],3:[1,3,5],4:[1,2,4,5],5:[1,2,3,4,5],6:[1,2,3,4,5,6],7:[0,1,2,3,4,5,6]};
+function weekDaysOf(){const w=(student.weekDays||[]).filter(d=>d>=0&&d<=6);return w.length?[...new Set(w)]:DEFAULT_WEEK[student.dias]||[1,3,5]}
+function weekText(){return WEEK_ORDER.filter(d=>weekDaysOf().includes(d)).map(d=>WEEK[d][1]).join("/")}
+$("weekDays").innerHTML=WEEK_ORDER.map(d=>`<label class="opt" style="padding:8px 10px"><input type="checkbox" class="wd" value="${d}"> ${WEEK[d][1]}</label>`).join("");
+document.querySelectorAll(".wd").forEach(c=>c.onchange=()=>{readProfile()});
 const LIMITS=[["joelho","Joelho"],["ombro","Ombro"],["coluna","Coluna / lombar"],["quadril","Quadril"],["tornozelo","Tornozelo"],["punho","Punho / cotovelo"],["hipertensao","Hipertensão"],["diabetes","Diabetes"],["cardiaco","Coração"],["respiratorio","Respiração / asma"]];
 $("limitBox").innerHTML=LIMITS.map(([v,l])=>`<label class="opt"><input type="checkbox" class="lim" value="${v}">${l}</label>`).join("");
 function syncProfileUI(){
   $("pNome").value=student.nome||"";$("pIdade").value=student.idade||"";$("pFone").value=student.fone||"";
   $("pPeso").value=student.peso||"";$("pAltura").value=student.altura||"";
   if([...$("goal").options].some(o=>o.value===student.objetivo))$("goal").value=student.objetivo;
-  $("level").value=student.nivel||"Intermediário";$("days").value=String(student.dias||3);
+  $("level").value=student.nivel||"Intermediário";
+  document.querySelectorAll(".wd").forEach(c=>c.checked=weekDaysOf().includes(+c.value));
+  $("weekHint").textContent=weekDaysOf().length+"x/semana · descanso nos outros dias";
   $("limits").value=student.limitsText||"";
   document.querySelectorAll(".lim").forEach(c=>c.checked=(student.limitTags||[]).includes(c.value));
   if(student.fone)$("studentWhats").value=student.fone;
@@ -237,7 +246,10 @@ function syncProfileUI(){
 function readProfile(){
   student.nome=$("pNome").value.trim();student.idade=$("pIdade").value.trim();student.fone=$("pFone").value.trim();
   student.peso=$("pPeso").value.trim();student.altura=$("pAltura").value.trim();
-  student.objetivo=$("goal").value;student.nivel=$("level").value;student.dias=+$("days").value;
+  student.objetivo=$("goal").value;student.nivel=$("level").value;
+  const wd=[...document.querySelectorAll(".wd:checked")].map(c=>+c.value);
+  if(wd.length)student.weekDays=wd;student.dias=weekDaysOf().length;
+  $("weekHint").textContent=student.dias+"x/semana · descanso nos outros dias";
   student.limitsText=$("limits").value.trim();
   student.limitTags=[...document.querySelectorAll(".lim:checked")].map(c=>c.value);
   renderChips();return student;
@@ -248,7 +260,7 @@ function imcText(){
   const v=p/Math.pow(a/100,2);return v.toFixed(1).replace(".",",");
 }
 function renderChips(){
-  const chips=[student.nome||"Aluno",student.idade?student.idade+" anos":"",imcText()?"IMC "+imcText():"",student.objetivo,student.nivel,(student.dias||3)+"x/semana"].filter(Boolean);
+  const chips=[student.nome||"Aluno",student.idade?student.idade+" anos":"",imcText()?"IMC "+imcText():"",student.objetivo,student.nivel,weekText()+" ("+weekDaysOf().length+"x/semana)"].filter(Boolean);
   $("profileChips").innerHTML=chips.map(c=>`<span class="chip">${esc(c)}</span>`).join("");
 }
 
@@ -271,18 +283,94 @@ $("btnImport").onclick=()=>{
     student={nome:d.n||"",idade:d.i||"",peso:d.p||"",altura:d.a||"",fone:d.f||"",
       objetivo:GOAL_MAP[obj[0]]||"Hipertrofia",
       nivel:d.t==="Sim"?"Intermediário":(d.t==="Já treinei antes"?"Iniciante":"Iniciante"),
-      dias:parseInt(d.d)||3,limitsText:d.l||"",limitTags:d.g||[]};
+      dias:parseInt(d.d)||3,weekDays:DEFAULT_WEEK[parseInt(d.d)]||[1,3,5],limitsText:d.l||"",limitTags:d.g||[]};
     syncProfileUI();
     $("importMsg").innerHTML=`<div class="ok">✅ <b>Ficha importada</b><br>${esc(student.nome)}${student.idade?" · "+esc(student.idade)+" anos":""}${student.peso?" · "+esc(student.peso)+" kg":""}${imcText()?" · IMC "+imcText():""}<br>Objetivo: ${esc(student.objetivo)} · ${student.dias}x/semana${student.limitsText?"<br>⚠️ "+esc(student.limitsText):""}</div>`;
     toast("Ficha importada ✅");setTimeout(()=>go(1),900);
   }catch(e){$("importMsg").innerHTML=`<div class="errbox">⚠️ ${esc(e.message)}</div>`}
 };
 $("btnManual").onclick=()=>{readProfile();go(2)};
-$("fileFicha").addEventListener("change",e=>{
-  const f=e.target.files[0];if(!f)return;
+/* ---------- OCR da ficha (PDF/JPEG) — roda no aparelho, só ao enviar arquivo ---------- */
+function parseFichaText(raw){
+  const t=" "+String(raw||"").replace(/\r/g,"")+" ";
+  const low=t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  const grab=(re)=>{const m=t.match(re);return m?m[1].trim():""};
+  const nome=grab(/(?:nome(?:\s+completo)?|aluno\(a\)?|aluno|aluna)\s*[:\-]\s*([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ' ]{2,60})/i).replace(/\s+(idade|peso|altura|whatsapp|telefone|objetivo).*$/i,"").trim();
+  let idade=grab(/idade\s*[:\-]?\s*(\d{1,3})\s*(?:anos)?/i);
+  if(!idade){const m=low.match(/(\d{1,3})\s*anos/);if(m)idade=m[1]}
+  let peso=grab(/peso\s*[:\-]?\s*(\d{2,3}(?:[.,]\d)?)\s*(?:kg)?/i);
+  let altura=grab(/altura\s*[:\-]?\s*(\d{3}|\d[.,]\d{1,2})\s*(?:cm|m)?/i);
+  if(altura){let a=parseFloat(altura.replace(",","."));if(a<3)a=Math.round(a*100);altura=String(Math.round(a))}
+  let fone="";const fm=t.replace(/[^\d+]/g," ").match(/(?:\+?55\s*)?(\d{2})\s*(9?\d{4})[\s\-]?(\d{4})/);
+  if(fm&&!/^(19|20)\d{2}$/.test(fm[1]+fm[2].slice(0,2)))fone=fm[1]+" "+fm[2]+"-"+fm[3];
+  let objetivo="";
+  if(/emagrec|perder peso|perda de peso/.test(low))objetivo="Emagrecimento";
+  else if(/hipertrof|ganhar massa|massa muscular/.test(low))objetivo="Hipertrofia";
+  else if(/condicionamento/.test(low))objetivo="Condicionamento";
+  else if(/mobilidade|postura/.test(low))objetivo="Mobilidade e postura";
+  else if(/saude|qualidade de vida/.test(low))objetivo="Saúde e qualidade de vida";
+  else if(/\bforca\b/.test(low))objetivo="Força";
+  let dias="";const dm=low.match(/(\d)\s*(?:x|vezes|dias?)\s*(?:por|\/)?\s*semana/)||low.match(/dias?\s*(?:de treino)?\s*[:\-]?\s*(\d)/);
+  if(dm&&+dm[1]>=2&&+dm[1]<=6)dias=dm[1];
+  const tags=[];
+  const limMap=[["joelho",/joelho/],["ombro",/ombro/],["coluna",/coluna|lombar|costas|hernia/],["quadril",/quadril/],["tornozelo",/tornozelo/],["punho",/punho|pulso/],["hipertensao",/hipertens|pressao alta/],["diabetes",/diabet/],["cardiaco",/cardiaco|coracao/],["respiracao",/asma|respirat/]];
+  limMap.forEach(([tag,re])=>{if(re.test(low))tags.push(tag)});
+  let limitsText="";
+  const lm=t.match(/(?:limitac|dor|lesao|restric|observac)[^\n:]*[:\-]\s*([^\n]{3,160})/i);
+  if(lm)limitsText=lm[1].trim();
+  else if(tags.length)limitsText="Detectado na ficha: "+tags.join(", ");
+  return {nome,idade,peso,altura,fone,objetivo,dias,limitTags:tags,limitsText};
+}
+function loadScript(src){return new Promise((res,rej)=>{const sc=document.createElement("script");sc.src=src;sc.onload=res;sc.onerror=()=>rej(new Error("Sem internet para baixar o leitor de ficha. Use o código da ficha ou preencha manualmente."));document.head.appendChild(sc)})}
+async function ocrImage(blob,progress){
+  if(!window.Tesseract)await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js");
+  const r=await Tesseract.recognize(blob,"por",{logger:m=>{if(m.status==="recognizing text"&&progress)progress(Math.round(m.progress*100))}});
+  return r.data.text||"";
+}
+async function pdfToText(file,progress){
+  if(!window.pdfjsLib){await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");
+    pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"}
+  const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+  let text="";
+  for(let i=1;i<=Math.min(pdf.numPages,4);i++){
+    const page=await pdf.getPage(i);
+    const tc=await page.getTextContent();
+    text+=tc.items.map(x=>x.str).join("\n")+"\n";
+  }
+  if(text.replace(/\s/g,"").length>80)return text; /* PDF digital: texto direto */
+  /* PDF-imagem: renderiza e faz OCR */
+  let ocr="";
+  for(let i=1;i<=Math.min(pdf.numPages,3);i++){
+    const page=await pdf.getPage(i);
+    const vp=page.getViewport({scale:2});
+    const cv=document.createElement("canvas");cv.width=vp.width;cv.height=vp.height;
+    await page.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;
+    ocr+=await ocrImage(cv,progress)+"\n";
+  }
+  return ocr;
+}
+async function handleFichaFile(f){
+  const msg=$("importMsg");
   if(f.type.startsWith("image/")){const img=$("filePreview");img.src=URL.createObjectURL(f);img.style.display="block"}
-  $("importMsg").innerHTML=`<div class="ok">📄 Arquivo recebido: <b>${esc(f.name)}</b><br>Confira os dados dele e complete na etapa 3 (a leitura automática pode errar).</div>`;
-});
+  msg.innerHTML=`<div class="ok">🔎 Lendo a ficha <b>${esc(f.name)}</b> aqui no aparelho… <span id="ocrPct"></span><br><small>Nada sai deste aparelho. Pode levar alguns segundos.</small></div>`;
+  try{
+    const prog=p=>{const el=$("ocrPct");if(el)el.textContent=p+"%"};
+    const text=f.type==="application/pdf"||/\.pdf$/i.test(f.name)?await pdfToText(f,prog):await ocrImage(f,prog);
+    const d=parseFichaText(text);
+    const found=[["Nome",d.nome],["Idade",d.idade&&d.idade+" anos"],["Peso",d.peso&&d.peso+" kg"],["Altura",d.altura&&d.altura+" cm"],["WhatsApp",d.fone],["Objetivo",d.objetivo],["Dias/semana",d.dias],["Limitações",d.limitTags.join(", ")]].filter(x=>x[1]);
+    if(!found.length)throw new Error("Não consegui ler os dados dessa ficha. Tente uma foto mais nítida/reta, use o código da ficha ou preencha manualmente na etapa 3.");
+    student={nome:d.nome||student.nome,idade:d.idade||student.idade,peso:d.peso||student.peso,altura:d.altura||student.altura,
+      fone:d.fone||student.fone,objetivo:d.objetivo||student.objetivo,nivel:student.nivel,
+      dias:parseInt(d.dias)||student.dias,weekDays:d.dias?(DEFAULT_WEEK[parseInt(d.dias)]||student.weekDays):student.weekDays,limitsText:d.limitsText||student.limitsText,limitTags:d.limitTags.length?d.limitTags:student.limitTags};
+    syncProfileUI();
+    msg.innerHTML=`<div class="ok">✅ <b>Dados lidos da ficha — confira antes de aceitar</b> (leitura automática pode errar):<br>`+
+      found.map(x=>`• ${x[0]}: <b>${esc(x[1])}</b>`).join("<br>")+
+      `<br><button class="btn red" id="btnOcrOk" style="margin-top:10px">✔️ Conferir na etapa 3</button></div>`;
+    $("btnOcrOk").onclick=()=>go(2);
+    toast("Ficha lida ✅ confira os dados");
+  }catch(e){msg.innerHTML=`<div class="errbox">⚠️ ${esc(e.message)}</div>`}
+}
+$("fileFicha").addEventListener("change",e=>{const f=e.target.files[0];if(f)handleFichaFile(f)});
 
 /* ---------- equipamentos ---------- */
 const catalog={
@@ -417,16 +505,17 @@ modal.innerHTML=`<div style="max-width:520px;margin:24px auto;background:#1b1b1b
 document.body.appendChild(modal);
 modal.onclick=e=>{if(e.target===modal)modal.style.display="none"};
 $("mClose").onclick=()=>modal.style.display="none";
+const PEXELS_IMGS=["supino-halteres.jpg", "supino-barra.jpg", "leg-press.jpg", "puxada-alta.jpg", "remada-halter.jpg", "crucifixo-crossover.jpg", "rosca-halteres.jpg", "elevacao-lateral.jpg", "stiff-terra.jpg", "agachamento-barra.jpg", "esteira.jpg", "bike.jpg", "flexao-real.jpg", "prancha-real.jpg", "desenvolvimento.jpg", "barra-fixa.jpg", "afundo-real.jpg", "mesa-flexora.jpg", "abdominal-real.jpg", "agachamento-casa.jpg", "ponte-real.jpg", "panturrilha-real.jpg", "remo-ergometro.jpg"];
 function openExercise(e,scheme){
   const p=PATTERNS[e.pat]||PATTERNS.mobilidade;
-  $("mArt").innerHTML=e.img?`<img src="${e.img}" alt="${esc(e.n)}" style="width:100%;height:100%;object-fit:contain;background:#fff;border-radius:12px">`:patSVG(e.pat);
+  $("mArt").innerHTML=e.img?`<img src="${e.img}" alt="${esc(e.n)}" style="width:100%;height:100%;object-fit:cover;background:#111;border-radius:12px">`:patSVG(e.pat);
   $("mTitle").textContent=e.n;
   $("mMeta").textContent=`${e.g} · usa: ${e.eq}${scheme?" · "+scheme:""}`;
   $("mBody").innerHTML=
    `<h3>🏁 Posição inicial</h3><p>${p.ini}</p><h3>🔁 Movimento</h3><p>${p.mov}</p>`+
    `<h3>🌬️ Respiração</h3><p>${p.resp}</p><h3>⚠️ Cuidados / erros comuns</h3><p>${p.cui}</p>`+
    (e.note?`<div class="note">⚠️ ${esc(e.note)}</div>`:"")+
-   `<p style="color:#bbb;font-size:13px">${e.img?"Ilustração: Everkinetic, via Wikimedia Commons, CC BY-SA 3.0 (redimensionada).":"Ilustração própria do app (referência do movimento)."} Em caso de dor, pare e avise o personal.</p>`;
+   `<p style="color:#bbb;font-size:13px">${e.img?(PEXELS_IMGS.some(f=>e.img.endsWith(f))?"📷 Foto real de execução: Pexels, licença livre (sem direitos autorais).":"Ilustração: Everkinetic/Wikimedia Commons, CC BY-SA 3.0."):"Ilustração própria do app (referência do movimento)."} Em caso de dor, pare e avise o personal.</p>`;
   modal.style.display="block";modal.scrollTop=0;
 }
 </script>
@@ -435,74 +524,74 @@ function openExercise(e,scheme){
    eq: equipamento necessário (null = peso do corpo) · avoid: limitações que excluem */
 const DB=[
  // Peito
- {n:"Supino reto com halteres",eq:"Halteres",g:"Peito",pat:"supino"},
- {n:"Supino inclinado com halteres",eq:"Halteres",g:"Peito",pat:"supino",need2:"Banco inclinável"},
- {n:"Supino reto com barra",eq:"Barra e anilhas",g:"Peito",pat:"supino",need2:"Banco reto",avoid:["ombro"]},
- {n:"Supino máquina",eq:"Supino máquina",g:"Peito",pat:"supino"},
- {n:"Peck deck / voador",eq:"Peck deck / voador",g:"Peito",pat:"crucifixo",avoid:["ombro"]},
- {n:"Crucifixo no crossover",eq:"Crossover / polia dupla",g:"Peito",pat:"crucifixo"},
- {n:"Flexão de braço",img:"exercicios/flexao.jpg",eq:null,g:"Peito",pat:"flexao",avoid:["punho"]},
- {n:"Flexão inclinada (mãos no banco)",eq:"Banco reto",g:"Peito",pat:"flexao"},
+ {n:"Supino reto com halteres",img:"exercicios/supino-halteres.jpg",eq:"Halteres",g:"Peito",pat:"supino"},
+ {n:"Supino inclinado com halteres",img:"exercicios/supino-halteres.jpg",eq:"Halteres",g:"Peito",pat:"supino",need2:"Banco inclinável"},
+ {n:"Supino reto com barra",img:"exercicios/supino-barra.jpg",eq:"Barra e anilhas",g:"Peito",pat:"supino",need2:"Banco reto",avoid:["ombro"]},
+ {n:"Supino máquina",img:"exercicios/supino-halteres.jpg",eq:"Supino máquina",g:"Peito",pat:"supino"},
+ {n:"Peck deck / voador",img:"exercicios/crucifixo-crossover.jpg",eq:"Peck deck / voador",g:"Peito",pat:"crucifixo",avoid:["ombro"]},
+ {n:"Crucifixo no crossover",img:"exercicios/crucifixo-crossover.jpg",eq:"Crossover / polia dupla",g:"Peito",pat:"crucifixo"},
+ {n:"Flexão de braço",img:"exercicios/flexao-real.jpg",eq:null,g:"Peito",pat:"flexao",avoid:["punho"]},
+ {n:"Flexão inclinada (mãos no banco)",img:"exercicios/flexao-real.jpg",eq:"Banco reto",g:"Peito",pat:"flexao"},
  // Costas
- {n:"Puxada alta (pulley)",eq:"Puxada alta (pulley)",g:"Costas",pat:"puxada"},
- {n:"Remada máquina",eq:"Remada máquina",g:"Costas",pat:"remada"},
- {n:"Remada curvada com barra",eq:"Barra e anilhas",g:"Costas",pat:"remada",avoid:["coluna"]},
- {n:"Remada unilateral com halter",eq:"Halteres",g:"Costas",pat:"remada",need2:"Banco reto"},
- {n:"Remada baixa na polia",eq:"Polia baixa",g:"Costas",pat:"remada"},
- {n:"Barra fixa assistida (graviton)",eq:"Graviton / barra assistida",g:"Costas",pat:"puxada"},
- {n:"Barra fixa",eq:"Barra fixa",g:"Costas",pat:"puxada",lvl:2},
- {n:"Remada no TRX",eq:"TRX / fita suspensa",g:"Costas",pat:"remada"},
- {n:"Remada com elástico",eq:"Elástico / miniband",g:"Costas",pat:"remada"},
+ {n:"Puxada alta (pulley)",img:"exercicios/puxada-alta.jpg",eq:"Puxada alta (pulley)",g:"Costas",pat:"puxada"},
+ {n:"Remada máquina",img:"exercicios/remada-halter.jpg",eq:"Remada máquina",g:"Costas",pat:"remada"},
+ {n:"Remada curvada com barra",img:"exercicios/remada-halter.jpg",eq:"Barra e anilhas",g:"Costas",pat:"remada",avoid:["coluna"]},
+ {n:"Remada unilateral com halter",img:"exercicios/remada-halter.jpg",eq:"Halteres",g:"Costas",pat:"remada",need2:"Banco reto"},
+ {n:"Remada baixa na polia",img:"exercicios/remada-halter.jpg",eq:"Polia baixa",g:"Costas",pat:"remada"},
+ {n:"Barra fixa assistida (graviton)",img:"exercicios/puxada-alta.jpg",eq:"Graviton / barra assistida",g:"Costas",pat:"puxada"},
+ {n:"Barra fixa",img:"exercicios/barra-fixa.jpg",eq:"Barra fixa",g:"Costas",pat:"puxada",lvl:2},
+ {n:"Remada no TRX",img:"exercicios/remada-halter.jpg",eq:"TRX / fita suspensa",g:"Costas",pat:"remada"},
+ {n:"Remada com elástico",img:"exercicios/remada-halter.jpg",eq:"Elástico / miniband",g:"Costas",pat:"remada"},
  // Pernas
- {n:"Leg press 45°",eq:"Leg press",g:"Pernas",pat:"legpress",note:"Amplitude controlada; não trave os joelhos."},
- {n:"Hack machine",eq:"Hack machine",g:"Pernas",pat:"agachamento",avoid:["joelho"]},
- {n:"Agachamento livre",img:"exercicios/agachamento.jpg",eq:"Barra e anilhas",g:"Pernas",pat:"agachamento",avoid:["joelho","coluna"],lvl:2},
- {n:"Agachamento goblet com halter",eq:"Halteres",g:"Pernas",pat:"agachamento",avoid:["joelho"]},
- {n:"Agachamento no smith",eq:"Smith machine",g:"Pernas",pat:"agachamento",avoid:["joelho"]},
+ {n:"Leg press 45°",img:"exercicios/leg-press.jpg",eq:"Leg press",g:"Pernas",pat:"legpress",note:"Amplitude controlada; não trave os joelhos."},
+ {n:"Hack machine",img:"exercicios/leg-press.jpg",eq:"Hack machine",g:"Pernas",pat:"agachamento",avoid:["joelho"]},
+ {n:"Agachamento livre",img:"exercicios/agachamento-barra.jpg",eq:"Barra e anilhas",g:"Pernas",pat:"agachamento",avoid:["joelho","coluna"],lvl:2},
+ {n:"Agachamento goblet com halter",img:"exercicios/agachamento-barra.jpg",eq:"Halteres",g:"Pernas",pat:"agachamento",avoid:["joelho"]},
+ {n:"Agachamento no smith",img:"exercicios/agachamento-barra.jpg",eq:"Smith machine",g:"Pernas",pat:"agachamento",avoid:["joelho"]},
  {n:"Cadeira extensora",eq:"Cadeira extensora",g:"Pernas",pat:"extensora"},
- {n:"Mesa flexora",eq:"Mesa flexora",g:"Pernas",pat:"flexora"},
- {n:"Cadeira flexora",eq:"Cadeira flexora",g:"Pernas",pat:"flexora"},
- {n:"Stiff com halteres",eq:"Halteres",g:"Pernas",pat:"remada",avoid:["coluna"],note:"Quadril para trás, coluna neutra; alonga posterior."},
- {n:"Levantamento terra romeno com barra",eq:"Barra e anilhas",g:"Pernas",pat:"remada",avoid:["coluna"],lvl:2},
- {n:"Afundo com halteres",img:"exercicios/afundo.jpg",eq:"Halteres",g:"Pernas",pat:"afundo",avoid:["joelho","tornozelo"]},
+ {n:"Mesa flexora",img:"exercicios/mesa-flexora.jpg",eq:"Mesa flexora",g:"Pernas",pat:"flexora"},
+ {n:"Cadeira flexora",img:"exercicios/mesa-flexora.jpg",eq:"Cadeira flexora",g:"Pernas",pat:"flexora"},
+ {n:"Stiff com halteres",img:"exercicios/stiff-terra.jpg",eq:"Halteres",g:"Pernas",pat:"remada",avoid:["coluna"],note:"Quadril para trás, coluna neutra; alonga posterior."},
+ {n:"Levantamento terra romeno com barra",img:"exercicios/stiff-terra.jpg",eq:"Barra e anilhas",g:"Pernas",pat:"remada",avoid:["coluna"],lvl:2},
+ {n:"Afundo com halteres",img:"exercicios/afundo-real.jpg",eq:"Halteres",g:"Pernas",pat:"afundo",avoid:["joelho","tornozelo"]},
  {n:"Cadeira abdutora",eq:"Cadeira abdutora",g:"Pernas",pat:"extensora"},
  {n:"Cadeira adutora",eq:"Cadeira adutora",g:"Pernas",pat:"extensora"},
- {n:"Elevação de quadril com halter",eq:"Halteres",g:"Pernas",pat:"ponte",need2:"Banco reto"},
- {n:"Panturrilha máquina",eq:"Panturrilha máquina",g:"Pernas",pat:"panturrilha"},
- {n:"Panturrilha em pé com halteres",img:"exercicios/panturrilha.jpg",eq:"Halteres",g:"Pernas",pat:"panturrilha"},
- {n:"Subida no step/caixote",eq:"Step / caixote",g:"Pernas",pat:"afundo",avoid:["joelho","tornozelo"]},
+ {n:"Elevação de quadril com halter",img:"exercicios/ponte-real.jpg",eq:"Halteres",g:"Pernas",pat:"ponte",need2:"Banco reto"},
+ {n:"Panturrilha máquina",img:"exercicios/panturrilha-real.jpg",eq:"Panturrilha máquina",g:"Pernas",pat:"panturrilha"},
+ {n:"Panturrilha em pé com halteres",img:"exercicios/panturrilha-real.jpg",eq:"Halteres",g:"Pernas",pat:"panturrilha"},
+ {n:"Subida no step/caixote",img:"exercicios/afundo-real.jpg",eq:"Step / caixote",g:"Pernas",pat:"afundo",avoid:["joelho","tornozelo"]},
  // Ombros
- {n:"Desenvolvimento com halteres",eq:"Halteres",g:"Ombros",pat:"desenvolvimento",avoid:["ombro"]},
- {n:"Desenvolvimento com barra",eq:"Barra e anilhas",g:"Ombros",pat:"desenvolvimento",avoid:["ombro","coluna"],lvl:2},
- {n:"Elevação lateral com halteres",eq:"Halteres",g:"Ombros",pat:"elevacao"},
- {n:"Elevação frontal com halteres",eq:"Halteres",g:"Ombros",pat:"elevacao",avoid:["ombro"]},
- {n:"Crucifixo inverso no peck deck",eq:"Peck deck / voador",g:"Ombros",pat:"crucifixo"},
+ {n:"Desenvolvimento com halteres",img:"exercicios/desenvolvimento.jpg",eq:"Halteres",g:"Ombros",pat:"desenvolvimento",avoid:["ombro"]},
+ {n:"Desenvolvimento com barra",img:"exercicios/desenvolvimento.jpg",eq:"Barra e anilhas",g:"Ombros",pat:"desenvolvimento",avoid:["ombro","coluna"],lvl:2},
+ {n:"Elevação lateral com halteres",img:"exercicios/elevacao-lateral.jpg",eq:"Halteres",g:"Ombros",pat:"elevacao"},
+ {n:"Elevação frontal com halteres",img:"exercicios/elevacao-lateral.jpg",eq:"Halteres",g:"Ombros",pat:"elevacao",avoid:["ombro"]},
+ {n:"Crucifixo inverso no peck deck",img:"exercicios/crucifixo-crossover.jpg",eq:"Peck deck / voador",g:"Ombros",pat:"crucifixo"},
  {n:"Remada alta na polia",eq:"Polia baixa",g:"Ombros",pat:"remada",avoid:["ombro"]},
  {n:"Encolhimento com halteres (trapézio)",eq:"Halteres",g:"Ombros",pat:"panturrilha"},
  // Braços
- {n:"Rosca direta com barra",eq:"Barra e anilhas",g:"Braços",pat:"rosca",avoid:["punho"]},
- {n:"Rosca com halteres alternada",eq:"Halteres",g:"Braços",pat:"rosca"},
- {n:"Rosca martelo com halteres",eq:"Halteres",g:"Braços",pat:"rosca"},
- {n:"Rosca na polia baixa",eq:"Polia baixa",g:"Braços",pat:"rosca"},
- {n:"Rosca com elástico",eq:"Elástico / miniband",g:"Braços",pat:"rosca"},
+ {n:"Rosca direta com barra",img:"exercicios/rosca-halteres.jpg",eq:"Barra e anilhas",g:"Braços",pat:"rosca",avoid:["punho"]},
+ {n:"Rosca com halteres alternada",img:"exercicios/rosca-halteres.jpg",eq:"Halteres",g:"Braços",pat:"rosca"},
+ {n:"Rosca martelo com halteres",img:"exercicios/rosca-halteres.jpg",eq:"Halteres",g:"Braços",pat:"rosca"},
+ {n:"Rosca na polia baixa",img:"exercicios/rosca-halteres.jpg",eq:"Polia baixa",g:"Braços",pat:"rosca"},
+ {n:"Rosca com elástico",img:"exercicios/rosca-halteres.jpg",eq:"Elástico / miniband",g:"Braços",pat:"rosca"},
  {n:"Tríceps na polia (corda)",eq:"Crossover / polia dupla",g:"Braços",pat:"triceps"},
  {n:"Tríceps francês com halter",eq:"Halteres",g:"Braços",pat:"triceps",avoid:["ombro"]},
  {n:"Tríceps banco",img:"exercicios/mergulho-cadeira.jpg",eq:"Banco reto",g:"Braços",pat:"flexao",avoid:["ombro","punho"]},
  {n:"Tríceps coice com halter",eq:"Halteres",g:"Braços",pat:"triceps"},
  // Core
- {n:"Prancha abdominal",eq:"Colchonete",g:"Core",pat:"prancha"},
+ {n:"Prancha abdominal",img:"exercicios/prancha-real.jpg",eq:"Colchonete",g:"Core",pat:"prancha"},
  {n:"Prancha lateral",img:"exercicios/prancha-lateral.jpg",eq:"Colchonete",g:"Core",pat:"prancha"},
- {n:"Abdominal curto no colchonete",img:"exercicios/abdominal.jpg",eq:"Colchonete",g:"Core",pat:"abdominal",avoid:["coluna"]},
+ {n:"Abdominal curto no colchonete",img:"exercicios/abdominal-real.jpg",eq:"Colchonete",g:"Core",pat:"abdominal",avoid:["coluna"]},
  {n:"Elevação de pernas deitado",eq:"Colchonete",g:"Core",pat:"abdominal",avoid:["coluna"]},
- {n:"Abdominal na polia (ajoelhado)",eq:"Crossover / polia dupla",g:"Core",pat:"abdominal",avoid:["coluna","joelho"]},
- {n:"Ponte de glúteos",eq:"Colchonete",g:"Core",pat:"ponte"},
+ {n:"Abdominal na polia (ajoelhado)",img:"exercicios/abdominal-real.jpg",eq:"Crossover / polia dupla",g:"Core",pat:"abdominal",avoid:["coluna","joelho"]},
+ {n:"Ponte de glúteos",img:"exercicios/ponte-real.jpg",eq:"Colchonete",g:"Core",pat:"ponte"},
  {n:"Perdigueiro (bird-dog)",img:"exercicios/perdigueiro.jpg",eq:"Colchonete",g:"Core",pat:"prancha",note:"Ótimo para coluna: braço e perna opostos, quadril parado."},
  // Cardio
- {n:"Caminhada inclinada na esteira",eq:"Esteira",g:"Cardio",pat:"cardio",note:"Sem impacto; inclinação em vez de velocidade."},
- {n:"Bicicleta ergométrica",eq:"Bicicleta ergométrica",g:"Cardio",pat:"cardio"},
- {n:"Elíptico",eq:"Elíptico",g:"Cardio",pat:"cardio"},
- {n:"Escada / simulador",eq:"Escada / simulador",g:"Cardio",pat:"cardio",avoid:["joelho"]},
- {n:"Remo ergômetro",eq:"Remo ergômetro",g:"Cardio",pat:"remada",avoid:["coluna"]},
+ {n:"Caminhada inclinada na esteira",img:"exercicios/esteira.jpg",eq:"Esteira",g:"Cardio",pat:"cardio",note:"Sem impacto; inclinação em vez de velocidade."},
+ {n:"Bicicleta ergométrica",img:"exercicios/bike.jpg",eq:"Bicicleta ergométrica",g:"Cardio",pat:"cardio"},
+ {n:"Elíptico",img:"exercicios/bike.jpg",eq:"Elíptico",g:"Cardio",pat:"cardio"},
+ {n:"Escada / simulador",img:"exercicios/esteira.jpg",eq:"Escada / simulador",g:"Cardio",pat:"cardio",avoid:["joelho"]},
+ {n:"Remo ergômetro",img:"exercicios/remo-ergometro.jpg",eq:"Remo ergômetro",g:"Cardio",pat:"remada",avoid:["coluna"]},
  {n:"Corda naval (ondas)",eq:"Corda naval",g:"Cardio",pat:"cardio",avoid:["ombro","cardiaco"],lvl:2}
 ];
 const schemes={
@@ -514,6 +603,8 @@ const schemes={
  "Mobilidade e postura":{s:"2–3 × 10–12 leve",r:"60s",cardio:"15 min"}
 };
 const splits={
+ 1:[["A — Corpo todo",["Peito","Costas","Pernas","Ombros","Core"]]],
+ 7:[["A — Peito e tríceps",["Peito","Peito","Braços"]],["B — Costas e bíceps",["Costas","Costas","Braços"]],["C — Pernas",["Pernas","Pernas","Pernas"]],["D — Ombros e core",["Ombros","Ombros","Core"]],["E — Peito e costas",["Peito","Costas","Braços"]],["F — Pernas e cardio",["Pernas","Pernas","Cardio"]],["G — Cardio leve e mobilidade",["Cardio","Core","Core"]]],
  2:[["A — Corpo todo",["Peito","Costas","Pernas","Core"]],["B — Corpo todo",["Ombros","Braços","Pernas","Cardio"]]],
  3:[["A — Peito, ombros e tríceps",["Peito","Peito","Ombros","Braços"]],["B — Costas e bíceps",["Costas","Costas","Braços","Core"]],["C — Pernas e cardio",["Pernas","Pernas","Pernas","Cardio"]]],
  4:[["A — Peito e tríceps",["Peito","Peito","Braços","Braços"]],["B — Costas e bíceps",["Costas","Costas","Braços","Core"]],["C — Pernas",["Pernas","Pernas","Pernas","Core"]],["D — Ombros e cardio",["Ombros","Ombros","Braços","Cardio"]]],
@@ -541,13 +632,14 @@ function pick(group,eq,used){
 function generate(){
   readProfile();
   const eq=markedEquip();
-  planData=(splits[student.dias]||splits[3]).map(([name,groups])=>{
+  const wd=WEEK_ORDER.filter(d=>weekDaysOf().includes(d));
+  planData=(splits[wd.length]||splits[3]).map(([name,groups],i)=>{
     const used=new Set(),exs=[];
     groups.forEach(g=>{const e=pick(g,eq,used);if(e){used.add(e.n);exs.push({...e})}});
-    return{name,exs};
+    return{weekday:wd[i],name,exs};
   });
   const lim=student.limitTags.length?" · evitando: "+student.limitTags.join(", "):"";
-  $("planSub").textContent=`${student.objetivo} · ${student.nivel} · ${student.dias}x/semana · só com os ${eq.length} equipamentos marcados${lim}. Toque num exercício para ver foto/ilustração e passo a passo.`;
+  $("planSub").textContent=`${student.objetivo} · ${student.nivel} · ${weekText()} · só com os ${eq.length} equipamentos marcados${lim}. Toque num exercício para ver foto/ilustração e passo a passo.`;
   renderPlan();
 }
 function exRow(e,di,ei,home){
@@ -567,7 +659,8 @@ function bindExRows(){
   });
 }
 function renderPlan(){
-  $("plan").innerHTML=planData.map((d,di)=>`<div class="day"><h3>Treino ${esc(d.name)}</h3>
+  const rest=WEEK_ORDER.filter(d=>!weekDaysOf().includes(d)).map(d=>WEEK[d][0]).join(", ");
+  $("plan").innerHTML=(rest?`<div class="note">🛌 <b>Descanso:</b> ${esc(rest)}.</div>`:"")+planData.map((d,di)=>`<div class="day"><h3>${esc(WEEK[d.weekday][0])} — Treino ${esc(d.name)}</h3>
     <div class="focus">${esc(student.objetivo)} · ${esc(student.nivel)}</div>`+
     (d.exs.length?d.exs.map((e,ei)=>exRow(e,di,ei,false)).join("")
       :'<p class="sub">Nenhum equipamento marcado serve para este dia (ou as limitações barraram tudo) — volte à etapa 2 e marque mais aparelhos.</p>')+"</div>").join("");
@@ -608,28 +701,28 @@ $("btnGenerate").onclick=generate;
 /* ---------- treino em casa / calistenia ---------- */
 const homeCatalog=["Nada (só peso do corpo)","Halteres","Elástico / miniband","Cadeira firme","Mochila com peso","Colchonete / tapete","Garrafa de água cheia","Degrau / escada"];
 const homeDB=[
- {n:"Flexão de braço (parede, joelhos ou tradicional)",img:"exercicios/flexao.jpg",need:null,g:"Peito/tríceps",pat:"flexao",avoid:["punho"]},
+ {n:"Flexão de braço (parede, joelhos ou tradicional)",img:"exercicios/flexao-real.jpg",need:null,g:"Peito/tríceps",pat:"flexao",avoid:["punho"]},
  {n:"Mergulho entre cadeiras",img:"exercicios/mergulho-cadeira.jpg",need:"Cadeira firme",g:"Tríceps",pat:"flexao",avoid:["ombro","punho"]},
- {n:"Remada com mochila",need:"Mochila com peso",g:"Costas",pat:"remada"},
- {n:"Remada com elástico na porta",need:"Elástico / miniband",g:"Costas",pat:"remada"},
- {n:"Remada unilateral com halter",need:"Halteres",g:"Costas",pat:"remada"},
+ {n:"Remada com mochila",img:"exercicios/remada-halter.jpg",need:"Mochila com peso",g:"Costas",pat:"remada"},
+ {n:"Remada com elástico na porta",img:"exercicios/remada-halter.jpg",need:"Elástico / miniband",g:"Costas",pat:"remada"},
+ {n:"Remada unilateral com halter",img:"exercicios/remada-halter.jpg",need:"Halteres",g:"Costas",pat:"remada"},
  {n:"Superman (extensão de tronco)",img:"exercicios/superman.jpg",need:null,g:"Costas",pat:"prancha"},
- {n:"Agachamento até a cadeira (sentar e levantar)",img:"exercicios/agachamento.jpg",need:"Cadeira firme",g:"Pernas",pat:"agachamento",note:"Amplitude segura; a ilustração mostra a postura — em casa, sem barra."},
- {n:"Agachamento livre parcial",need:null,g:"Pernas",pat:"agachamento",note:"Amplitude curta, sem dor no joelho."},
- {n:"Afundo curto alternado",img:"exercicios/afundo.jpg",need:null,g:"Pernas",pat:"afundo",avoid:["joelho","tornozelo"]},
- {n:"Elevação de quadril (ponte)",need:null,g:"Glúteos",pat:"ponte",note:"Sem impacto, ótimo para o joelho."},
- {n:"Prancha abdominal",need:null,g:"Core",pat:"prancha"},
+ {n:"Agachamento até a cadeira (sentar e levantar)",img:"exercicios/agachamento-casa.jpg",need:"Cadeira firme",g:"Pernas",pat:"agachamento",note:"Amplitude segura, sentando e levantando da cadeira."},
+ {n:"Agachamento livre parcial",img:"exercicios/agachamento-casa.jpg",need:null,g:"Pernas",pat:"agachamento",note:"Amplitude curta, sem dor no joelho."},
+ {n:"Afundo curto alternado",img:"exercicios/afundo-real.jpg",need:null,g:"Pernas",pat:"afundo",avoid:["joelho","tornozelo"]},
+ {n:"Elevação de quadril (ponte)",img:"exercicios/ponte-real.jpg",need:null,g:"Glúteos",pat:"ponte",note:"Sem impacto, ótimo para o joelho."},
+ {n:"Prancha abdominal",img:"exercicios/prancha-real.jpg",need:null,g:"Core",pat:"prancha"},
  {n:"Elevação de pernas deitado (quadril)",img:"exercicios/ponte.jpg",need:null,g:"Core",pat:"abdominal",avoid:["coluna"]},
- {n:"Elevação de panturrilha em pé",img:"exercicios/panturrilha.jpg",need:null,g:"Panturrilha",pat:"panturrilha"},
- {n:"Subida no degrau baixo",need:"Degrau / escada",g:"Pernas",pat:"afundo",avoid:["joelho","tornozelo"]},
+ {n:"Elevação de panturrilha em pé",img:"exercicios/panturrilha-real.jpg",need:null,g:"Panturrilha",pat:"panturrilha"},
+ {n:"Subida no degrau baixo",img:"exercicios/afundo-real.jpg",need:"Degrau / escada",g:"Pernas",pat:"afundo",avoid:["joelho","tornozelo"]},
  {n:"Flexão pike (ombros, quadril alto)",need:null,g:"Ombros",pat:"flexao",avoid:["ombro","punho"],note:"Quadril alto, cabeça entre os braços; amplitude curta."},
- {n:"Desenvolvimento com halteres",need:"Halteres",g:"Ombros",pat:"desenvolvimento",avoid:["ombro"]},
- {n:"Elevação lateral com garrafas",need:"Garrafa de água cheia",g:"Ombros",pat:"elevacao"},
- {n:"Flexão diamante (tríceps)",img:"exercicios/flexao.jpg",need:null,g:"Braços",pat:"flexao",avoid:["punho"],note:"Mãos juntas sob o peito; joelhos apoiados se precisar."},
- {n:"Rosca com mochila",need:"Mochila com peso",g:"Braços",pat:"rosca"},
+ {n:"Desenvolvimento com halteres",img:"exercicios/desenvolvimento.jpg",need:"Halteres",g:"Ombros",pat:"desenvolvimento",avoid:["ombro"]},
+ {n:"Elevação lateral com garrafas",img:"exercicios/elevacao-lateral.jpg",need:"Garrafa de água cheia",g:"Ombros",pat:"elevacao"},
+ {n:"Flexão diamante (tríceps)",img:"exercicios/flexao-real.jpg",need:null,g:"Braços",pat:"flexao",avoid:["punho"],note:"Mãos juntas sob o peito; joelhos apoiados se precisar."},
+ {n:"Rosca com mochila",img:"exercicios/rosca-halteres.jpg",need:"Mochila com peso",g:"Braços",pat:"rosca"},
  {n:"Rosca com elástico",need:"Elástico / miniband",g:"Braços",pat:"rosca"},
  {n:"Prancha lateral",img:"exercicios/prancha-lateral.jpg",need:null,g:"Core",pat:"prancha",avoid:["ombro"]},
- {n:"Abdominal curto no tapete",img:"exercicios/abdominal.jpg",need:"Colchonete / tapete",g:"Core",pat:"abdominal",avoid:["coluna"]},
+ {n:"Abdominal curto no tapete",img:"exercicios/abdominal-real.jpg",need:"Colchonete / tapete",g:"Core",pat:"abdominal",avoid:["coluna"]},
  {n:"Perdigueiro (bird-dog)",img:"exercicios/perdigueiro.jpg",need:null,g:"Core",pat:"prancha",note:"Foto: Wikimedia Commons, CC BY 2.0. Ótimo para a coluna."},
  {n:"Marcha no lugar (sem impacto)",need:null,g:"Cardio",pat:"cardio",note:"Sem pular; protege as articulações."}
 ];
@@ -659,11 +752,11 @@ function fichaLines(home){
   const L=[];
   L.push(home?"TREINO EM CASA":"FICHA DE TREINO");
   L.push((student.nome||"Aluno")+(student.idade?" · "+student.idade+" anos":"")+(imcText()?" · IMC "+imcText():""));
-  L.push(student.objetivo+" · "+student.nivel+(home?"":" · "+student.dias+"x/semana"));
+  L.push(student.objetivo+" · "+student.nivel+(home?"":" · "+weekText()));
   if(student.limitTags.length||student.limitsText)L.push("⚠️ Limitações: "+[student.limitTags.join(", "),student.limitsText].filter(Boolean).join(" — "));
   L.push("");
   if(home){homeData.forEach((e,i)=>L.push((i+1)+". "+e.n+" — "+schemeText(e)))}
-  else planData.forEach(d=>{L.push("Treino "+d.name);d.exs.forEach(e=>L.push("• "+e.n+" — "+schemeText(e)));L.push("")});
+  else{WEEK_ORDER.forEach(wd=>{const d=planData.find(x=>x.weekday===wd);if(!d){L.push(WEEK[wd][0]+": descanso 🛌");L.push("");return}L.push(WEEK[wd][0]+" — Treino "+d.name);d.exs.forEach(e=>L.push("• "+e.n+" — "+schemeText(e)));L.push("")})}
   L.push("Qualquer dor, pare e avise o personal.");
   return L;
 }
@@ -677,9 +770,11 @@ function renderFicha(){
    <div class="slog">Força, segurança e constância.</div>
    <div style="font-size:13px;color:#555">CREF 8406-G/MA · Ficha de treino</div>
    <h3 style="color:#111;margin:14px 0 2px">${esc(student.nome||"Aluno")}</h3>
-   <div style="font-size:14px;color:#444">${esc(student.objetivo)} · ${esc(student.nivel)} · ${student.dias}x/semana · ${sc.s} · descanso ${sc.r}</div>`+
-   planData.map(d=>`<table><tr><th colspan="2">Treino ${esc(d.name)}</th></tr>`+
-     d.exs.map(e=>`<tr><td>${esc(e.n)}</td><td style="text-align:right;color:#666">${esc(schemeText(e))}</td></tr>`).join("")+"</table>").join("")+
+   <div style="font-size:14px;color:#444">${esc(student.objetivo)} · ${esc(student.nivel)} · ${weekText()} · ${sc.s} · descanso ${sc.r}</div>`+
+   WEEK_ORDER.map(wd=>{const d=planData.find(x=>x.weekday===wd);
+     if(!d)return `<table><tr><th colspan="2">${WEEK[wd][0]} — descanso 🛌</th></tr></table>`;
+     return `<table><tr><th colspan="2">${WEEK[wd][0]} — Treino ${esc(d.name)}</th></tr>`+
+     d.exs.map(e=>`<tr><td>${esc(e.n)}</td><td style="text-align:right;color:#666">${esc(schemeText(e))}</td></tr>`).join("")+"</table>"}).join("")+
    (student.limitsText||student.limitTags.length?`<p style="font-size:12px;color:#777;margin-top:12px">⚠️ ${esc([student.limitTags.join(", "),student.limitsText].filter(Boolean).join(" — "))}. Qualquer dor, pare e avise o personal.</p>`:"");
 }
 function cleanPhone(v){let d=String(v||"").replace(/\D/g,"");if(d.length===10||d.length===11)d="55"+d;return d}
