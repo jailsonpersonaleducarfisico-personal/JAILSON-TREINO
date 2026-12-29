@@ -284,3 +284,36 @@ triceps-coice-mulher.jpg
 - remo-ergometro-homem.jpg — Pexels 6551064 (licença Pexels), substitui candidata anterior
 - marcha-lugar-homem.jpg — Pexels 4115039 cottonbro studio (licença Pexels)
 - Sem foto livre encontrada (mantém foto atual p/ homem): cadeira-abdutora, cadeira-adutora, remada-alta, superman.
+
+## jailson-treino-15 — foto distinta e correta por exercício (conferidas visualmente)
+
+Pexels License (uso gratuito, inclusive comercial, sem atribuição obrigatória), salvo indicação:
+- supino-inclinado-homem.jpg — foad shariyati (29526383, supino inclinado com halteres, banco e cabeça visíveis)
+- supino-inclinado.jpg — mesma foto antes em supino-halteres-mulher.jpg (mulher no banco inclinado)
+- supino-halteres-mulher.jpg — Andreas Suwardy (40021612, supino reto com halteres, banco reto, preto e branco)
+- supino-maquina.jpg — RDNE Stock project (6539839, mulher); supino-maquina-homem.jpg — Pexels 13562693
+- peck-deck.jpg — Pexels 14616295 (homem); peck-deck-mulher.jpg — Pexels 3854576
+- flexao-inclinada-banco.jpg — RDNE Stock project (8402224, mulher); flexao-inclinada-banco-homem.jpg — Pexels 8402226
+- desenvolvimento-barra.jpg — Pexels 4720758 (homem); desenvolvimento-barra-mulher.jpg — Pexels 36389482
+- elevacao-frontal.jpg — Pexels 29793977 (homem, unilateral); elevacao-frontal-mulher.jpg — Pexels 3931376
+- crucifixo-inverso.jpg — Pexels 13756380 (homem); crucifixo-inverso-mulher.jpg — Pexels 20379171 (preto e branco)
+- remada-maquina.jpg — Ferid Faiqoglu (31818708, mulher); remada-maquina-homem.jpg — foad shariyati (29575475)
+- remada-curvada-barra.jpg — RDNE Stock project (5837302, homem); remada-curvada-barra-mulher.jpg — Javon Thorpe (4234912)
+- remada-baixa-polia.jpg — Pexels 11876626 (homem); remada-baixa-polia-mulher.jpg — Miguel Angel Omaña Rojas, Wikimedia Commons, CC0 1.0
+- remada-trx.jpg — Pexels 36399986 (homem); remada-trx-mulher.jpg — Jonathan Borba (36399967)
+- remada-elastico.jpg — Atlantic Ambience (14925388, mulher; homem sem foto livre correta)
+- hack-machine.jpg — brett jordan, Wikimedia Commons, CC BY 2.0 (homem); hack-machine-mulher.jpg — GeorgeStepanek (assumido), Wikimedia Commons, CC BY-SA 3.0
+- agachamento-goblet.jpg — Mayara Caroline Mombelli (36990296, mulher; homem sem foto livre correta)
+- agachamento-smith.jpg — ru:User:Russianname, Wikimedia Commons, CC BY-SA 2.5 (homem, compósito início/fim; mulher sem foto livre correta)
+- cadeira-flexora.jpg — Vika Glitter (28731788, mulher; homem sem foto livre correta)
+- terra-romeno.jpg — Alax Matias (25034152, mulher); terra-romeno-homem.jpg — Ketut Subiyanto (4720792)
+- subida-step.jpg — Jonathan Borba (13896897, mulher; homem sem foto livre correta)
+- panturrilha-maquina.jpg — André Henrique (11191177, mulher); panturrilha-maquina-homem.jpg — Gustavo Gimenez (9152547)
+- elevacao-quadril.jpg — Gabrielle Durant (13122465, mulher, preto e branco; homem sem foto livre correta)
+- rosca-martelo.jpg — Julia Larson (6455970, homem); rosca-martelo-mulher.jpg — krishna agrawal (24244667)
+- rosca-polia.jpg — foad shariyati (29850900, homem); rosca-polia-mulher.jpg — Tyler Read, Wikimedia Commons, CC BY 2.0 (www.ptpioneer.com)
+- eliptico.jpg — Jonathan Borba (4842737, mulher); eliptico-homem.jpg — ShotPot (4046656)
+- escada-simulador.jpg — Marcia Salido (31012859; só pernas/pés nos degraus, única foto livre do aparelho)
+
+Sem foto livre correta encontrada (mantida foto anterior, sem repetir no plano pela seleção):
+barra fixa assistida/graviton e abdominal na polia ajoelhado.
