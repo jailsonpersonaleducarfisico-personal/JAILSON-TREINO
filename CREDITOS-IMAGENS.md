@@ -465,3 +465,5 @@ Flexão de braço (flexao-homem/mulher), remada máquina (remada-baixa-homem,
 puxada ao abdômen), stiff homem (terra-homem), rosca mulher
 (rosca-halteres-mulher), afundo curto (afundo-halteres-mulher) e tríceps na
 parede (flexao-parede-mulher), além dos 15 de chave corrigida acima.
+
+- 30/12/2026 v29: imagens geradas próprias conferidas visualmente — supino declinado com barra (homem/mulher) e crucifixo com halteres (homem/mulher); vídeos de movimento próprios (animação sobre a foto, declarada) em exercicios-video/*-anim.mp4.
