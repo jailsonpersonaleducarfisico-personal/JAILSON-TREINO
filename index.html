@@ -122,6 +122,19 @@ footer button{flex:1;border:0;border-radius:14px;padding:15px;font-size:16px;fon
 #lbTitle{flex:1;color:#fff;font-weight:800;font-size:16px;text-shadow:0 1px 4px #000}
 #lbBar button{border:1px solid #666;background:rgba(20,20,20,.9);color:#fff;border-radius:12px;min-width:48px;height:48px;font-size:20px;font-weight:800;cursor:pointer}
 #lbHint{position:absolute;left:0;right:0;bottom:14px;text-align:center;color:#ddd;font-size:13px;text-shadow:0 1px 4px #000;z-index:2;pointer-events:none}
+/* Pacote 1 — acessibilidade: alvo de toque mínimo de 48px */
+button,.btn,input,select,textarea,.opt,.sug{min-height:48px}
+button{min-width:48px}
+.steps button,.libitem .libbtns button{min-height:48px;min-width:48px}
+.student .swap{width:auto;min-width:48px;min-height:48px;margin:0;padding:12px 16px}
+.libitem label.opt{min-width:48px;min-height:48px;justify-content:center}
+.opt input,.sug input{width:24px;height:24px;min-height:24px}
+#libGroups .btn,#libEquip .btn{width:auto}
+:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+.validitybox,.backupbox{background:#141414;border:1px solid #3a3a3a;border-radius:16px;padding:14px;margin:14px 0}
+.alertbox{background:#3a0d12;border:1px solid #ef233c;color:#ffd6dd;border-radius:14px;padding:13px;margin-top:12px;line-height:1.5}
+#validityInfo{margin-top:10px;line-height:1.5;color:#fde68a;font-weight:700}
 </style>
 </head>
 <body>
@@ -135,7 +148,7 @@ footer button{flex:1;border:0;border-radius:14px;padding:15px;font-size:16px;fon
     <button id="btnUpdateNow" style="background:#dc2626;color:#fff">Atualizar agora</button>
     <button id="btnUpdateLater" style="background:#334155;color:#fff">Depois</button>
   </div>
-  <nav class="steps" id="steps"></nav>
+  <nav class="steps" id="steps" aria-label="Etapas do gerador de treino"></nav>
 
   <section class="card screen">
     <h2>1. Importar ficha do aluno</h2>
@@ -155,7 +168,7 @@ footer button{flex:1;border:0;border-radius:14px;padding:15px;font-size:16px;fon
     <label>Academia salva</label>
     <div class="row">
       <select id="gymSel"></select>
-      <button class="btn dark" id="btnDelGym" style="flex:0 0 52px;margin-top:0" title="Apagar academia">🗑️</button>
+      <button class="btn dark" id="btnDelGym" style="flex:0 0 52px;margin-top:0" title="Apagar academia" aria-label="Apagar academia salva">🗑️</button>
     </div>
     <label>Nome para salvar esta lista</label>
     <div class="row">
@@ -219,6 +232,10 @@ footer button{flex:1;border:0;border-radius:14px;padding:15px;font-size:16px;fon
     <div class="grid" id="limitBox"></div>
     <label>Detalhes das dores / limitações</label>
     <textarea id="limits" placeholder="Ex.: dor leve no joelho direito — evitar agachamento profundo e impacto."></textarea>
+    <label for="parqStatus">PAR-Q / alerta de saúde</label>
+    <select id="parqStatus"><option value="">Não informado</option><option value="sem-alerta">Sem alerta (PAR-Q sem SIM)</option><option value="com-alerta">🚨 Com alerta — revisar / liberação médica</option></select>
+    <div id="parqWarn" class="alertbox hidden" role="alert"></div>
+    <label class="opt"><input type="checkbox" id="lgpdOk"> LGPD: o aluno autorizou o uso dos dados para montar e acompanhar o treino</label>
     <div class="note">⚠️ Sugestão automática não substitui sua avaliação, Jailson. Confira cada exercício — a decisão final é sempre sua. Dor durante o treino = parar.</div>
   </section>
 
@@ -241,6 +258,11 @@ footer button{flex:1;border:0;border-radius:14px;padding:15px;font-size:16px;fon
   <section class="card screen hidden">
     <h2>5. Revisar e compartilhar</h2>
     <p class="sub">Confira a ficha. Depois envie direto no WhatsApp do aluno e/ou compartilhe em imagem/PDF com a sua logo.</p>
+    <div class="validitybox">
+      <label for="fichaInicio">Início da ficha (validade de 30 dias)</label>
+      <div class="row"><input type="date" id="fichaInicio"><button type="button" class="btn dark" id="btnRenovar" style="margin-top:0">🔄 Renovar 30 dias</button></div>
+      <div id="validityInfo" aria-live="polite"></div>
+    </div>
     <div class="ficha" id="ficha"></div>
     <h3>📲 Enviar direto pro aluno</h3>
     <label>WhatsApp do aluno (DDD + número)</label>
@@ -250,6 +272,15 @@ footer button{flex:1;border:0;border-radius:14px;padding:15px;font-size:16px;fon
     <button class="btn dark" id="btnSaveStudent">💾 Salvar aluno na pasta</button>
     <h3>📁 Pasta de alunos</h3>
     <div id="students"></div>
+    <div class="backupbox">
+      <h3 style="margin-top:0">🛡️ Backup dos dados deste aparelho</h3>
+      <p class="sub">Exporte alunos, listas de equipamentos e sua biblioteca num arquivo <b>.json</b> para guardar ou passar para outro aparelho. O arquivo contém dados pessoais — guarde em local seguro e não compartilhe publicamente. Importar <b>substitui</b> os dados salvos neste aparelho (com confirmação e opção de desfazer).</p>
+      <button type="button" class="btn dark" id="btnExportBackup">⬇️ Exportar backup (.json)</button>
+      <label for="fileBackup">Importar backup (.json)</label>
+      <input type="file" id="fileBackup" accept=".json,application/json" aria-label="Escolher arquivo de backup em JSON">
+      <div id="backupMsg" aria-live="polite"></div>
+      <button type="button" class="btn dark hidden" id="btnUndoImport">↩️ Desfazer última importação</button>
+    </div>
     <button class="btn green" id="btnShareImg">🖼️ Compartilhar ficha em imagem com fotos</button>
     <button class="btn dark" id="btnSharePdf">📄 Compartilhar / baixar PDF</button>
     <button class="btn dark" id="btnCopy">📋 Copiar ficha em texto</button>
@@ -289,15 +320,15 @@ footer button{flex:1;border:0;border-radius:14px;padding:15px;font-size:16px;fon
     <div id="libCount" class="ok"></div>
     <div id="libList"></div>
   </section>
-  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-20</div>
+  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-22</div>
 </div>
 <footer><div class="inner">
   <button id="back">← Voltar</button>
   <button id="next">Próximo →</button>
 </div></footer>
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 <script>
-const VERSION="jailson-treino-20";
+const VERSION="jailson-treino-22";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2800)}
@@ -321,7 +352,43 @@ $("back").onclick=()=>go(cur-1);
 $("next").onclick=()=>{if(cur<6)go(cur+1);else toast("Ficha pronta 💪")};
 
 /* ---------- estado do aluno ---------- */
-let student={nome:"",sexo:"",idade:"",peso:"",altura:"",fone:"",objetivo:"Hipertrofia",nivel:"Intermediário",dias:3,weekDays:[1,3,5],limitsText:"",limitTags:[]};
+/* PACOTE1-PURE-START — validade 30d e backup (sem DOM, testável) */
+const PLAN_VALIDITY_DAYS=30;
+function isoLocalDate(d){d=d||new Date();const p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())}
+function isISODate(v){return /^\d{4}-\d{2}-\d{2}$/.test(String(v||""))&&!isNaN(new Date(v+"T12:00:00"))}
+function addDaysISO(iso,days){if(!isISODate(iso))return"";const d=new Date(iso+"T12:00:00");d.setDate(d.getDate()+days);return isoLocalDate(d)}
+function fmtBRDate(iso){if(!isISODate(iso))return"";const[y,m,d]=iso.split("-");return d+"/"+m+"/"+y}
+function planValidity(inicioISO,hojeISO){
+  if(!isISODate(inicioISO))return null;
+  const hoje=isISODate(hojeISO)?hojeISO:isoLocalDate();
+  const validade=addDaysISO(inicioISO,PLAN_VALIDITY_DAYS);
+  const diasRestantes=Math.round((new Date(validade+"T12:00:00")-new Date(hoje+"T12:00:00"))/86400000);
+  const status=diasRestantes<0?"vencida":diasRestantes===0?"vence-hoje":"vigente";
+  const texto="Início: "+fmtBRDate(inicioISO)+" · Válida por 30 dias — revisar/renovar até "+fmtBRDate(validade)+
+    (status==="vencida"?" · ⚠️ VENCIDA há "+Math.abs(diasRestantes)+" dia(s)":status==="vence-hoje"?" · ⚠️ vence hoje":" · faltam "+diasRestantes+" dia(s)");
+  return{inicio:inicioISO,validade,diasRestantes,status,texto};
+}
+function buildTreinoBackup(dados,atual,exportadoEm,versao){
+  return{formato:"jailson-backup",app:"jailson-treino",versao:versao||"",exportadoEm:exportadoEm||new Date().toISOString(),
+    dados:dados||{},atual:atual||null};
+}
+function validateTreinoBackup(obj){
+  if(!obj||typeof obj!=="object"||Array.isArray(obj))return{ok:false,erro:"Arquivo não é um backup válido."};
+  if(obj.formato!=="jailson-backup"||obj.app!=="jailson-treino")return{ok:false,erro:"Este arquivo não é um backup do Jailson Treino."};
+  const d=obj.dados;
+  if(!d||typeof d!=="object"||Array.isArray(d))return{ok:false,erro:"Backup sem dados."};
+  if(d.alunos!==undefined&&!Array.isArray(d.alunos))return{ok:false,erro:"Backup com lista de alunos inválida."};
+  if(d.academias!==undefined&&(typeof d.academias!=="object"||!d.academias||Array.isArray(d.academias)))return{ok:false,erro:"Backup com listas de equipamentos inválidas."};
+  if(d.biblioteca!==undefined&&(typeof d.biblioteca!=="object"||!d.biblioteca))return{ok:false,erro:"Backup com biblioteca inválida."};
+  const bibItens=d.biblioteca?(Array.isArray(d.biblioteca)?d.biblioteca:(Array.isArray(d.biblioteca.items)?d.biblioteca.items:[])):[];
+  return{ok:true,counts:{alunos:(d.alunos||[]).length,academias:Object.keys(d.academias||{}).length,biblioteca:bibItens.length}};
+}
+/* PACOTE1-PURE-END */
+let student={nome:"",sexo:"",idade:"",peso:"",altura:"",fone:"",objetivo:"Hipertrofia",nivel:"Intermediário",dias:3,weekDays:[1,3,5],limitsText:"",limitTags:[],fichaInicio:"",parqStatus:"",lgpdOk:false};
+function ensureValidity(){if(!isISODate(student.fichaInicio))student.fichaInicio=isoLocalDate();const el=$("fichaInicio");if(el&&el.value!==student.fichaInicio)el.value=student.fichaInicio;return planValidity(student.fichaInicio)}
+function updateValidityInfo(){const v=ensureValidity();const el=$("validityInfo");if(el&&v)el.textContent="📅 "+v.texto;return v}
+function updateParqWarn(){const el=$("parqWarn");if(!el)return;const on=student.parqStatus==="com-alerta";el.classList.toggle("hidden",!on);el.textContent=on?"🚨 PAR-Q com alerta: revise o caso e considere avaliação/liberação médica antes de iniciar ou intensificar o treino. A decisão final é sua, Jailson.":""}
+function confirmValidity(action){const v=updateValidityInfo();if(v&&v.status==="vencida")return confirm("⚠️ Esta ficha venceu em "+fmtBRDate(v.validade)+" (validade de 30 dias).\n\n"+action+" mesmo assim? Cancele para renovar por mais 30 dias na etapa 5.");return true}
 const WEEK=[["Domingo","Dom"],["Segunda","Seg"],["Terça","Ter"],["Quarta","Qua"],["Quinta","Qui"],["Sexta","Sex"],["Sábado","Sáb"]];
 const WEEK_ORDER=[1,2,3,4,5,6,0];
 const DEFAULT_WEEK={1:[1],2:[1,4],3:[1,3,5],4:[1,2,4,5],5:[1,2,3,4,5],6:[1,2,3,4,5,6],7:[0,1,2,3,4,5,6]};
@@ -359,6 +426,9 @@ function syncProfileUI(){
   syncWeekUI();
   $("limits").value=student.limitsText||"";
   document.querySelectorAll(".lim").forEach(c=>c.checked=(student.limitTags||[]).includes(c.value));
+  $("parqStatus").value=student.parqStatus||"";$("lgpdOk").checked=!!student.lgpdOk;
+  if(isISODate(student.fichaInicio))$("fichaInicio").value=student.fichaInicio;
+  updateParqWarn();
   if(student.fone)$("studentWhats").value=student.fone;
   renderChips();
 }
@@ -371,6 +441,9 @@ function readProfile(){
   $("weekHint").textContent=student.dias+"x/semana · descanso nos outros dias";
   student.limitsText=$("limits").value.trim();
   student.limitTags=[...document.querySelectorAll(".lim:checked")].map(c=>c.value);
+  student.parqStatus=$("parqStatus").value;student.lgpdOk=$("lgpdOk").checked;
+  if(isISODate($("fichaInicio").value))student.fichaInicio=$("fichaInicio").value;
+  updateParqWarn();
   renderChips();return student;
 }
 function imcText(){
@@ -379,11 +452,15 @@ function imcText(){
   const v=p/Math.pow(a/100,2);return v.toFixed(1).replace(".",",");
 }
 function renderChips(){
-  const chips=[student.nome||"Aluno",student.sexo?(student.sexo==="homem"?"Homem":"Mulher"):"",student.idade?student.idade+" anos":"",imcText()?"IMC "+imcText():"",student.objetivo,student.nivel,weekText()+" ("+weekDaysOf().length+"x/semana)"].filter(Boolean);
+  const chips=[student.nome||"Aluno",student.sexo?(student.sexo==="homem"?"Homem":"Mulher"):"",student.idade?student.idade+" anos":"",imcText()?"IMC "+imcText():"",student.objetivo,student.nivel,weekText()+" ("+weekDaysOf().length+"x/semana)",student.parqStatus==="com-alerta"?"🚨 PAR-Q com alerta":student.parqStatus==="sem-alerta"?"PAR-Q sem alerta":"",student.lgpdOk?"LGPD autorizada":"",isISODate(student.fichaInicio)?"📅 até "+fmtBRDate(addDaysISO(student.fichaInicio,PLAN_VALIDITY_DAYS)):""].filter(Boolean);
   $("profileChips").innerHTML=chips.map(c=>`<span class="chip">${esc(c)}</span>`).join("");
 }
 
 $("btnManual").onclick=()=>{readProfile();go(2)};
+$("parqStatus").onchange=()=>{readProfile();if(student.parqStatus==="com-alerta")toast("🚨 PAR-Q com alerta — revise antes de intensificar")};
+$("lgpdOk").onchange=()=>readProfile();
+$("fichaInicio").onchange=()=>{if(isISODate($("fichaInicio").value)){student.fichaInicio=$("fichaInicio").value;updateValidityInfo();renderFicha();renderChips()}};
+$("btnRenovar").onclick=()=>{student.fichaInicio=isoLocalDate();updateValidityInfo();renderFicha();renderChips();toast("Ficha renovada por 30 dias 📅 até "+fmtBRDate(addDaysISO(student.fichaInicio,PLAN_VALIDITY_DAYS)))};
 $("pSexo").onchange=()=>{readProfile();if(planData.length){sanitizePlan();renderPlan()}if(homeData.length)generateHome();toast(student.sexo?("Fotos de "+student.sexo+" nos exercícios 📷"):"Fotos padrão dos exercícios")};
 /* ---------- OCR da ficha (PDF/JPEG) — roda no aparelho, só ao enviar arquivo ---------- */
 function parseFichaText(raw){
@@ -464,7 +541,15 @@ function parseFichaText(raw){
     }
   }
   if(!limitsText&&tags.length)limitsText="Detectado na ficha: "+tags.join(", ");
-  return {nome,sexo,idade,peso,altura,fone,objetivo,dias,limitTags:tags,limitsText};
+  const brToISO=v=>{const m=String(v||"").match(/(\d{2})\/(\d{2})\/(\d{4})/);return m?m[3]+"-"+m[2]+"-"+m[1]:""};
+  const validadeISO=brToISO(grab(/(?:validade|revisar(?:\/renovar)?(?:\s+em\s+at[eé])?|renovar\s+at[eé])[^\d]{0,40}(\d{2}\/\d{2}\/\d{4})/i));
+  let fichaInicio=brToISO(grab(/(?:in[ií]cio(?:\s+da\s+ficha)?|emiss[aã]o|data\s+da\s+ficha)\s*[:\-]?\s*(\d{2}\/\d{2}\/\d{4})/i));
+  if(!fichaInicio&&validadeISO)fichaInicio=addDaysISO(validadeISO,-PLAN_VALIDITY_DAYS);
+  let parqStatus="";
+  if(/par-q[^\n]{0,80}(sim|alerta)|alerta[^\n]{0,40}par-q|liberacao medica pendente|avaliacao medica antes/.test(low))parqStatus="com-alerta";
+  else if(/par-q[^\n]{0,80}(sem sim|nenhum sim|sem alerta)/.test(low))parqStatus="sem-alerta";
+  const lgpdOk=/lgpd\)?\s*:\s*autorizado|lgpd[^\n]{0,60}(autorizo|autorizado|confirmad)/.test(low);
+  return {nome,sexo,idade,peso,altura,fone,objetivo,dias,limitTags:tags,limitsText,fichaInicio,parqStatus,lgpdOk};
 }
 function loadScript(src){return new Promise((res,rej)=>{const sc=document.createElement("script");sc.src=src;sc.onload=res;sc.onerror=()=>rej(new Error("Sem internet para baixar o leitor de ficha. Conecte e tente de novo, ou preencha manualmente."));document.head.appendChild(sc)})}
 async function ocrImage(blob,progress){
@@ -502,11 +587,11 @@ async function handleFichaFile(f){
     const prog=p=>{const el=$("ocrPct");if(el)el.textContent=p+"%"};
     const text=f.type==="application/pdf"||/\.pdf$/i.test(f.name)?await pdfToText(f,prog):await ocrImage(f,prog);
     const d=parseFichaText(text);
-    const found=[["Nome",d.nome],["Sexo",d.sexo&&(d.sexo==="homem"?"Homem":"Mulher")],["Idade",d.idade&&d.idade+" anos"],["Peso",d.peso&&d.peso+" kg"],["Altura",d.altura&&d.altura+" cm"],["WhatsApp",d.fone],["Objetivo",d.objetivo],["Dias/semana",d.dias],["Limitações",d.limitTags.join(", ")]].filter(x=>x[1]);
+    const found=[["Nome",d.nome],["Sexo",d.sexo&&(d.sexo==="homem"?"Homem":"Mulher")],["Idade",d.idade&&d.idade+" anos"],["Peso",d.peso&&d.peso+" kg"],["Altura",d.altura&&d.altura+" cm"],["WhatsApp",d.fone],["Objetivo",d.objetivo],["Dias/semana",d.dias],["Limitações",d.limitTags.join(", ")],["Validade (30 dias)",d.fichaInicio&&("até "+fmtBRDate(addDaysISO(d.fichaInicio,PLAN_VALIDITY_DAYS)))],["PAR-Q",d.parqStatus==="com-alerta"?"🚨 com alerta":d.parqStatus==="sem-alerta"?"sem alerta":""],["LGPD",d.lgpdOk?"autorizada":""]].filter(x=>x[1]);
     if(!found.length)throw new Error("Não consegui ler os dados dessa ficha. Tente uma foto mais nítida/reta ou preencha manualmente na etapa 3.");
     student={nome:d.nome||student.nome,sexo:d.sexo||student.sexo,idade:d.idade||student.idade,peso:d.peso||student.peso,altura:d.altura||student.altura,
       fone:d.fone||student.fone,objetivo:d.objetivo||student.objetivo,nivel:student.nivel,
-      dias:parseInt(d.dias)||student.dias,weekDays:d.dias?(DEFAULT_WEEK[parseInt(d.dias)]||student.weekDays):student.weekDays,limitsText:d.limitsText||student.limitsText,limitTags:d.limitTags.length?d.limitTags:student.limitTags};
+      dias:parseInt(d.dias)||student.dias,weekDays:d.dias?(DEFAULT_WEEK[parseInt(d.dias)]||student.weekDays):student.weekDays,limitsText:d.limitsText||student.limitsText,limitTags:d.limitTags.length?d.limitTags:student.limitTags,fichaInicio:d.fichaInicio||student.fichaInicio,parqStatus:d.parqStatus||student.parqStatus,lgpdOk:d.lgpdOk||student.lgpdOk};
     syncProfileUI();
     msg.innerHTML=`<div class="ok">✅ <b>Dados lidos da ficha — confira antes de aceitar</b> (leitura automática pode errar):<br>`+
       found.map(x=>`• ${x[0]}: <b>${esc(x[1])}</b>`).join("<br>")+
@@ -1562,6 +1647,8 @@ function fichaLines(home){
   L.push("Força, segurança e constância. · CREF 8406-G/MA");
   L.push("Aluno: "+(student.nome||"Aluno")+(student.sexo?" · "+(student.sexo==="homem"?"Homem":"Mulher"):"")+(student.idade?" · "+student.idade+" anos":"")+(imcText()?" · IMC "+imcText():""));
   L.push(student.objetivo+" · "+student.nivel+(home?"":" · "+weekText()));
+  L.push("📅 "+ensureValidity().texto);
+  if(student.parqStatus==="com-alerta")L.push("🚨 PAR-Q com alerta: revisar e considerar avaliação/liberação médica antes de iniciar ou intensificar.");
   if(student.limitTags.length||student.limitsText)L.push("⚠️ Limitações: "+[student.limitTags.join(", "),student.limitsText].filter(Boolean).join(" — "));
   L.push("");
   const popLines=e=>{L.push("🎯 Músculo-alvo: "+muscleText(e)+" · 🏋️ Aparelho: "+(e.eq||e.need||"peso do corpo")+" · ⚖️ Peso: "+pesoText(e));
@@ -1583,7 +1670,9 @@ function renderFicha(){
    <div class="slog">Força, segurança e constância.</div>
    <div style="font-size:13px;color:#555">CREF 8406-G/MA · Ficha de treino</div>
    <h3 style="color:#111;margin:14px 0 2px">${esc(student.nome||"Aluno")}</h3>
-   <div style="font-size:14px;color:#444">${esc(student.objetivo)} · ${esc(student.nivel)} · ${weekText()} · ${sc.s} · descanso ${sc.r}</div>`+
+   <div style="font-size:14px;color:#444">${esc(student.objetivo)} · ${esc(student.nivel)} · ${weekText()} · ${sc.s} · descanso ${sc.r}</div>
+   <div style="font-size:13px;color:#92400e;font-weight:700;margin-top:6px">📅 ${esc(updateValidityInfo().texto)}</div>`+
+   (student.parqStatus==="com-alerta"?`<p style="font-size:13px;color:#991b1b;font-weight:800;margin-top:8px">🚨 PAR-Q com alerta: revisar / liberação médica antes de intensificar.</p>`:"")+
    WEEK_ORDER.map(wd=>{const d=planData.find(x=>x.weekday===wd);
      if(!d)return `<table><tr><th colspan="2">${WEEK[wd][0]} — descanso 🛌</th></tr></table>`;
      return `<table><tr><th colspan="2">${WEEK[wd][0]} — Treino ${esc(d.name)}</th></tr>`+
@@ -1592,7 +1681,8 @@ function renderFicha(){
 }
 function cleanPhone(v){let d=String(v||"").replace(/\D/g,"");if(d.length===10||d.length===11)d="55"+d;return d}
 function sendWhats(home){
-  readProfile();
+  readProfile();ensureValidity();
+  if(!confirmValidity("Enviar"))return;
   const d=cleanPhone($("studentWhats").value||student.fone);
   if(d.length<12){toast("Confira o WhatsApp do aluno (DDD + número)");if(home)go(4);return}
   if(home&&!homeData.length)generateHome();
@@ -1608,19 +1698,22 @@ $("btnSaveStudent").onclick=()=>{
   const d=cleanPhone($("studentWhats").value||student.fone);
   if(!student.nome){toast("Informe o nome do aluno na etapa 3");return}
   if(d.length<12){toast("Confira o WhatsApp do aluno");return}
+  if(!student.lgpdOk&&!confirm("LGPD não marcada para este aluno.\n\nSalvar mesmo assim? Marque a autorização na etapa 3 quando o aluno confirmar."))return;
+  const v=ensureValidity();
   let list=loadStudents().filter(a=>a.whats!==d);
-  list.unshift({nome:student.nome,whats:d,objetivo:student.objetivo,perfil:{...student}});
+  list.unshift({nome:student.nome,whats:d,objetivo:student.objetivo,savedAt:new Date().toISOString(),
+    fichaInicio:v.inicio,validade:v.validade,parqStatus:student.parqStatus,lgpdOk:!!student.lgpdOk,perfil:{...student}});
   try{localStorage.setItem("jailsonTreinoAlunos",JSON.stringify(list.slice(0,100)))}catch(e){}
   renderStudents();toast("Aluno salvo na pasta ✅");
 };
 function renderStudents(){
   const list=loadStudents();
-  $("students").innerHTML=list.length?list.map((a,i)=>`<div class="student"><div class="info"><b>${esc(a.nome)}</b><small>${esc(a.whats)} · ${esc(a.objetivo||"")}</small></div>
-   <button class="swap" data-use="${i}">Usar</button><button class="swap" data-del="${i}">🗑️</button></div>`).join("")
+  $("students").innerHTML=list.length?list.map((a,i)=>{const v=planValidity((a.perfil&&a.perfil.fichaInicio)||a.fichaInicio);const st=v?(v.status==="vencida"?"⚠️ vencida em "+fmtBRDate(v.validade):"📅 válida até "+fmtBRDate(v.validade)):"sem validade registrada";const pq=(a.parqStatus||(a.perfil&&a.perfil.parqStatus))==="com-alerta"?" · 🚨 PAR-Q":"";return`<div class="student"><div class="info"><b>${esc(a.nome)}</b><small>${esc(a.whats)} · ${esc(a.objetivo||"")}<br>${st}${pq}</small></div>
+   <button class="swap" data-use="${i}">Usar</button><button class="swap" data-del="${i}" aria-label="Apagar aluno salvo">🗑️</button></div>`}).join("")
    :'<p class="sub">Nenhum aluno salvo ainda. Salve para reaproveitar perfil e WhatsApp nas próximas fichas.</p>';
   document.querySelectorAll("[data-use]").forEach(b=>b.onclick=()=>{
     const a=loadStudents()[+b.dataset.use];if(!a)return;
-    if(a.perfil){student={...student,...a.perfil};syncProfileUI()}
+    if(a.perfil){student={...student,fichaInicio:"",parqStatus:"",lgpdOk:false,...a.perfil};syncProfileUI()}
     $("studentWhats").value=a.whats;toast("Aluno carregado: "+a.nome);window.scrollTo({top:0,behavior:"smooth"});
   });
   document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{
@@ -1628,6 +1721,70 @@ function renderStudents(){
     localStorage.setItem("jailsonTreinoAlunos",JSON.stringify(list));renderStudents();
   });
 }
+
+/* ---------- backup export/import (arquivo .json, só neste aparelho) ---------- */
+const BACKUP_UNDO_KEY="jailsonTreinoBackupAntesImportar";
+const BACKUP_STORAGE_KEYS={alunos:"jailsonTreinoAlunos",academias:"jailsonTreinoAcademias",biblioteca:LIB_KEY};
+function collectBackupData(){
+  const parse=(k,fallback)=>{try{const v=JSON.parse(localStorage.getItem(k)||"null");return v===null?fallback:v}catch(e){return fallback}};
+  return{alunos:parse(BACKUP_STORAGE_KEYS.alunos,loadStudents()),
+    academias:parse(BACKUP_STORAGE_KEYS.academias,gyms),
+    biblioteca:parse(BACKUP_STORAGE_KEYS.biblioteca,libState)};
+}
+function backupMsg(html,err){$("backupMsg").innerHTML=`<div class="${err?"errbox":"ok"}">${html}</div>`}
+function updateUndoBtn(){$("btnUndoImport").classList.toggle("hidden",!localStorage.getItem(BACKUP_UNDO_KEY))}
+async function exportBackup(){
+  readProfile();ensureValidity();
+  const backup=buildTreinoBackup(collectBackupData(),{perfil:{...student},equipamentos:markedEquip()},new Date().toISOString(),VERSION);
+  const name="jailson-treino-backup-"+isoLocalDate()+".json";
+  const file=new File([JSON.stringify(backup,null,2)],name,{type:"application/json"});
+  const c=validateTreinoBackup(backup).counts;
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Backup Jailson Treino"});backupMsg("✅ Backup pronto para guardar: <b>"+c.alunos+" aluno(s)</b>, "+c.academias+" lista(s), "+c.biblioteca+" equipamento(s) da biblioteca. Guarde em local seguro — contém dados pessoais.")}
+    else{downloadFiles([file]);backupMsg("✅ Backup baixado (<b>"+name+"</b>): "+c.alunos+" aluno(s), "+c.academias+" lista(s), "+c.biblioteca+" equipamento(s). Guarde em local seguro — contém dados pessoais.")}
+  }catch(e){if(e.name!=="AbortError")backupMsg("⚠️ Não foi possível exportar o backup neste aparelho.",true)}
+}
+function refreshAfterBackup(atual){
+  gyms=loadGyms();libState=loadLib();migrateCustomToLib();
+  const first=Object.keys(gyms)[0];renderGymOptions(first);
+  if(first){$("gymSel").value=first;$("gymSel").onchange()}else renderEquip([]);
+  if(atual&&atual.perfil){student={...student,fichaInicio:"",parqStatus:"",lgpdOk:false,...atual.perfil};syncProfileUI()}
+  if(atual&&Array.isArray(atual.equipamentos))renderEquip(atual.equipamentos);
+  planData=[];homeData=[];renderStudents();updateValidityInfo();updateUndoBtn();
+}
+function snapshotRaw(){const o={};Object.values(BACKUP_STORAGE_KEYS).forEach(k=>o[k]=localStorage.getItem(k));return o}
+function restoreRaw(o){Object.entries(o||{}).forEach(([k,v])=>{if(v===null||v===undefined)localStorage.removeItem(k);else localStorage.setItem(k,v)})}
+async function importBackupFile(f){
+  try{
+    if(!f)return;
+    if(f.size>15*1024*1024)throw new Error("Arquivo maior que 15 MB — não parece um backup deste app.");
+    let obj;try{obj=JSON.parse(await f.text())}catch(e){throw new Error("Arquivo inválido: não é um JSON de backup.")}
+    const v=validateTreinoBackup(obj);if(!v.ok)throw new Error(v.erro);
+    const quando=obj.exportadoEm?new Date(obj.exportadoEm).toLocaleString("pt-BR"):"data não informada";
+    if(!confirm("Importar este backup?\n\nExportado em: "+quando+"\n"+v.counts.alunos+" aluno(s) · "+v.counts.academias+" lista(s) de equipamentos · "+v.counts.biblioteca+" equipamento(s) da biblioteca\n\nIsso SUBSTITUI os dados salvos neste aparelho. Você poderá desfazer logo depois.")){backupMsg("Importação cancelada — nada foi alterado.");return}
+    const antes=snapshotRaw();
+    try{
+      localStorage.setItem(BACKUP_UNDO_KEY,JSON.stringify(antes));
+      Object.entries(BACKUP_STORAGE_KEYS).forEach(([campo,chave])=>{
+        if(obj.dados[campo]===undefined)localStorage.removeItem(chave);
+        else localStorage.setItem(chave,JSON.stringify(obj.dados[campo]));
+      });
+    }catch(e){restoreRaw(antes);throw new Error("Não coube na memória do aparelho — importação desfeita, dados anteriores mantidos.")}
+    refreshAfterBackup(obj.atual);
+    backupMsg("✅ Backup importado: <b>"+v.counts.alunos+" aluno(s)</b>, "+v.counts.academias+" lista(s), "+v.counts.biblioteca+" equipamento(s). Se foi engano, toque em <b>Desfazer última importação</b>.");
+    toast("Backup importado ✅");
+  }catch(e){backupMsg("⚠️ "+esc(e.message||"Não foi possível importar."),true)}
+  finally{$("fileBackup").value=""}
+}
+$("btnExportBackup").onclick=exportBackup;
+$("fileBackup").addEventListener("change",e=>importBackupFile(e.target.files[0]));
+$("btnUndoImport").onclick=()=>{
+  try{const antes=JSON.parse(localStorage.getItem(BACKUP_UNDO_KEY)||"null");if(!antes)return;
+    restoreRaw(antes);localStorage.removeItem(BACKUP_UNDO_KEY);refreshAfterBackup(null);
+    backupMsg("↩️ Importação desfeita — dados anteriores restaurados.");toast("Dados anteriores restaurados ↩️");
+  }catch(e){backupMsg("⚠️ Não foi possível desfazer.",true)}
+};
+updateUndoBtn();
 
 /* ---------- imagem/PDF da ficha no aparelho ---------- */
 function wrapText(x,text,maxW){const words=text.split(" ");const lines=[];let cur="";
@@ -1688,8 +1845,10 @@ async function makeCards(home){
   const title=home?"TREINO EM CASA":"FICHA DE TREINO";
   const meta=[
     "Aluno: "+(student.nome||"Aluno")+(student.idade?" · "+student.idade+" anos":"")+(imcText()?" · IMC "+imcText():""),
-    student.objetivo+" · "+student.nivel+(home?"":" · "+weekText())
+    student.objetivo+" · "+student.nivel+(home?"":" · "+weekText()),
+    "📅 "+ensureValidity().texto
   ];
+  if(student.parqStatus==="com-alerta")meta.push("🚨 PAR-Q com alerta: revisar / liberação médica antes de intensificar.");
   if(student.limitTags.length||student.limitsText)
     meta.push("⚠️ Limitações: "+[student.limitTags.join(", "),student.limitsText].filter(Boolean).join(" — "));
   const metaLines=meta.flatMap((line,i)=>wrap(line,(i===0?"800 ":"700 ")+"34px system-ui,sans-serif",contentW-48));
@@ -1795,7 +1954,7 @@ async function makeCards(home){
       let my=574;
       metaLines.forEach((line,i)=>{
         x.font=(i===0?"800 ":"700 ")+"34px system-ui,sans-serif";
-        x.fillStyle=line.startsWith("⚠️")?"#ffb703":"#f3f4f6";
+        x.fillStyle=(line.startsWith("⚠️")||line.startsWith("🚨"))?"#ffb703":"#f3f4f6";
         x.fillText(line,pad,my);my+=44;
       });
     }else{
@@ -2007,7 +2166,8 @@ function shareReady(files,title,altPdfFile){
   });
 }
 async function shareCard(home,pdf){
-  readProfile();
+  readProfile();ensureValidity();
+  if(!confirmValidity("Compartilhar"))return;
   if(!student.sexo)await chooseSexo();
   toast(pdf?"Gerando PDF com fotos…":"Gerando imagens com fotos…");
   try{
@@ -2059,5 +2219,6 @@ $("btnUpdateLater").onclick=()=>$("updateBar").classList.remove("on");
 checkUpdate();document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()});
 addEventListener("online",checkUpdate);
 </script>
+<script src="pacotes.js"></script>
 </body>
 </html>
