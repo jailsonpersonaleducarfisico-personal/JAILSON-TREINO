@@ -396,3 +396,29 @@ Geradas por IA declaradas: dead-bug-homem, deslizamento-posterior,
 deslizamento-posterior-homem, remada-toalha-porta-homem, concha-miniband-homem,
 extensao-joelho-cadeira, extensao-joelho-cadeira-homem, parede-flexao,
 parede-triceps, parede-triceps-homem, parede-agachamento-homem.
+
+## Vídeos de execução (jailson-treino-25, 30/12/2026)
+Vídeos curtos em loop, sem som, comprimidos para celular, conferidos visualmente um a um.
+Onde não houve vídeo livre correto do exercício, o app mantém GIF/foto + POP (não finge vídeo).
+
+### Pexels (Pexels License — uso livre, inclusive comercial, sem atribuição obrigatória; crédito mantido)
+- Flexão homem, rosca halteres homem/mulher, elevação lateral homem: Tima Miroshnichenko (6388436, 5319426, 6390394, 5319088)
+- Supino barra mulher: Ketut Subiyanto (4859748)
+- Remada baixa homem, agachamento barra: Tima Miroshnichenko (5319750, 5319759)
+- Remada unilateral mulher: Julia Larson (6454295)
+- TRX homem: Markofit Production (14532021)
+- Smith mulher: autor não identificado na busca (6892536)
+- Goblet homem: Alena Darmel (7320001)
+- Step mulher: Mikhail Nilov (6739968)
+- Desenvolvimento homem, rosca polia homem: Pavel Danilyuk (4367541, 4367638)
+- Tríceps polia homem: Tima Miroshnichenko (5319433)
+- Mergulho banco homem: autor não identificado na busca (4804798); mergulho cadeira mulher (4159114)
+- Prancha lateral homem (6023264), abdominal homem (4258999), ponte mulher: Polina Tankilevitch (6525487)
+- Perdigueiro mulher (4587771), escalador mulher (6525469)
+- Esteira homem (5320003), bike homem (4861134), elíptico homem (4108624) e mulher (6388864)
+- Remo homem (6547814) e mulher (6389822), corda naval homem (9777599) e mulher (6388396)
+- Pular corda homem (9777990), polichinelo homem (5034322) e mulher (4764220)
+
+### Wikimedia Commons
+- Demonstrações de academia (supino, supino inclinado, agachamento, terra, desenvolvimento barra, barra fixa, remada curvada, elevação de pernas, abdominal pendurado): FitnessScape, CC BY 3.0, via Wikimedia Commons.
+- Casa (flexão parede/joelhos, abdominal, agachamento, desenvolvimento sentado, rosca, panturrilha no degrau, superman): Centers for Disease Control and Prevention (CDC), domínio público, via Wikimedia Commons.

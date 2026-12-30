@@ -65,6 +65,13 @@ img.preview{width:100%;border-radius:14px;margin-top:12px;display:none}
 .ex .cargaline label{font-size:15px;font-weight:800;color:#ffb703;white-space:nowrap}
 .ex .cargaline input{flex:1;min-width:0;padding:11px 12px;font-size:16px;font-weight:700;border-radius:10px}
 .ex .cargaline input::placeholder{font-weight:400;color:#888}
+.ex .vidbtn{display:block;width:calc(100% - 30px);margin:0 15px 10px;border:0;background:linear-gradient(180deg,#ef233c,#c1121f);color:#fff;border-radius:12px;padding:14px;font-size:16px;font-weight:800;cursor:pointer}
+.ex .ouvirbtn{display:block;width:calc(100% - 30px);margin:0 15px 10px;border:1px solid #555;background:#111;color:#fff;border-radius:12px;padding:12px;font-size:15px;font-weight:800;cursor:pointer}
+.narrbar{margin:10px 0}.narrbar button{width:100%}
+.fotoev{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.fotoev figure{margin:0;width:calc(50% - 5px)}
+.fotoev img{width:100%;border-radius:12px;display:block}
+.fotoev figcaption{font-size:13px;color:#ccc;text-align:center;margin-top:4px}
 .pop{margin-top:10px;background:#181818;border:1px solid #3a3a3a;border-radius:12px;padding:11px 12px}
 .pop h4{margin:0 0 8px;font-size:14px;color:#ff8fa3;letter-spacing:.02em}
 .pop ol{margin:0;padding:0;list-style:none;counter-reset:pop}
@@ -279,6 +286,7 @@ input[type=file]::-webkit-file-upload-button{display:block;width:100%;margin:0 0
       <span id="weekHintPlan"></span><br>
       <small>Trocou? O plano se refaz sozinho, na hora.</small>
     </div>
+    <div class="narrbar"><button type="button" class="btn dark narrToggle" style="margin-top:0">🔇 Narração desligada — tocar para ligar</button></div>
     <button class="btn red" id="btnGenerate">⚡ Gerar / atualizar plano</button>
     <div id="planWhy"></div>
     <div id="plan"></div>
@@ -290,7 +298,7 @@ input[type=file]::-webkit-file-upload-button{display:block;width:100%;margin:0 0
     <div class="validitybox">
       <label for="fichaInicio">Início da ficha (validade de 30 dias)</label>
       <div class="row"><input type="date" id="fichaInicio"><button type="button" class="btn dark" id="btnRenovar" style="margin-top:0">🔄 Renovar 30 dias</button></div>
-      <div id="validityInfo" aria-live="polite"></div>
+      <div id="validityInfo" aria-live="polite"></div><div id="renovacaoBox"></div>
     </div>
     <div class="ficha" id="ficha"></div>
     <h3>📲 Enviar direto pro aluno</h3>
@@ -310,6 +318,15 @@ input[type=file]::-webkit-file-upload-button{display:block;width:100%;margin:0 0
       <div id="backupMsg" aria-live="polite"></div>
       <button type="button" class="btn dark hidden" id="btnUndoImport">↩️ Desfazer última importação</button>
     </div>
+    <h3>📱 Modo aluno (link + QR Code)</h3>
+    <p class="sub">Página leve só com o treino do aluno: dia, exercícios, foto/vídeo, séries/carga e botão grande “Fiz”. Sem dados de saúde/anamnese. O QR Code vai na última página da ficha imagem/PDF e o link vai no texto/WhatsApp.</p>
+    <button class="btn dark" id="btnAlunoLink">📱 Copiar link do modo aluno</button>
+    <div id="alunoQr" style="text-align:center;margin:10px 0"></div>
+    <h3>📸 Evolução — foto antes/depois</h3>
+    <p class="sub">Foto com data, salva só neste aparelho, por aluno. Peso e gráfico ficam na etapa 9 · Evolução.</p>
+    <label>Foto de evolução do aluno</label>
+    <input type="file" id="fileFotoEv" accept="image/*">
+    <div id="fotoEvBox"></div>
     <button class="btn green" id="btnShareImg">🖼️ Compartilhar ficha em imagem com fotos</button>
     <button class="btn dark" id="btnSharePdf">📄 Compartilhar / baixar PDF</button>
     <button class="btn dark" id="btnCopy">📋 Copiar ficha em texto</button>
@@ -321,6 +338,7 @@ input[type=file]::-webkit-file-upload-button{display:block;width:100%;margin:0 0
     <p class="sub">Aluno não pôde ir à academia hoje? Plano alternativo com o que ele tem em casa — incluindo calistenia (peso do corpo).</p>
     <h3>O que ele tem em casa?</h3>
     <div class="grid" id="homeItems"></div>
+    <div class="narrbar"><button type="button" class="btn dark narrToggle" style="margin-top:0">🔇 Narração desligada — tocar para ligar</button></div>
     <button class="btn red" id="btnHome">⚡ Gerar treino em casa</button>
     <div id="homeWhy"></div>
     <div id="homePlan"></div>
@@ -328,6 +346,7 @@ input[type=file]::-webkit-file-upload-button{display:block;width:100%;margin:0 0
     <button class="btn green" id="btnShareHomeImg">🖼️ Compartilhar em imagem com fotos</button>
     <button class="btn dark" id="btnShareHomePdf">📄 Compartilhar / baixar PDF</button>
     <button class="btn dark" id="btnWhatsHome">💬 Enviar no WhatsApp do aluno</button>
+    <button class="btn dark" id="btnAlunoLinkHome">📱 Copiar link do modo aluno (casa)</button>
   </section>
 
   <section class="card screen hidden">
@@ -349,7 +368,7 @@ input[type=file]::-webkit-file-upload-button{display:block;width:100%;margin:0 0
     <div id="libCount" class="ok"></div>
     <div id="libList"></div>
   </section>
-  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-24</div>
+  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-25</div>
 </div>
 <footer><div class="inner">
   <button id="back">← Voltar</button>
@@ -357,7 +376,7 @@ input[type=file]::-webkit-file-upload-button{display:block;width:100%;margin:0 0
 </div></footer>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
-const VERSION="jailson-treino-24";
+const VERSION="jailson-treino-25";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2800)}
@@ -372,7 +391,7 @@ function go(i){
   $("back").style.visibility=cur===0?"hidden":"visible";
   $("next").textContent=cur===6?"✔ Concluir":"Próximo →";
   if(cur===3&&!planData.length)generate();
-  if(cur===4){if(!planData.length)generate();renderFicha();renderStudents()}
+  if(cur===4){if(!planData.length)generate();renderFicha();renderStudents();renderFotosEv();updateValidityInfo()}
   if(cur===5&&!homeData.length)generateHome();
   if(cur===6)renderLibrary();
   window.scrollTo({top:0,behavior:"smooth"});
@@ -415,7 +434,25 @@ function validateTreinoBackup(obj){
 /* PACOTE1-PURE-END */
 let student={nome:"",sexo:"",idade:"",peso:"",altura:"",fone:"",objetivo:"Hipertrofia",nivel:"Intermediário",dias:3,weekDays:[1,3,5],limitsText:"",limitTags:[],fichaInicio:"",parqStatus:"",lgpdOk:false};
 function ensureValidity(){if(!isISODate(student.fichaInicio))student.fichaInicio=isoLocalDate();const el=$("fichaInicio");if(el&&el.value!==student.fichaInicio)el.value=student.fichaInicio;return planValidity(student.fichaInicio)}
-function updateValidityInfo(){const v=ensureValidity();const el=$("validityInfo");if(el&&v)el.textContent="📅 "+v.texto;return v}
+function updateValidityInfo(){
+  const v=ensureValidity();const el=$("validityInfo");
+  if(el&&v)el.textContent="📅 "+v.texto;
+  const box=$("renovacaoBox");
+  if(box&&v){
+    if(v.diasRestantes<=5){
+      box.innerHTML=`<div class="note" style="border-left-color:#ffb703">⏰ <b>${v.status==="vencida"?"Ficha vencida":"Ficha vencendo"}:</b> ${v.status==="vencida"?"venceu em "+fmtBRDate(v.validade):"faltam "+v.diasRestantes+" dia(s) para "+fmtBRDate(v.validade)}. Envie a mensagem de renovação pronta (você confere e envia — nada sai sozinho, sem Pix automático).<br><button type="button" class="btn green" id="btnRenovacaoWhats" style="margin-top:10px">💬 Mensagem de renovação no WhatsApp</button></div>`;
+      $("btnRenovacaoWhats").onclick=()=>{
+        readProfile();
+        const d=cleanPhone(($("studentWhats")||{}).value||student.fone);
+        if(d.length<12){toast("Confira o WhatsApp do aluno (DDD + número)");return}
+        const nome=(student.nome||"").split(" ")[0];
+        const msg="Olá, "+nome+"! 💪 Sua ficha de treino "+(v.status==="vencida"?"venceu em ":"vence em ")+fmtBRDate(v.validade)+". Bora renovar e ajustar o treino para continuar evoluindo? Me confirma aqui que eu já monto a nova ficha. — Jailson Silva Personal Trainer";
+        window.open("https://wa.me/"+d+"?text="+encodeURIComponent(msg),"_blank");
+      };
+    }else box.innerHTML="";
+  }
+  return v;
+}
 function updateParqWarn(){const el=$("parqWarn");if(!el)return;const on=student.parqStatus==="com-alerta";el.classList.toggle("hidden",!on);el.textContent=on?"🚨 PAR-Q com alerta: revise o caso e considere avaliação/liberação médica antes de iniciar ou intensificar o treino. A decisão final é sua, Jailson.":""}
 function confirmValidity(action){const v=updateValidityInfo();if(v&&v.status==="vencida")return confirm("⚠️ Esta ficha venceu em "+fmtBRDate(v.validade)+" (validade de 30 dias).\n\n"+action+" mesmo assim? Cancele para renovar por mais 30 dias na etapa 5.");return true}
 const WEEK=[["Domingo","Dom"],["Segunda","Seg"],["Terça","Ter"],["Quarta","Qua"],["Quinta","Qui"],["Sexta","Sex"],["Sábado","Sáb"]];
@@ -1132,6 +1169,87 @@ function setCarga(e,val){
 }
 function applyCargas(list){(list||[]).forEach(e=>{const c=cargaOf(e);if(c)e.carga=c});return list}
 function cargaText(e){const c=cargaOf(e);return c?"🏋️ Carga: "+c:""}
+/* Vídeo de execução: arquivo leve em exercicios-video/ (loop, sem som).
+   VIDEO_MAP: nome normalizado -> [arquivo homem, arquivo mulher].
+   Sem vídeo livre correto: GIF/foto+POP, sem fingir vídeo. */
+const VIDEO_MAP=/*VIDEO_MAP_START*/{"supino reto com barra": ["", "supino-barra-mulher2.mp4"], "flexao inclinada maos no banco": ["flexao-homem.mp4", "flexao-mulher.mp4"], "remada curvada com barra": ["", "remada-curvada-mulher.mp4"], "remada unilateral com halter": ["", "remada-unilateral-mulher.mp4"], "remada baixa na polia": ["remada-baixa-homem.mp4", ""], "barra fixa": ["barra-fixa-homem.mp4", ""], "barra fixa assistida graviton": ["barra-fixa-homem.mp4", ""], "remada no trx": ["trx-homem.mp4", ""], "agachamento livre": ["agachamento-homem.mp4", "agachamento-mulher.mp4"], "agachamento goblet com halter": ["goblet-homem.mp4", ""], "agachamento no smith": ["", "smith-mulher.mp4"], "levantamento terra romeno com barra": ["terra-homem.mp4", ""], "elevacao de quadril com halter": ["", "ponte-mulher.mp4"], "panturrilha maquina": ["", "panturrilha-mulher.mp4"], "panturrilha em pe com halteres": ["", "panturrilha-mulher.mp4"], "subida no step caixote": ["", "step-mulher.mp4"], "desenvolvimento com halteres": ["desenvolvimento-homem.mp4", "desenvolvimento-mulher.mp4"], "elevacao lateral com halteres": ["elevacao-lateral-homem.mp4", ""], "desenvolvimento com barra": ["desenvolvimento-barra-homem.mp4", ""], "rosca com halteres alternada": ["rosca-halteres-homem.mp4", "rosca-halteres-mulher.mp4"], "rosca martelo com halteres": ["rosca-halteres-homem.mp4", "rosca-halteres-mulher.mp4"], "rosca na polia baixa": ["rosca-polia-homem.mp4", ""], "rosca com elastico": ["rosca-halteres-homem.mp4", "rosca-mulher-casa.mp4"], "triceps na polia corda": ["triceps-polia-homem.mp4", ""], "triceps banco": ["mergulho-homem.mp4", "mergulho-mulher.mp4"], "prancha lateral": ["prancha-lateral-homem.mp4", ""], "abdominal curto no colchonete": ["abdominal-homem.mp4", "abdominal-mulher.mp4"], "elevacao de pernas deitado": ["elevacao-pernas-homem.mp4", "abdominal-pendurado-mulher.mp4"], "ponte de gluteos": ["", "ponte-mulher.mp4"], "perdigueiro bird dog": ["", "perdigueiro-mulher.mp4"], "caminhada inclinada na esteira": ["esteira-homem.mp4", ""], "bicicleta ergometrica": ["bike-homem.mp4", ""], "eliptico": ["eliptico-homem.mp4", "eliptico-mulher.mp4"], "remo ergometro": ["remo-homem.mp4", "remo-mulher.mp4"], "corda naval ondas": ["corda-naval-homem.mp4", "corda-naval-mulher.mp4"], "pular corda": ["pular-corda-homem.mp4", ""], "flexao inclinada no sofa maos no sofa": ["flexao-homem.mp4", "flexao-mulher.mp4"], "flexao de braco parede joelhos ou tradicional": ["flexao-homem.mp4", "flexao-mulher.mp4"], "mergulho no sofa ou cadeira firme": ["mergulho-homem.mp4", "mergulho-mulher.mp4"], "mergulho entre cadeiras": ["mergulho-homem.mp4", "mergulho-mulher.mp4"], "remada com mochila": ["", "remada-unilateral-mulher.mp4"], "remada com elastico na porta": ["remada-baixa-homem.mp4", "remada-unilateral-mulher.mp4"], "superman extensao de tronco": ["", "superman-mulher.mp4"], "agachamento ate a cadeira sentar e levantar": ["", "agachamento-mulher.mp4"], "agachamento livre parcial": ["agachamento-homem.mp4", "agachamento-mulher.mp4"], "elevacao de quadril com costas no sofa": ["", "ponte-mulher.mp4"], "elevacao de quadril ponte": ["", "ponte-mulher.mp4"], "elevacao de pernas deitado quadril": ["elevacao-pernas-homem.mp4", "abdominal-pendurado-mulher.mp4"], "elevacao de panturrilha em pe": ["", "panturrilha-mulher.mp4"], "subida no degrau baixo": ["", "step-mulher.mp4"], "elevacao lateral com garrafas": ["elevacao-lateral-homem.mp4", ""], "rosca com mochila": ["rosca-halteres-homem.mp4", "rosca-mulher-casa.mp4"], "abdominal curto no tapete": ["abdominal-homem.mp4", "abdominal-mulher.mp4"], "pular corda em casa": ["pular-corda-homem.mp4", ""], "corda naval em casa": ["corda-naval-homem.mp4", "corda-naval-mulher.mp4"], "flexao na parede": ["", "flexao-parede-mulher.mp4"], "biceps encostado na parede garrafas": ["rosca-halteres-homem.mp4", "rosca-mulher-casa.mp4"], "flexao declinada pes no sofa": ["flexao-homem.mp4", ""], "stiff com mochila ou halteres": ["terra-homem.mp4", ""], "escalador mountain climber": ["", "escalador-mulher.mp4"], "polichinelo": ["polichinelo-homem.mp4", "polichinelo-mulher.mp4"], "supino inclinado com halteres": ["", "supino-inclinado-mulher.mp4"]}/*VIDEO_MAP_END*/;
+
+const _vidCache={};
+async function loadVideoEl(el,file){try{
+ if(!_vidCache[file]){const t=await (await fetch("exercicios-video/"+file)).text();
+  const bin=atob(t.trim());const bytes=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  _vidCache[file]=URL.createObjectURL(new Blob([bytes],{type:"video/mp4"}));}
+ el.src=_vidCache[file];el.play&&el.play().catch(()=>{});
+}catch(err){el.src="exercicios-video/"+file;}}
+function videoFor(e){
+  const v=VIDEO_MAP[normExName(e&&e.n)];if(!v)return "";
+  const i=student.sexo==="mulher"?1:0;
+  return v[i]||v[1-i]||"";
+}
+function gifFor(e){
+  const GIFS={"Flexão de braço":"gif-flexao.gif","Agachamento livre":"gif-agachamento.gif","Afundo com halteres":"gif-afundo.gif","Abdominal curto no colchonete":"gif-abdominal.gif","Panturrilha máquina":"gif-panturrilha.gif","Panturrilha em pé com halteres":"gif-panturrilha.gif"};
+  return GIFS[e.n]||(/superman/i.test(e.n)?"gif-superman.gif":/flexão/i.test(e.n)?"gif-flexao.gif":/agachamento/i.test(e.n)?"gif-agachamento.gif":/afundo/i.test(e.n)?"gif-afundo.gif":/abdominal/i.test(e.n)?"gif-abdominal.gif":/panturrilha/i.test(e.n)?"gif-panturrilha.gif":null);
+}
+const NARR={
+ supino:"Deite firme no banco. Desce devagar até perto do peito e empurra sem travar o cotovelo.",
+ crucifixo:"Cotovelo levemente dobrado e fixo. Abre alongando o peito e fecha abraçando.",
+ puxada:"Peito aberto. Puxa a barra até o alto do peito e sobe controlando.",
+ remada:"Coluna neutra. Puxa em direção ao umbigo, cotovelo rente ao corpo.",
+ agachamento:"Desce devagar, joelho alinhado com o pé, calcanhar no chão. Sobe empurrando o chão.",
+ afundo:"Passo firme, tronco reto. Desce controlando e volta empurrando o pé da frente.",
+ legpress:"Pés inteiros na plataforma. Desce controlando sem tirar o quadril do banco.",
+ extensora:"Estende o joelho controlando e volta devagar, sem deixar o peso bater.",
+ flexora:"Dobra o joelho puxando o calcanhar e volta devagar, quadril firme no banco.",
+ abdutora:"Abre as pernas empurrando as almofadas e volta controlando.",
+ adutora:"Fecha as pernas apertando as almofadas e volta controlando.",
+ ponte:"Empurra o chão com os calcanhares, aperta o glúteo no topo e desce devagar.",
+ panturrilha:"Sobe na ponta dos pés o máximo que der e desce controlando.",
+ desenvolvimento:"Abdômen firme. Empurra para cima sem arquear a lombar e desce controlando.",
+ elevacao:"Sobe o peso até a altura do ombro, sem balanço, e desce devagar.",
+ encolhimento:"Encolhe os ombros em direção às orelhas, segura um instante e desce devagar.",
+ rosca:"Cotovelo colado no corpo. Sobe o peso sem balanço e desce controlando.",
+ triceps:"Só o antebraço se move. Estende até o fim e volta controlando.",
+ flexao:"Corpo em linha reta. Desce controlando e empurra sem deixar o quadril cair.",
+ mergulho:"Cotovelo junto ao corpo. Desce controlando e empurra até estender.",
+ prancha:"Corpo em linha reta, abdômen contraído. Respira contínuo, sem prender o ar.",
+ pranchaLateral:"Quadril alto, corpo alinhado. Segura firme respirando.",
+ abdominal:"Sobe curto contraindo o abdômen e desce devagar, sem puxar o pescoço.",
+ elevacaoPernas:"Eleva as pernas controlando, lombar apoiada, e desce devagar.",
+ stiff:"Quadril para trás, coluna neutra, peso rente às coxas. Sobe apertando o glúteo.",
+ barraFixa:"Peito aberto. Puxa até o queixo passar a barra e desce controlando.",
+ cardio:"Ritmo moderado, que permita falar frases curtas. Postura ereta.",
+ cordaNaval:"Joelhos levemente dobrados. Ondas rápidas e contínuas com os braços.",
+ pularCorda:"Saltos baixos, na ponta dos pés, punhos girando a corda.",
+ parede:"Costas apoiadas, movimento controlado, sem prender a respiração.",
+ concha:"Abre o joelho de cima apertando o glúteo e volta controlando.",
+ extensaoJoelho:"Estende a perna controlando e volta devagar.",
+ deadBug:"Lombar colada no chão. Move braço e perna opostos devagar.",
+ escalador:"Quadril firme. Traz os joelhos alternando, sem balançar o tronco.",
+ polichinelo:"Abre e fecha com ritmo, pousando leve na ponta dos pés.",
+ deslizamento:"Calcanhares deslizam devagar, quadril alto e firme.",
+ mobilidade:"Movimento lento e controlado, dentro da amplitude sem dor."
+};
+let narrOn=false;
+function narrPhrase(e){return (NARR[e.pat]||"Executa devagar, com postura firme, respirando contínuo.")+(cargaOf(e)?" Carga: "+cargaOf(e)+".":"")}
+function falarExecucao(e){
+  if(!narrOn||!window.speechSynthesis)return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(narrPhrase(e));
+  u.lang="pt-BR";u.rate=0.95;
+  const voz=speechSynthesis.getVoices().find(v=>/^pt[-_]BR/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^pt/i.test(v.lang));
+  if(voz)u.voice=voz;
+  speechSynthesis.speak(u);
+}
+function syncNarrUI(){
+  document.querySelectorAll(".narrToggle").forEach(b=>b.textContent=narrOn?"🔊 Narração ligada — tocar para desligar":"🔇 Narração desligada — tocar para ligar");
+  document.querySelectorAll(".ouvirbtn").forEach(b=>b.style.display=narrOn?"block":"none");
+}
+document.querySelectorAll(".narrToggle").forEach(b=>b.onclick=()=>{
+  narrOn=!narrOn;
+  if(!narrOn&&window.speechSynthesis)speechSynthesis.cancel();
+  syncNarrUI();toast(narrOn?"Narração ligada 🔊":"Narração desligada 🔇");
+});
 function exerciseSteps(e){
   const p=PATTERNS[e.pat]||PATTERNS.mobilidade;
   const aparelho=(e.eq||e.need||"peso do corpo");
@@ -1199,7 +1317,7 @@ modal.innerHTML=`<div style="max-width:520px;margin:24px auto;background:#1b1b1b
 <button id="mClose" style="display:block;width:100%;border:0;border-radius:14px;padding:16px;font-size:16px;font-weight:800;background:linear-gradient(180deg,#ef233c,#c1121f);color:#fff;margin-top:16px;cursor:pointer">Fechar</button></div>`;
 document.body.appendChild(modal);
 modal.onclick=e=>{if(e.target===modal)modal.style.display="none"};
-$("mClose").onclick=()=>modal.style.display="none";
+$("mClose").onclick=()=>{modal.style.display="none";const v=$("mArt").querySelector("video");if(v)v.pause();if(window.speechSynthesis)speechSynthesis.cancel()};
 /* ---------- foto em tela cheia ampliável (pinça, arrastar, 2 toques) ---------- */
 const lightbox=document.createElement("div");lightbox.id="lightbox";
 lightbox.innerHTML=`<div id="lbBar"><div id="lbTitle"></div><button id="lbMinus" aria-label="Diminuir">−</button><button id="lbPlus" aria-label="Ampliar">+</button><button id="lbClose" aria-label="Fechar">✕</button></div><img id="lbImg" alt=""><div id="lbHint">Pinça ou 2 toques para ampliar · arraste para mover</div>`;
@@ -1250,11 +1368,13 @@ function bindPhotoZoom(root){
   });
 }
 const PEXELS_IMGS=["cadeira-extensora.jpg","cadeira-abdutora.jpg","cadeira-adutora.jpg","encolhimento.jpg","triceps-polia.jpg","triceps-frances.jpg","triceps-coice.jpg","corda-naval.jpg","pular-corda.jpg","rosca-barra.jpg","supino-halteres.jpg", "supino-barra.jpg", "leg-press.jpg", "puxada-alta.jpg", "remada-halter.jpg", "crucifixo-crossover.jpg", "rosca-halteres.jpg", "elevacao-lateral.jpg", "stiff-terra.jpg", "agachamento-barra.jpg", "esteira.jpg", "bike.jpg", "flexao-real.jpg", "prancha-real.jpg", "desenvolvimento.jpg", "barra-fixa.jpg", "afundo-real.jpg", "abdominal-real.jpg", "agachamento-casa.jpg", "ponte-real.jpg", "panturrilha-real.jpg", "remo-ergometro.jpg", "mergulho-cadeira-real.jpg", "prancha-lateral-real.jpg", "elevacao-pernas-real.jpg", "marcha-lugar.jpg", "flexao-pike.jpg", "rosca-elastico.jpg", "superman-real.jpg"];
-function openExercise(e,scheme){
+function openExercise(e,scheme,autoVideo){
   const p=PATTERNS[e.pat]||PATTERNS.mobilidade;
   const GIFS={"Flexão de braço":"gif-flexao.gif","Agachamento livre":"gif-agachamento.gif","Afundo com halteres":"gif-afundo.gif","Abdominal curto no colchonete":"gif-abdominal.gif","Panturrilha máquina":"gif-panturrilha.gif","Panturrilha em pé com halteres":"gif-panturrilha.gif"};
-  const gif=student.sexo?null:(GIFS[e.n]||(/superman/i.test(e.n)?"gif-superman.gif":/flexão/i.test(e.n)?"gif-flexao.gif":/agachamento/i.test(e.n)?"gif-agachamento.gif":/afundo/i.test(e.n)?"gif-afundo.gif":/abdominal/i.test(e.n)?"gif-abdominal.gif":/panturrilha/i.test(e.n)?"gif-panturrilha.gif":null));
-  $("mArt").innerHTML=(e.custom&&e.img)?`<img src="${e.img}" alt="${esc(e.n)}" style="width:100%;height:auto;max-height:60dvh;object-fit:contain;background:#111;border-radius:12px;cursor:zoom-in">`:gif?`<img src="exercicios/${gif}" alt="${esc(e.n)} (animação)" style="width:100%;height:auto;max-height:60dvh;object-fit:contain;background:#fff;border-radius:12px;cursor:zoom-in">`:(imgFor(e)?`<img src="${imgFor(e)}" alt="${esc(e.n)}" style="width:100%;height:auto;max-height:60dvh;object-fit:contain;background:#111;border-radius:12px;cursor:zoom-in">`:patSVG(e.pat));
+  const gif=student.sexo?null:gifFor(e);
+  const vid=videoFor(e);
+  $("mArt").innerHTML=vid?`<video data-vid="${vid}" poster="${imgFor(e)||""}" loop muted playsinline controls ${autoVideo?"autoplay":""} style="width:100%;height:auto;max-height:60dvh;background:#000;border-radius:12px"></video>`:(e.custom&&e.img)?`<img src="${e.img}" alt="${esc(e.n)}" style="width:100%;height:auto;max-height:60dvh;object-fit:contain;background:#111;border-radius:12px;cursor:zoom-in">`:gif?`<img src="exercicios/${gif}" alt="${esc(e.n)} (animação)" style="width:100%;height:auto;max-height:60dvh;object-fit:contain;background:#fff;border-radius:12px;cursor:zoom-in">`:(imgFor(e)?`<img src="${imgFor(e)}" alt="${esc(e.n)}" style="width:100%;height:auto;max-height:60dvh;object-fit:contain;background:#111;border-radius:12px;cursor:zoom-in">`:patSVG(e.pat));
+  const _ve=$("mArt").querySelector("video[data-vid]");if(_ve)loadVideoEl(_ve,_ve.dataset.vid);
   $("mTitle").textContent=e.n;
   $("mMeta").textContent=`${e.g} · usa: ${e.eq}${scheme?" · "+scheme:""}`;
   $("mBody").innerHTML=
@@ -1263,6 +1383,7 @@ function openExercise(e,scheme){
    `<p style="color:#bbb;font-size:13px">${e.custom?"📷 Foto do seu equipamento, salva neste aparelho. Confira a execução com o aluno.":gif?"🎞️ Animação de execução: Everkinetic/Wikimedia Commons, CC BY-SA 3.0.":e.img?"📷 Foto real de execução, licença livre (Pexels/Wikimedia — créditos no app).":"Ilustração própria do app (referência do movimento)."} Em caso de dor, pare e avise o personal.</p>`;
   const mImg=$("mArt").querySelector("img");if(mImg)mImg.onclick=()=>openLightbox(mImg.currentSrc||mImg.src,e.n);
   modal.style.display="block";modal.scrollTop=0;
+  if(autoVideo)falarExecucao(e);
 }
 </script>
 <script>
@@ -1476,6 +1597,8 @@ function exRow(e,di,ei,home){
    <span class="eqline">🏋️ Aparelho: ${esc(e.eq||e.need||"peso do corpo")}<br>⚖️ Peso: ${esc(pesoText(e))}</span>
    ${stepsHTML(e)}
    <span class="tap" data-open="${home?"h":"p"}:${di}:${ei}">👆 toque na foto para ampliar em tela cheia · toque aqui para o passo a passo</span></div>
+   <button class="vidbtn" data-video="${home?"h":"p"}:${di}:${ei}">${videoFor(e)?"▶ Ver execução (vídeo)":gifFor(e)?"🎞️ Ver execução (animação)":"📷 Ver foto e passo a passo"}</button>
+   <button class="ouvirbtn" data-ouvir="${home?"h":"p"}:${di}:${ei}" style="display:${narrOn?"block":"none"}">🔊 Ouvir execução</button>
    ${home?"":`<button class="swap" data-swap="${di}:${ei}">🔁 Trocar exercício</button>`}</div>`;
 }
 function bindExRows(){
@@ -1493,6 +1616,16 @@ function bindExRows(){
     const[t,di,ei]=el.dataset.open.split(":");
     const e=t==="h"?homeData[+ei]:planData[+di].exs[+ei];
     if(e)openExercise(e,schemeText(e));
+  });
+  document.querySelectorAll("[data-video]").forEach(b=>b.onclick=()=>{
+    const[t,di,ei]=b.dataset.video.split(":");
+    const e=t==="h"?homeData[+ei]:planData[+di].exs[+ei];
+    if(e)openExercise(e,schemeText(e),true);
+  });
+  document.querySelectorAll("[data-ouvir]").forEach(b=>b.onclick=()=>{
+    const[t,di,ei]=b.dataset.ouvir.split(":");
+    const e=t==="h"?homeData[+ei]:planData[+di].exs[+ei];
+    if(e)falarExecucao(e);
   });
   document.querySelectorAll("[data-swap]").forEach(b=>b.onclick=()=>{
     const[di,ei]=b.dataset.swap.split(":").map(Number);swapEx(di,ei);
@@ -1730,9 +1863,66 @@ function fichaLines(home){
   L.push("Qualquer dor, pare e avise o personal.");
   return L;
 }
+const EXLIST_NAMES=["Supino reto com halteres", "Supino inclinado com halteres", "Supino reto com barra", "Supino máquina", "Peck deck / voador", "Crucifixo no crossover", "Flexão inclinada (mãos no banco)", "Puxada alta (pulley)", "Remada máquina", "Remada curvada com barra", "Remada unilateral com halter", "Remada baixa na polia", "Barra fixa assistida (graviton)", "Barra fixa", "Remada no TRX", "Remada com elástico", "Leg press 45°", "Hack machine", "Agachamento livre", "Cadeira extensora", "Mesa flexora", "Agachamento goblet com halter", "Agachamento no smith", "Cadeira flexora", "Stiff com halteres", "Levantamento terra romeno com barra", "Afundo com halteres", "Cadeira abdutora", "Cadeira adutora", "Elevação de quadril com halter", "Panturrilha máquina", "Panturrilha em pé com halteres", "Subida no step/caixote", "Desenvolvimento com halteres", "Elevação lateral com halteres", "Elevação frontal com halteres", "Crucifixo inverso no peck deck", "Remada alta na polia", "Desenvolvimento com barra", "Encolhimento com halteres (trapézio)", "Rosca direta com barra", "Rosca com halteres alternada", "Rosca martelo com halteres", "Rosca na polia baixa", "Rosca com elástico", "Tríceps na polia (corda)", "Tríceps francês com halter", "Tríceps banco", "Tríceps coice com halter", "Prancha abdominal", "Prancha lateral", "Abdominal curto no colchonete", "Elevação de pernas deitado", "Abdominal na polia (ajoelhado)", "Ponte de glúteos", "Perdigueiro (bird-dog)", "Caminhada inclinada na esteira", "Bicicleta ergométrica", "Elíptico", "Escada / simulador", "Remo ergômetro", "Corda naval (ondas)", "Pular corda", "Flexão inclinada no sofá (mãos no sofá)", "Flexão de braço (parede, joelhos ou tradicional)", "Mergulho no sofá ou cadeira firme", "Mergulho entre cadeiras", "Remada com mochila", "Remada com elástico na porta", "Superman (extensão de tronco)", "Agachamento até a cadeira (sentar e levantar)", "Agachamento livre parcial", "Afundo curto alternado", "Elevação de quadril com costas no sofá", "Elevação de quadril (ponte)", "Elevação de pernas deitado (quadril)", "Elevação de panturrilha em pé", "Subida no degrau baixo", "Flexão pike (ombros, quadril alto)", "Elevação lateral com garrafas", "Flexão diamante (tríceps)", "Rosca com mochila", "Abdominal curto no tapete", "Pular corda em casa", "Corda naval em casa", "Marcha no lugar (sem impacto)", "Flexão na parede", "Tríceps na parede (mãos juntas)", "Bíceps encostado na parede (garrafas)", "Agachamento isométrico na parede", "Flexão declinada (pés no sofá)", "Agachamento sumô (pés abertos)", "Afundo lateral (passo para o lado)", "Stiff com mochila ou halteres", "Concha com miniband (glúteo médio)", "Extensão de joelho sentado na cadeira", "Dead bug (core deitado)", "Escalador (mountain climber)", "Polichinelo", "Deslizamento posterior com toalha", "Remada com toalha na porta"];
+function alunoData(home){
+  if(home)sanitizeHome();else sanitizePlan();
+  const exArr=exs=>exs.map(e=>{
+    let idx=EXLIST_NAMES.indexOf(e.n);
+    const carga=cargaOf(e);
+    if(idx<0)return["x",e.n,schemeText(e),carga,(imgFor(e)||"").split("/").pop(),videoFor(e),e.pat];
+    return carga?[idx,carga]:idx;
+  });
+  const dias=home?[{t:"🏠 Treino em casa",ex:exArr(homeData)}]
+    :WEEK_ORDER.map(wd=>{const d=planData.find(x=>x.weekday===wd);
+      return d?{t:WEEK[wd][0]+" — Treino "+d.name,ex:exArr(d.exs)}:{t:WEEK[wd][0]+" — descanso",ex:[]}});
+  const sc=schemes[student.objetivo]||schemes["Hipertrofia"];
+  return{n:(student.nome||"Aluno").split(" ")[0],v:fmtBRDate(ensureValidity().validade),
+    s:student.sexo||"",sc:schemeText({g:"Peito"}),cardio:sc.cardio+" · ritmo moderado",d:dias};
+}
+function alunoLink(home){
+  const json=JSON.stringify(alunoData(home));
+  const bytes=new TextEncoder().encode(json);
+  let bin="";bytes.forEach(b=>bin+=String.fromCharCode(b));
+  const b64=btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  return location.origin+location.pathname.replace(/[^/]*$/,"")+"aluno.html#t="+b64;
+}
+let qrLibPromise=null;
+function loadQrLib(){
+  if(window.qrcode)return Promise.resolve(true);
+  if(!qrLibPromise)qrLibPromise=new Promise(res=>{
+    const sc=document.createElement("script");sc.src="qr.js";
+    sc.onload=()=>res(!!window.qrcode);sc.onerror=()=>res(false);
+    document.head.appendChild(sc);
+  });
+  return qrLibPromise;
+}
+async function drawQrCanvas(text,size){
+  if(!await loadQrLib())return null;
+  try{
+    const qr=qrcode(0,"L");qr.addData(text);qr.make();
+    const n=qr.getModuleCount(),c=document.createElement("canvas");
+    c.width=size;c.height=size;const x=c.getContext("2d");
+    x.fillStyle="#fff";x.fillRect(0,0,size,size);x.fillStyle="#000";
+    const cell=size/n;
+    for(let r=0;r<n;r++)for(let col=0;col<n;col++)
+      if(qr.isDark(r,col))x.fillRect(Math.floor(col*cell),Math.floor(r*cell),Math.ceil(cell),Math.ceil(cell));
+    return c;
+  }catch(e){return null}
+}
+async function copiarAlunoLink(home){
+  readProfile();
+  if(home&&!homeData.length)generateHome();
+  if(!home&&!planData.length)generate();
+  const link=alunoLink(home);
+  try{await navigator.clipboard.writeText(link);toast("Link do modo aluno copiado 📱")}
+  catch(e){prompt("Copie o link do modo aluno:",link)}
+  if(!home){const qc=await drawQrCanvas(link,280);
+    if(qc){qc.style.cssText="background:#fff;padding:10px;border-radius:12px;max-width:80%";$("alunoQr").innerHTML="";$("alunoQr").appendChild(qc);
+      const p=document.createElement("p");p.className="sub";p.textContent="QR Code do modo aluno — o mesmo que vai na última página da ficha.";$("alunoQr").appendChild(p)}}
+}
 function fichaText(home){
   return "Olá, "+(student.nome||"").split(" ")[0]+"! 💪 "+(home?"Hoje o treino é em casa:":"Sua ficha de treino está pronta:")+"\n"+
-   fichaLines(home).join("\n")+"\nJailson Silva Personal Trainer · CREF 8406-G/MA\nForça, segurança e constância.";
+   fichaLines(home).join("\n")+"\n\n📱 Seu treino com vídeo (modo aluno): "+alunoLink(home)+"\nJailson Silva Personal Trainer · CREF 8406-G/MA\nForça, segurança e constância.";
 }
 function renderFicha(){
   sanitizePlan();
@@ -1762,6 +1952,8 @@ function sendWhats(home){
 }
 $("btnWhats").onclick=()=>sendWhats(false);
 $("btnWhatsHome").onclick=()=>sendWhats(true);
+$("btnAlunoLink").onclick=()=>copiarAlunoLink(false);
+$("btnAlunoLinkHome").onclick=()=>copiarAlunoLink(true);
 $("btnCopy").onclick=async()=>{try{await navigator.clipboard.writeText(fichaText(false));toast("Ficha copiada ✅")}catch(e){toast("Não foi possível copiar")}};
 function loadStudents(){try{return JSON.parse(localStorage.getItem("jailsonTreinoAlunos")||"[]")}catch(e){return[]}}
 $("btnSaveStudent").onclick=()=>{
@@ -1795,6 +1987,47 @@ function renderStudents(){
     localStorage.setItem("jailsonTreinoAlunos",JSON.stringify(list));renderStudents();
   });
 }
+
+/* ---------- evolução: foto antes/depois (só neste aparelho) ---------- */
+const FOTOEV_KEY="jailsonTreinoFotosEvolucaoV1";
+function loadFotosEv(){try{const o=JSON.parse(localStorage.getItem(FOTOEV_KEY)||"{}");return(o&&typeof o==="object")?o:{}}catch(e){return{}}}
+function renderFotosEv(){
+  const box=$("fotoEvBox");if(!box)return;
+  const lista=(loadFotosEv()[cargaStudentKey()]||[]).slice().sort((a,b)=>a.data<b.data?-1:1);
+  if(!lista.length){box.innerHTML='<p class="sub">Nenhuma foto de evolução deste aluno ainda. Adicione a primeira (antes) e depois compare.</p>';return}
+  const antes=lista[0],depois=lista[lista.length-1];
+  box.innerHTML='<div class="fotoev">'+
+    `<figure><img src="${antes.img}" alt="Foto antes"><figcaption>ANTES<br>${fmtBRDate(antes.data)}</figcaption></figure>`+
+    (lista.length>1?`<figure><img src="${depois.img}" alt="Foto depois"><figcaption>DEPOIS<br>${fmtBRDate(depois.data)}</figcaption></figure>`:'<figure><figcaption>Adicione outra foto depois para comparar lado a lado.</figcaption></figure>')+
+    '</div><p class="sub">'+lista.length+' foto(s) salva(s) neste aparelho para este aluno. Peso/gráfico: etapa 9 · Evolução.</p>'+
+    '<button type="button" class="btn dark" id="btnFotoEvDel">🗑️ Apagar fotos de evolução deste aluno</button>';
+  $("btnFotoEvDel").onclick=()=>{
+    if(!confirm("Apagar as fotos de evolução deste aluno deste aparelho?"))return;
+    const all=loadFotosEv();delete all[cargaStudentKey()];
+    try{localStorage.setItem(FOTOEV_KEY,JSON.stringify(all))}catch(e){}
+    renderFotosEv();toast("Fotos apagadas 🗑️");
+  };
+}
+$("fileFotoEv").addEventListener("change",e=>{
+  const f=e.target.files[0];if(!f)return;
+  readProfile();
+  const img=new Image();
+  img.onload=()=>{
+    const max=720,sc=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+    const c=document.createElement("canvas");
+    c.width=Math.round(img.naturalWidth*sc);c.height=Math.round(img.naturalHeight*sc);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    const all=loadFotosEv(),k=cargaStudentKey();
+    all[k]=all[k]||[];
+    all[k].push({data:isoLocalDate(),img:c.toDataURL("image/jpeg",0.82)});
+    try{localStorage.setItem(FOTOEV_KEY,JSON.stringify(all));toast("Foto de evolução salva 📸")}
+    catch(err){toast("Memória cheia: apague fotos antigas de evolução")}
+    renderFotosEv();
+  };
+  img.src=URL.createObjectURL(f);
+  e.target.value="";
+});
+renderFotosEv();
 
 /* ---------- backup export/import (arquivo .json, só neste aparelho) ---------- */
 const BACKUP_UNDO_KEY="jailsonTreinoBackupAntesImportar";
@@ -2004,9 +2237,10 @@ async function makeCards(home){
   });
 
   const logo=await loadCardImage("logo-branca.jpg");
+  const qrCanvas=await drawQrCanvas(alunoLink(home),760);
   const exerciseImages=preloaded;
 
-  return pages.map((p,pageIndex)=>{
+  const canvases=pages.map((p,pageIndex)=>{
     const H=Math.ceil(p.y+footerH+18);
     const c=document.createElement("canvas");c.width=W;c.height=H;
     const x=c.getContext("2d");
@@ -2103,6 +2337,30 @@ async function makeCards(home){
     x.textAlign="right";x.fillText("Página "+(pageIndex+1)+" de "+pages.length,W-pad,H-34);x.textAlign="left";
     return c;
   });
+  if(qrCanvas){
+    const W2=1080,H2=1500,c2=document.createElement("canvas");c2.width=W2;c2.height=H2;
+    const x2=c2.getContext("2d");
+    x2.fillStyle="#0a0a0a";x2.fillRect(0,0,W2,H2);
+    x2.fillStyle="#d90429";x2.fillRect(0,0,W2,10);
+    x2.textAlign="center";
+    x2.fillStyle="#ffffff";x2.font="800 52px system-ui,sans-serif";
+    x2.fillText("📱 SEU TREINO COM VÍDEO",W2/2,110);
+    x2.fillStyle="#ff8fa3";x2.font="700 34px system-ui,sans-serif";
+    x2.fillText("Aponte a câmera do celular para o QR Code",W2/2,168);
+    x2.fillStyle="#ffffff";rr(x2,(W2-820)/2,220,820,820,24);x2.fill();
+    x2.drawImage(qrCanvas,(W2-760)/2,250,760,760);
+    x2.fillStyle="#f3f4f6";x2.font="700 34px system-ui,sans-serif";
+    x2.fillText("Abre o modo aluno: dia, exercícios,",W2/2,1130);
+    x2.fillText("foto/vídeo, séries/carga e botão “Fiz”.",W2/2,1182);
+    x2.fillStyle="#ffb703";x2.font="800 34px system-ui,sans-serif";
+    x2.fillText("Guarde este link — é o seu treino.",W2/2,1260);
+    x2.fillStyle="#d1d5db";x2.font="400 28px system-ui,sans-serif";
+    x2.fillText("Jailson Silva Personal Trainer · CREF 8406-G/MA",W2/2,1360);
+    x2.fillText("Força, segurança e constância.",W2/2,1408);
+    x2.textAlign="left";
+    canvases.push(c2);
+  }
+  return canvases;
 }
 function canvasBlob(c,type,q){return new Promise(r=>c.toBlob(r,type,q))}
 function chooseSexo(){
