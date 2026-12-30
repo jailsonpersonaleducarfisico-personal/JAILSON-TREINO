@@ -1,1 +1,1 @@
-{"version": "jailson-treino-33", "notes": ["Link do aluno instalavel como aplicativo (Meu Treino), icone abre direto no treino dele", "Enviar atualizacao pro aluno: link novo atualiza treino e icone, carga anotada nao apaga"]}
+{"version": "jailson-treino-34", "notes": ["Correcao: botao Atualizar agora baixa a versao nova, troca cache/service worker e recarrega ja atualizado, sem apagar dados"]}

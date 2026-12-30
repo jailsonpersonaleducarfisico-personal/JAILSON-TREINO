@@ -245,7 +245,7 @@ html[data-theme="claro"] #back{background:#e4e4e7;color:#18181b}
   <span class="badge">CREF 8406-G/MA</span><span class="badge">Gerador de Treino</span>
 </header>
 <div class="wrap">
-  <div id="updateBar"><b>Nova versão disponível</b><br>
+  <div id="updateBar"><b id="updateTitle">Nova versão disponível</b><br><span id="updateMsg"></span><br>
     <button id="btnUpdateNow" style="background:#dc2626;color:#fff">Atualizar agora</button>
     <button id="btnUpdateLater" style="background:#334155;color:#fff">Depois</button>
   </div>
@@ -457,7 +457,7 @@ html[data-theme="claro"] #back{background:#e4e4e7;color:#18181b}
     <div id="libCount" class="ok"></div>
     <div id="libList"></div>
   </section>
-  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-32</div>
+  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-34</div>
 </div>
 <div id="picker" role="dialog" aria-modal="true" aria-label="Escolher exercício">
   <div id="pickerBox">
@@ -495,7 +495,7 @@ html[data-theme="claro"] #back{background:#e4e4e7;color:#18181b}
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="fotos-v29.js"></script>
 <script>
-const VERSION="jailson-treino-32";
+const VERSION="jailson-treino-34";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2800)}
@@ -3047,10 +3047,34 @@ if(Object.keys(gyms)[0]){$("gymSel").value=Object.keys(gyms)[0];$("gymSel").onch
 else renderEquip([]);
 renderHomeItems();syncProfileUI();go(0);
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+let swReg=null,pendingVersion=null,reloading=false;
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(r=>{swReg=r}).catch(()=>{});
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{if(pendingVersion&&!reloading){reloading=true;location.reload()}})}
+try{if(localStorage.getItem("jailsonUpdatedTo")===VERSION){localStorage.removeItem("jailsonUpdatedTo");
+ const t=document.createElement("div");t.textContent="✅ Atualizado para "+VERSION;t.style.cssText="position:fixed;left:16px;right:16px;bottom:90px;z-index:9999;background:#14532d;color:#fff;padding:14px;border-radius:14px;text-align:center;font-weight:700";
+ document.body.appendChild(t);setTimeout(()=>t.remove(),5000)}}catch(e){}
 async function checkUpdate(){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});const v=await r.json();
- if(v.version&&v.version!==VERSION)$("updateBar").classList.add("on")}catch(e){}}
-$("btnUpdateNow").onclick=async()=>{try{const regs=await navigator.serviceWorker.getRegistrations();await Promise.all(regs.map(r=>r.update()))}catch(e){}location.reload()};
+ if(v.version&&v.version!==VERSION){pendingVersion=v.version;
+  $("updateTitle").textContent="Nova versão disponível: "+v.version.replace("jailson-treino-","v");
+  $("updateMsg").textContent="Você está na "+VERSION.replace("jailson-treino-","v")+". Seus dados ficam salvos.";
+  $("updateBar").classList.add("on")}}catch(e){}}
+$("btnUpdateNow").onclick=async()=>{const b=$("btnUpdateNow");b.disabled=true;b.textContent="Atualizando…";
+ try{localStorage.setItem("jailsonUpdatedTo",pendingVersion||"")}catch(e){}
+ try{
+  if("serviceWorker" in navigator){
+   const reg=swReg||await navigator.serviceWorker.getRegistration()||await navigator.serviceWorker.register("sw.js");
+   await reg.update();
+   const novo=reg.installing||reg.waiting;
+   if(novo){await new Promise(res=>{const fim=setTimeout(res,20000);
+     novo.addEventListener("statechange",()=>{if(["installed","activated","redundant"].includes(novo.state)){clearTimeout(fim);res()}})});
+    if(reg.waiting)reg.waiting.postMessage({type:"SKIP_WAITING"});
+    await new Promise(res=>setTimeout(res,600));}
+  }
+ }catch(e){}
+ try{if(window.caches){const keys=await caches.keys();
+   const atual="jailson-treino-v"+String(pendingVersion||"").replace("jailson-treino-","");
+   await Promise.all(keys.filter(k=>k.startsWith("jailson-treino-")&&k!==atual).map(k=>caches.delete(k)))}}catch(e){}
+ if(!reloading){reloading=true;location.reload()}};
 $("btnUpdateLater").onclick=()=>$("updateBar").classList.remove("on");
 checkUpdate();document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()});
 addEventListener("online",checkUpdate);
