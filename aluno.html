@@ -122,6 +122,12 @@ async function falar(pat){
     await _audEl.play();
   }catch(err){alert('O áudio não abriu agora — confira a internet e tente de novo.')}
 }
+const OBJ_SCHEMES=[["4 × 10–12","10–15 min"],["3 × 12–15","20–30 min"],["5 × 5","10 min leve"],["3 × 40s ativo","20 min"],["3 × 10–12","20 min"],["2–3 × 10–12 leve","15 min"]];
+function schemeDe(obj,nivel){
+  const base=(OBJ_SCHEMES[obj]||OBJ_SCHEMES[0])[0];
+  const lvl=nivel===0?"2–3":nivel===2?"4–5":null;
+  return lvl?base.replace(/^\d+(–\d+)?/,lvl):base;
+}
 function decodificar(){
   const h=location.hash.replace(/^#t=/,'');
   if(!h)return null;
@@ -129,7 +135,42 @@ function decodificar(){
     const b64=h.replace(/-/g,'+').replace(/_/g,'/');
     const bin=atob(b64.padEnd(Math.ceil(b64.length/4)*4,'='));
     const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
-    return JSON.parse(new TextDecoder().decode(bytes));
+    const txt=new TextDecoder().decode(bytes);
+    if(txt.charAt(0)==='{')return JSON.parse(txt); /* link antigo */
+    const parts=txt.split('|');
+    if(parts[0]!=='2')return null;
+    const nome=decodeURIComponent(parts[1]||'Aluno');
+    const val=parts[2]||'';
+    const validade=val.length===6?val.slice(0,2)+'/'+val.slice(2,4)+'/20'+val.slice(4,6):'';
+    const sexo=parts[3]==='m'?'mulher':parts[3]==='h'?'homem':'';
+    const obj=+parts[4]||0,nivel=+parts[5]||0;
+    const sc=schemeDe(obj,nivel),cardio=(OBJ_SCHEMES[obj]||OBJ_SCHEMES[0])[1];
+    const parseEx=code=>{
+      if(!code)return null;
+      if(code.charAt(0)==='x'){
+        const f=code.split('~').slice(1).map(v=>decodeURIComponent(v||''));
+        return['x',f[0],f[5]==='c'?cardio:sc,f[1],f[2],f[3],f[4]];
+      }
+      const eq=code.indexOf('=');
+      if(eq>=0)return[+code.slice(0,eq),decodeURIComponent(code.slice(eq+1))];
+      return +code;
+    };
+    const diasTxt=parts[6]||'';
+    let dias;
+    if(diasTxt.charAt(0)==='H'){
+      dias=[{t:'🏠 Treino em casa',ex:diasTxt.slice(2).split(',').map(parseEx).filter(e=>e!==null)}];
+    }else{
+      const WEEK=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+      const mapa={};
+      diasTxt.split(';').filter(Boolean).forEach(seg=>{
+        const ci=seg.indexOf(':');
+        mapa[+seg.charAt(0)]={letra:seg.charAt(1),ex:seg.slice(ci+1).split(',').map(parseEx).filter(e=>e!==null)};
+      });
+      dias=[1,2,3,4,5,6,0].map(wd=>mapa[wd]
+        ?{t:WEEK[wd]+' — Treino '+mapa[wd].letra,ex:mapa[wd].ex}
+        :{t:WEEK[wd]+' — descanso',ex:[]});
+    }
+    return{n:nome,v:validade,s:sexo,sc:sc,cardio:cardio,d:dias};
   }catch(e){return null}
 }
 const dados=decodificar();
@@ -166,7 +207,7 @@ if(!dados||!Array.isArray(dados.d)){
       if(img)media='<img class="poster" src="'+(PHOTO_OVERRIDE[img]||('exercicios/'+esc(img)))+'" alt="'+esc(nome)+'" loading="lazy">';
       card.innerHTML=media+'<div class="info"><b>'+(ei+1)+'. '+esc(nome)+'</b>'+
         '<span class="scheme">'+esc(scheme)+'</span>'+
-        (carga?'<span class="carga">🏋️ Carga: '+esc(carga)+'</span>':'')+
+        '<span class="carga">🏋️ Carga: '+esc(carga||'___')+'</span>'+
         (video?'<button type="button" class="play">▶ Ver execução</button>':'')+
         '<button type="button" class="ouvir ouvirEx" style="display:none">🔊 Ouvir execução</button>'+
         '<button type="button" class="fiz">✔ Fiz</button></div>';

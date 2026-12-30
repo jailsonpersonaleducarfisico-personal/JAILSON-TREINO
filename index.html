@@ -368,7 +368,7 @@ input[type=file]::-webkit-file-upload-button{display:block;width:100%;margin:0 0
     <div id="libCount" class="ok"></div>
     <div id="libList"></div>
   </section>
-  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-26</div>
+  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-27</div>
 </div>
 <footer><div class="inner">
   <button id="back">← Voltar</button>
@@ -376,7 +376,7 @@ input[type=file]::-webkit-file-upload-button{display:block;width:100%;margin:0 0
 </div></footer>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
-const VERSION="jailson-treino-26";
+const VERSION="jailson-treino-27";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2800)}
@@ -1500,6 +1500,17 @@ function schemeText(e){
   const lvl=student.nivel==="Iniciante"?"2–3":student.nivel==="Avançado"?"4–5":null;
   return (lvl?sc.s.replace(/^\d+(–\d+)?/,lvl):sc.s)+" · descanso "+sc.r;
 }
+/* Ficha do aluno CURTA (ordem de Jardel 30/12/2026): só exercício,
+   séries x repetições e carga (valor ou ___). Músculo-alvo, aparelho,
+   passo a passo, correta/evite ficam só dentro do app do professor. */
+function shortScheme(e){
+  const sc=schemes[student.objetivo]||schemes["Hipertrofia"];
+  if(e.g==="Cardio")return sc.cardio;
+  const lvl=student.nivel==="Iniciante"?"2–3":student.nivel==="Avançado"?"4–5":null;
+  return lvl?sc.s.replace(/^\d+(–\d+)?/,lvl):sc.s;
+}
+function restText(){const sc=schemes[student.objetivo]||schemes["Hipertrofia"];return sc.r}
+function cargaShort(e){return "Carga: "+(cargaOf(e)||"___")}
 function usable(e,eq){
   if(e.eq&&!eq.includes(e.eq))return false;
   if(e.need2&&!eq.includes(e.need2))return false;
@@ -1863,41 +1874,62 @@ $("libModeDuo").onclick=()=>{libMode="duo";renderLibrary()};
 function fichaLines(home){
   if(home)sanitizeHome();else sanitizePlan();
   const L=[];
-  L.push(home?"TREINO EM CASA — JAILSON SILVA PERSONAL TRAINER":"FICHA DE TREINO — JAILSON SILVA PERSONAL TRAINER");
+  L.push(home?"🏠 TREINO EM CASA — JAILSON SILVA PERSONAL TRAINER":"💪 FICHA DE TREINO — JAILSON SILVA PERSONAL TRAINER");
   L.push("Força, segurança e constância. · CREF 8406-G/MA");
-  L.push("Aluno: "+(student.nome||"Aluno")+(student.sexo?" · "+(student.sexo==="homem"?"Homem":"Mulher"):"")+(student.idade?" · "+student.idade+" anos":"")+(imcText()?" · IMC "+imcText():""));
-  L.push(student.objetivo+" · "+student.nivel+(home?"":" · "+weekText()));
+  L.push("Aluno: "+(student.nome||"Aluno")+" · "+student.objetivo+" · "+student.nivel);
   L.push("📅 "+ensureValidity().texto);
-  if(student.parqStatus==="com-alerta")L.push("🚨 PAR-Q com alerta: revisar e considerar avaliação/liberação médica antes de iniciar ou intensificar.");
+  if(student.parqStatus==="com-alerta")L.push("🚨 PAR-Q com alerta: revisar / liberação médica antes de intensificar.");
   if(student.limitTags.length||student.limitsText)L.push("⚠️ Limitações: "+[student.limitTags.join(", "),student.limitsText].filter(Boolean).join(" — "));
+  const line=e=>"• "+e.n+" — "+shortScheme(e)+" · "+cargaShort(e);
+  if(home){
+    L.push("");
+    L.push("Treino em casa · descanso "+restText()+" entre as séries");
+    homeData.forEach(e=>L.push(line(e)));
+  }else{
+    WEEK_ORDER.forEach(wd=>{
+      const d=planData.find(x=>x.weekday===wd);
+      L.push("");
+      if(!d){L.push(WEEK[wd][0]+" — descanso 🛌");return}
+      L.push(WEEK[wd][0]+" — Treino "+d.name+" · descanso "+restText()+" entre as séries");
+      d.exs.forEach(e=>L.push(line(e)));
+    });
+  }
   L.push("");
-  const popLines=e=>{if(cargaOf(e))L.push("🏋️ Carga: "+cargaOf(e));L.push("🎯 Músculo-alvo: "+muscleText(e)+" · 🏋️ Aparelho: "+(e.eq||e.need||"peso do corpo")+" · ⚖️ Peso: "+pesoText(e));
-    exerciseSteps(e).forEach((st,i)=>L.push("   "+(i+1)+") "+st[0]+": "+st[1]));
-    const t=techFor(e);L.push("   ✅ Correta: "+t.ok.join("; "));L.push("   ❌ Evite: "+t.err.join("; "))};
-  if(home){homeData.forEach((e,i)=>{L.push((i+1)+". "+e.n+" — "+schemeText(e));popLines(e);L.push("")})}
-  else{WEEK_ORDER.forEach(wd=>{const d=planData.find(x=>x.weekday===wd);if(!d){L.push(WEEK[wd][0]+": descanso 🛌");L.push("");return}L.push(WEEK[wd][0]+" — Treino "+d.name);d.exs.forEach(e=>{L.push("• "+e.n+" — "+schemeText(e));popLines(e)});L.push("")})}
-  L.push("Qualquer dor, pare e avise o personal.");
+  L.push("⚠️ Qualquer dor, pare e avise o personal.");
   return L;
 }
 const EXLIST_NAMES=["Supino reto com halteres", "Supino inclinado com halteres", "Supino reto com barra", "Supino máquina", "Peck deck / voador", "Crucifixo no crossover", "Flexão inclinada (mãos no banco)", "Puxada alta (pulley)", "Remada máquina", "Remada curvada com barra", "Remada unilateral com halter", "Remada baixa na polia", "Barra fixa assistida (graviton)", "Barra fixa", "Remada no TRX", "Remada com elástico", "Leg press 45°", "Hack machine", "Agachamento livre", "Cadeira extensora", "Mesa flexora", "Agachamento goblet com halter", "Agachamento no smith", "Cadeira flexora", "Stiff com halteres", "Levantamento terra romeno com barra", "Afundo com halteres", "Cadeira abdutora", "Cadeira adutora", "Elevação de quadril com halter", "Panturrilha máquina", "Panturrilha em pé com halteres", "Subida no step/caixote", "Desenvolvimento com halteres", "Elevação lateral com halteres", "Elevação frontal com halteres", "Crucifixo inverso no peck deck", "Remada alta na polia", "Desenvolvimento com barra", "Encolhimento com halteres (trapézio)", "Rosca direta com barra", "Rosca com halteres alternada", "Rosca martelo com halteres", "Rosca na polia baixa", "Rosca com elástico", "Tríceps na polia (corda)", "Tríceps francês com halter", "Tríceps banco", "Tríceps coice com halter", "Prancha abdominal", "Prancha lateral", "Abdominal curto no colchonete", "Elevação de pernas deitado", "Abdominal na polia (ajoelhado)", "Ponte de glúteos", "Perdigueiro (bird-dog)", "Caminhada inclinada na esteira", "Bicicleta ergométrica", "Elíptico", "Escada / simulador", "Remo ergômetro", "Corda naval (ondas)", "Pular corda", "Flexão inclinada no sofá (mãos no sofá)", "Flexão de braço (parede, joelhos ou tradicional)", "Mergulho no sofá ou cadeira firme", "Mergulho entre cadeiras", "Remada com mochila", "Remada com elástico na porta", "Superman (extensão de tronco)", "Agachamento até a cadeira (sentar e levantar)", "Agachamento livre parcial", "Afundo curto alternado", "Elevação de quadril com costas no sofá", "Elevação de quadril (ponte)", "Elevação de pernas deitado (quadril)", "Elevação de panturrilha em pé", "Subida no degrau baixo", "Flexão pike (ombros, quadril alto)", "Elevação lateral com garrafas", "Flexão diamante (tríceps)", "Rosca com mochila", "Abdominal curto no tapete", "Pular corda em casa", "Corda naval em casa", "Marcha no lugar (sem impacto)", "Flexão na parede", "Tríceps na parede (mãos juntas)", "Bíceps encostado na parede (garrafas)", "Agachamento isométrico na parede", "Flexão declinada (pés no sofá)", "Agachamento sumô (pés abertos)", "Afundo lateral (passo para o lado)", "Stiff com mochila ou halteres", "Concha com miniband (glúteo médio)", "Extensão de joelho sentado na cadeira", "Dead bug (core deitado)", "Escalador (mountain climber)", "Polichinelo", "Deslizamento posterior com toalha", "Remada com toalha na porta"];
-function alunoData(home){
+/* Link do aluno CURTO e clicável no WhatsApp (ordem de Jardel 30/12/2026):
+   payload compacto com códigos (objetivo/nível/dia/letra/índice do
+   exercício), sem texto longo no hash e sem dados de saúde. O aluno.html
+   lê este formato novo e também os links antigos em JSON. */
+const OBJETIVOS=["Hipertrofia","Emagrecimento","Força","Condicionamento","Saúde e qualidade de vida","Mobilidade e postura"];
+const NIVEIS=["Iniciante","Intermediário","Avançado"];
+function alunoPayload(home){
   if(home)sanitizeHome();else sanitizePlan();
-  const exArr=exs=>exs.map(e=>{
+  const exCode=e=>{
     let idx=EXLIST_NAMES.indexOf(e.n);
     const carga=cargaOf(e);
-    if(idx<0)return["x",e.n,schemeText(e),carga,(imgFor(e)||"").split("/").pop(),videoFor(e),e.pat];
-    return carga?[idx,carga]:idx;
-  });
-  const dias=home?[{t:"🏠 Treino em casa",ex:exArr(homeData)}]
-    :WEEK_ORDER.map(wd=>{const d=planData.find(x=>x.weekday===wd);
-      return d?{t:WEEK[wd][0]+" — Treino "+d.name,ex:exArr(d.exs)}:{t:WEEK[wd][0]+" — descanso",ex:[]}});
-  const sc=schemes[student.objetivo]||schemes["Hipertrofia"];
-  return{n:(student.nome||"Aluno").split(" ")[0],v:fmtBRDate(ensureValidity().validade),
-    s:student.sexo||"",sc:schemeText({g:"Peito"}),cardio:sc.cardio+" · ritmo moderado",d:dias};
+    if(idx<0)return "x~"+[e.n,carga,(imgFor(e)||"").split("/").pop(),videoFor(e)||"",e.pat||"",e.g==="Cardio"?"c":"-"].map(v=>encodeURIComponent(v||"")).join("~");
+    return carga?idx+"="+encodeURIComponent(carga):String(idx);
+  };
+  const v=ensureValidity().validade; /* AAAA-MM-DD */
+  const val=v.slice(8,10)+v.slice(5,7)+v.slice(2,4);
+  const dias=home
+    ? "H:"+homeData.map(exCode).join(",")
+    : WEEK_ORDER.map(wd=>{
+        const d=planData.find(x=>x.weekday===wd);
+        if(!d)return null;
+        const letra=(d.name||"").trim().charAt(0)||"A";
+        return wd+letra+":"+d.exs.map(exCode).join(",");
+      }).filter(Boolean).join(";");
+  return ["2",encodeURIComponent((student.nome||"Aluno").split(" ")[0]),val,
+    student.sexo==="mulher"?"m":student.sexo==="homem"?"h":"-",
+    Math.max(0,OBJETIVOS.indexOf(student.objetivo)),
+    Math.max(0,NIVEIS.indexOf(student.nivel)),dias].join("|");
 }
 function alunoLink(home){
-  const json=JSON.stringify(alunoData(home));
-  const bytes=new TextEncoder().encode(json);
+  const bytes=new TextEncoder().encode(alunoPayload(home));
   let bin="";bytes.forEach(b=>bin+=String.fromCharCode(b));
   const b64=btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
   return location.origin+location.pathname.replace(/[^/]*$/,"")+"aluno.html#t="+b64;
@@ -1938,7 +1970,35 @@ async function copiarAlunoLink(home){
 }
 function fichaText(home){
   return "Olá, "+(student.nome||"").split(" ")[0]+"! 💪 "+(home?"Hoje o treino é em casa:":"Sua ficha de treino está pronta:")+"\n"+
-   fichaLines(home).join("\n")+"\n\n📱 Seu treino com vídeo (modo aluno): "+alunoLink(home)+"\nJailson Silva Personal Trainer · CREF 8406-G/MA\nForça, segurança e constância.";
+   fichaLines(home).join("\n")+
+   "\n\n👉 Toque para abrir seu treino com vídeo:"+
+   "\n"+alunoLink(home)+"\n"+
+   "\nJailson Silva Personal Trainer · CREF 8406-G/MA\nForça, segurança e constância.";
+}
+/* Imagem avulsa do QR Code do modo aluno, para ir junto no compartilhar.
+   Aponta para o mesmo link do aluno (sem dados de saúde). */
+async function qrAlunoFile(home){
+  const qr=await drawQrCanvas(alunoLink(home),760);
+  if(!qr)return null;
+  const c=document.createElement("canvas");c.width=1080;c.height=1350;
+  const x=c.getContext("2d");
+  x.fillStyle="#0a0a0a";x.fillRect(0,0,1080,1350);
+  x.fillStyle="#d90429";x.fillRect(0,0,1080,10);
+  x.textAlign="center";
+  x.fillStyle="#ffffff";x.font="800 54px system-ui,sans-serif";
+  x.fillText("📱 SEU TREINO COM VÍDEO",540,110);
+  x.fillStyle="#ff8fa3";x.font="700 36px system-ui,sans-serif";
+  x.fillText("Aponte a câmera para o QR Code",540,170);
+  x.fillStyle="#ffffff";rr(x,130,220,820,820,24);x.fill();
+  x.drawImage(qr,160,250,760,760);
+  x.fillStyle="#f3f4f6";x.font="700 36px system-ui,sans-serif";
+  x.fillText("Abre o seu treino: foto, vídeo,",540,1120);
+  x.fillText("séries e carga de cada exercício.",540,1174);
+  x.fillStyle="#d1d5db";x.font="400 30px system-ui,sans-serif";
+  x.fillText("Jailson Silva Personal Trainer · CREF 8406-G/MA",540,1260);
+  x.textAlign="left";
+  const blob=await canvasBlob(c,"image/jpeg",.9);
+  return blob?new File([blob],"qr-treino-com-video-jailson.jpg",{type:"image/jpeg"}):null;
 }
 function renderFicha(){
   sanitizePlan();
@@ -1953,7 +2013,7 @@ function renderFicha(){
    WEEK_ORDER.map(wd=>{const d=planData.find(x=>x.weekday===wd);
      if(!d)return `<table><tr><th colspan="2">${WEEK[wd][0]} — descanso 🛌</th></tr></table>`;
      return `<table><tr><th colspan="2">${WEEK[wd][0]} — Treino ${esc(d.name)}</th></tr>`+
-     d.exs.map(e=>`<tr><td>${esc(e.n)}${cargaOf(e)?`<br><b style="color:#b91c1c">🏋️ Carga: ${esc(cargaOf(e))}</b>`:""}</td><td style="text-align:right;color:#666">${esc(schemeText(e))}</td></tr>`).join("")+"</table>"}).join("")+
+     d.exs.map(e=>`<tr><td>${esc(e.n)}<br><b style="color:#b91c1c">🏋️ ${esc(cargaShort(e))}</b></td><td style="text-align:right;color:#666">${esc(shortScheme(e))}</td></tr>`).join("")+"</table>"}).join("")+
    (student.limitsText||student.limitTags.length?`<p style="font-size:12px;color:#777;margin-top:12px">⚠️ ${esc([student.limitTags.join(", "),student.limitsText].filter(Boolean).join(" — "))}. Qualquer dor, pare e avise o personal.</p>`:"");
 }
 function cleanPhone(v){let d=String(v||"").replace(/\D/g,"");if(d.length===10||d.length===11)d="55"+d;return d}
@@ -2150,11 +2210,11 @@ function drawPhotoBig(x,img,src,px,py,w,h){
   x.restore();
 }
 function fichaSections(home){
-  if(home)return[{title:"🏠 Treino em casa",focus:student.objetivo+" · "+student.nivel,exs:homeData}];
+  if(home)return[{title:"🏠 Treino em casa",focus:student.objetivo+" · "+student.nivel+" · descanso "+restText()+" entre as séries",exs:homeData}];
   return WEEK_ORDER.map(wd=>{
     const d=planData.find(v=>v.weekday===wd);
     if(!d)return{title:WEEK[wd][0]+" — descanso 🛌",focus:"Recuperação também faz parte do treino.",exs:[],rest:true};
-    return{title:WEEK[wd][0]+" — Treino "+d.name,focus:student.objetivo+" · "+student.nivel,exs:d.exs};
+    return{title:WEEK[wd][0]+" — Treino "+d.name,focus:student.objetivo+" · "+student.nivel+" · descanso "+restText()+" entre as séries",exs:d.exs};
   });
 }
 async function makeCards(home){
@@ -2195,18 +2255,9 @@ async function makeCards(home){
     focusLines:wrap(section.focus,"700 30px system-ui,sans-serif",contentW),
     cards:section.exs.map((e,index)=>{
       const nameLines=wrap(e.n,"800 40px system-ui,sans-serif",contentW-48);
-      const schemeLines=wrap(schemeText(e),"800 36px system-ui,sans-serif",contentW-48);
-      const cargaLines=cargaOf(e)?wrap("🏋️ Carga: "+cargaOf(e),"800 38px system-ui,sans-serif",contentW-48):[];
-      const t=techFor(e);
-      const eqText="🎯 Músculo-alvo: "+t.m+"\nAuxiliares: "+t.a+"\n🏋️ Aparelho: "+(e.eq||e.need||"peso do corpo")+"\n⚖️ Peso: "+pesoText(e)+"\n✅ Correta: "+t.ok.join("; ")+"\n❌ Evite: "+t.err.join("; ");
-      const eqLines=eqText.split("\n").flatMap(line=>wrap(line,"700 31px system-ui,sans-serif",contentW-48));
-      const stepBlocks=exerciseSteps(e).map(st=>({
-        label:st[0],
-        lines:wrap(st[0]+": "+st[1],"400 31px system-ui,sans-serif",contentW-48-62)
-      }));
-      const stepsH=52+stepBlocks.reduce((a,b)=>a+b.lines.length*40+16,0);
-      const infoH=24+nameLines.length*48+8+schemeLines.length*44+(cargaLines.length?cargaLines.length*46+4:0)+6+eqLines.length*40+14+stepsH+24;
-      const photoH=photoHeightFor(e);return{e,index,nameLines,schemeLines,cargaLines,eqLines,stepBlocks,photoH,h:photoH+infoH};
+      const schemeLines=wrap(shortScheme(e)+"  ·  🏋️ "+cargaShort(e),"800 38px system-ui,sans-serif",contentW-48);
+      const infoH=24+nameLines.length*48+8+schemeLines.length*46+28;
+      const photoH=photoHeightFor(e);return{e,index,nameLines,schemeLines,photoH,h:photoH+infoH};
     })
   }));
   sections.forEach(section=>section.headingH=section.titleLines.length*50+section.focusLines.length*38+22);
@@ -2325,25 +2376,8 @@ async function makeCards(home){
       x.fillStyle="#ffffff";x.font="800 40px system-ui,sans-serif";
       card.nameLines.forEach(line=>{x.fillText(line,pad+24,y);y+=48});
       y+=8;
-      x.fillStyle="#ff8fa3";x.font="800 36px system-ui,sans-serif";
-      card.schemeLines.forEach(line=>{x.fillText(line,pad+24,y);y+=44});
-      if(card.cargaLines.length){y+=4;x.fillStyle="#ffb703";x.font="800 38px system-ui,sans-serif";
-        card.cargaLines.forEach(line=>{x.fillText(line,pad+24,y);y+=46});}
-      y+=6;
-      x.fillStyle="#e5e7eb";x.font="700 31px system-ui,sans-serif";
-      card.eqLines.forEach(line=>{x.fillText(line,pad+24,y);y+=40});
-      y+=14;
-      x.fillStyle="#ff8fa3";x.font="800 33px system-ui,sans-serif";
-      x.fillText("📋 COMO FAZER — PASSO A PASSO",pad+24,y);y+=52;
-      card.stepBlocks.forEach((st,i)=>{
-        const top=y-30;
-        x.fillStyle="#d90429";x.beginPath();x.arc(pad+24+22,top+22,22,0,Math.PI*2);x.fill();
-        x.fillStyle="#ffffff";x.font="800 28px system-ui,sans-serif";x.textAlign="center";
-        x.fillText(String(i+1),pad+24+22,top+32);x.textAlign="left";
-        x.font="400 31px system-ui,sans-serif";x.fillStyle="#f3f4f6";
-        st.lines.forEach(line=>{x.fillText(line,pad+24+62,y);y+=40});
-        y+=16;
-      });
+      x.fillStyle="#ffb703";x.font="800 38px system-ui,sans-serif";
+      card.schemeLines.forEach(line=>{x.fillText(line,pad+24,y);y+=46});
       x.restore();
       x.strokeStyle="#3a3a3a";x.lineWidth=2;rr(x,pad,block.y,contentW,card.h,24);x.stroke();
     });
@@ -2533,7 +2567,8 @@ async function shareCard(home,pdf){
       }
       const file=new File([new Blob([pdfFromJpegs(pages)],{type:"application/pdf"})],
         home?"treino-em-casa-jailson.pdf":"ficha-treino-jailson.pdf",{type:"application/pdf"});
-      await shareReady([file],"Ficha de treino — Jailson Silva");
+      const qrFile=await qrAlunoFile(home);
+      await shareReady(qrFile?[file,qrFile]:[file],"Ficha de treino — Jailson Silva");
     }else{
       const files=[],pages=[];
       for(let i=0;i<cards.length;i++){
@@ -2547,6 +2582,8 @@ async function shareCard(home,pdf){
       let pdfFile=null;
       try{pdfFile=new File([new Blob([pdfFromJpegs(pages)],{type:"application/pdf"})],
         home?"treino-em-casa-jailson.pdf":"ficha-treino-jailson.pdf",{type:"application/pdf"})}catch(e){}
+      const qrFile=await qrAlunoFile(home);
+      if(qrFile)files.push(qrFile);
       await shareReady(files,"Ficha de treino — Jailson Silva",pdfFile);
     }
   }catch(e){console.error(e);if(e.name!=="AbortError")toast("Não foi possível gerar: "+(e.message||"erro")+" — tente de novo")}
