@@ -22,7 +22,9 @@ h1{font-size:24px;text-align:center;margin:8px 0 2px}
 .info{padding:12px 14px}
 .info b{font-size:18px;display:block}
 .scheme{color:#ff8fa3;font-weight:800;display:block;margin-top:3px}
-.carga{color:#ffb703;font-weight:800;display:block;margin-top:3px;font-size:17px}
+.carga{color:#ffb703;font-weight:800;display:flex;align-items:center;gap:8px;margin-top:8px;font-size:17px}
+.carga input{flex:1;min-width:0;background:#111;border:1px solid #555;border-radius:10px;color:#ffb703;font-weight:800;font-size:17px;padding:10px 12px}
+.carga input::placeholder{color:#888;font-weight:600}
 button{width:100%;border:0;border-radius:12px;padding:15px;font-size:17px;font-weight:800;cursor:pointer;margin-top:10px;min-height:52px}
 .play{background:linear-gradient(180deg,#ef233c,#c1121f);color:#fff}
 .fiz{background:#333;color:#fff}
@@ -207,10 +209,14 @@ if(!dados||!Array.isArray(dados.d)){
       if(img)media='<img class="poster" src="'+(PHOTO_OVERRIDE[img]||('exercicios/'+esc(img)))+'" alt="'+esc(nome)+'" loading="lazy">';
       card.innerHTML=media+'<div class="info"><b>'+(ei+1)+'. '+esc(nome)+'</b>'+
         '<span class="scheme">'+esc(scheme)+'</span>'+
-        '<span class="carga">🏋️ Carga: '+esc(carga||'___')+'</span>'+
+        '<label class="carga">🏋️ Carga: <input class="cargaInput" value="'+esc(carga)+'" placeholder="___ anotar aqui" maxlength="40" aria-label="Carga de '+esc(nome)+'"></label>'+
         (video?'<button type="button" class="play">▶ Ver execução</button>':'')+
         '<button type="button" class="ouvir ouvirEx" style="display:none">🔊 Ouvir execução</button>'+
         '<button type="button" class="fiz">✔ Fiz</button></div>';
+      const cargaInput=card.querySelector('.cargaInput');
+      const chaveCarga=chave+':carga:'+di+':'+ei;
+      try{const salva=localStorage.getItem(chaveCarga);if(salva!==null&&salva!=='')cargaInput.value=salva}catch(e){}
+      cargaInput.addEventListener('input',()=>{try{localStorage.setItem(chaveCarga,cargaInput.value)}catch(e){}});
       const fiz=card.querySelector('.fiz');
       const k=di+':'+ei;
       const pintar=()=>{fiz.classList.toggle('done',!!feitos[k]);fiz.textContent=feitos[k]?'✅ Feito':'✔ Fiz'};
