@@ -422,3 +422,46 @@ Onde não houve vídeo livre correto do exercício, o app mantém GIF/foto + POP
 ### Wikimedia Commons
 - Demonstrações de academia (supino, supino inclinado, agachamento, terra, desenvolvimento barra, barra fixa, remada curvada, elevação de pernas, abdominal pendurado): FitnessScape, CC BY 3.0, via Wikimedia Commons.
 - Casa (flexão parede/joelhos, abdominal, agachamento, desenvolvimento sentado, rosca, panturrilha no degrau, superman): Centers for Disease Control and Prevention (CDC), domínio público, via Wikimedia Commons.
+
+## Correção v26 — fotos inteiras e áudio
+- flexao-real-homem.jpg: Pexels 4803738 (Ketut Subiyanto), corpo inteiro — substitui foto com pernas cortadas.
+- flexao-real.jpg: Pexels 4148959, corpo inteiro — substitui foto com pernas cortadas.
+- Áudios de narração em audio/: voz de IA pt-BR gerada pelo app (uma frase por padrão de movimento), começa desligada.
+- prancha-real-homem.jpg: imagem gerada por IA (corpo inteiro) — substitui foto com pernas cortadas. Declarado gerado.
+
+## Vídeos de execução v26 (30/12/2026) — completando os sem vídeo
+Arquivos novos em exercicios-video/ (base64 texto .mp4, H.264 sem som, loop curto,
+conferidos visualmente frame a frame) + VIDEO_MAP_NOVOS.json com origem por arquivo.
+A lista tinha 40 exercícios; na conferência do catálogo eram 55 chaves sem casar,
+porque normExName() mantém pontuação/parênteses e 15 chaves do mapa estavam sem
+pontuação — esses 15 reaproveitam o vídeo que já existia, com a chave corrigida.
+
+### Reais novos — Pexels (Pexels License, crédito mantido)
+- Supino halteres homem 33515039 JULLIAN PRODUCTION; supino máquina mulher
+  27237071 Instituto Alpha Fitness (inclinado na máquina); peck deck homem
+  4921622 Antoni Shkraba; puxada alta homem 35585699 khezez e mulher 36871349
+  Anil Sharma; leg press homem 32709748 Edu Maciel (45°) e mulher 6540200 RDNE
+  Stock project (horizontal); hack machine homem 35585571 khezez; cadeira
+  extensora homem 35585537; cadeira flexora mulher 6540194 RDNE Stock project;
+  stiff halteres mulher 32239229 Igor Vieira; afundo halteres mulher 27073127
+  Instituto Alpha Fitness; rosca barra homem 5319089 Tima Miroshnichenko;
+  tríceps francês homem 13466562; prancha mulher 6286164 Gustavo Fring; marcha
+  no lugar mulher 4267362; agachamento sumô mulher 8893507 e afundo lateral
+  mulher 8893506 Jill Burrow (ambos com miniband); concha miniband mulher
+  7477907 (close das pernas).
+
+### Gerados declarados (sem vídeo livre correto)
+Animação desenhada do movimento (início–fim, com selo "animação do movimento"
+no próprio vídeo) sobre a foto do exercício desfocada: crucifixo crossover,
+remada com elástico, cadeira abdutora, cadeira adutora, elevação frontal,
+crucifixo inverso, encolhimento, tríceps coice, abdominal na polia, escada/
+simulador, flexão pike, flexão diamante, agachamento isométrico na parede,
+extensão de joelho na cadeira, dead bug, deslizamento posterior e remada com
+toalha na porta. Mesa flexora e remada alta: animação início–fim feita dos dois
+quadros da foto composta do próprio exercício (selo no vídeo). Arquivos *-anim.mp4.
+
+### Reaproveitados declarados (mesmo movimento)
+Flexão de braço (flexao-homem/mulher), remada máquina (remada-baixa-homem,
+puxada ao abdômen), stiff homem (terra-homem), rosca mulher
+(rosca-halteres-mulher), afundo curto (afundo-halteres-mulher) e tríceps na
+parede (flexao-parede-mulher), além dos 15 de chave corrigida acima.
