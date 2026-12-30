@@ -61,6 +61,10 @@ img.preview{width:100%;border-radius:14px;margin-top:12px;display:none}
 .ex .eqline{display:block;font-size:14px;color:#ccc;line-height:1.4;margin-top:3px}
 .ex .tap{display:block;font-size:13px;color:#999;margin-top:7px}
 .ex .target{display:block;font-size:14px;font-weight:800;color:#fff;margin-top:4px}
+.ex .cargaline{display:flex;align-items:center;gap:10px;margin-top:10px;background:#111;border:1px solid #444;border-radius:12px;padding:8px 10px}
+.ex .cargaline label{font-size:15px;font-weight:800;color:#ffb703;white-space:nowrap}
+.ex .cargaline input{flex:1;min-width:0;padding:11px 12px;font-size:16px;font-weight:700;border-radius:10px}
+.ex .cargaline input::placeholder{font-weight:400;color:#888}
 .pop{margin-top:10px;background:#181818;border:1px solid #3a3a3a;border-radius:12px;padding:11px 12px}
 .pop h4{margin:0 0 8px;font-size:14px;color:#ff8fa3;letter-spacing:.02em}
 .pop ol{margin:0;padding:0;list-style:none;counter-reset:pop}
@@ -345,7 +349,7 @@ input[type=file]::-webkit-file-upload-button{display:block;width:100%;margin:0 0
     <div id="libCount" class="ok"></div>
     <div id="libList"></div>
   </section>
-  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-23</div>
+  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-24</div>
 </div>
 <footer><div class="inner">
   <button id="back">← Voltar</button>
@@ -353,7 +357,7 @@ input[type=file]::-webkit-file-upload-button{display:block;width:100%;margin:0 0
 </div></footer>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
-const VERSION="jailson-treino-23";
+const VERSION="jailson-treino-24";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2800)}
@@ -1098,6 +1102,36 @@ function pesoText(e){
   if(!e.eq||e.eq==="peso do corpo")return "peso do corpo (ajuste a dificuldade pela posição)";
   return "comece leve e anote o peso usado; o certo é completar as repetições com postura perfeita";
 }
+/* Carga por exercício (definida pelo personal): texto livre curto,
+   ex. "12 kg de cada lado". Salva neste aparelho por aluno + exercício,
+   sem apagar dados existentes; sem carga, nada aparece na ficha. */
+const CARGAS_KEY="jailsonTreinoCargasV1";
+function cargaStudentKey(){
+  const tel=String(student.fone||"").replace(/\D/g,"");
+  if(tel.length>=10)return "tel:"+tel;
+  const nome=String(student.nome||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim();
+  return nome?"nome:"+nome:"geral";
+}
+function loadCargas(){try{const o=JSON.parse(localStorage.getItem(CARGAS_KEY)||"{}");return(o&&typeof o==="object"&&!Array.isArray(o))?o:{}}catch(e){return{}}}
+function cargaOf(e){
+  if(e&&typeof e.carga==="string"&&e.carga.trim())return e.carga.trim();
+  const map=loadCargas()[cargaStudentKey()]||{};
+  const v=map[normExName(e&&e.n)];
+  return typeof v==="string"?v.trim():"";
+}
+function setCarga(e,val){
+  const v=String(val||"").trim().slice(0,40);
+  if(e)e.carga=v;
+  try{
+    const all=loadCargas(),k=cargaStudentKey();
+    all[k]=all[k]||{};
+    if(v)all[k][normExName(e.n)]=v;else delete all[k][normExName(e.n)];
+    localStorage.setItem(CARGAS_KEY,JSON.stringify(all));
+  }catch(err){}
+  return v;
+}
+function applyCargas(list){(list||[]).forEach(e=>{const c=cargaOf(e);if(c)e.carga=c});return list}
+function cargaText(e){const c=cargaOf(e);return c?"🏋️ Carga: "+c:""}
 function exerciseSteps(e){
   const p=PATTERNS[e.pat]||PATTERNS.mobilidade;
   const aparelho=(e.eq||e.need||"peso do corpo");
@@ -1224,7 +1258,7 @@ function openExercise(e,scheme){
   $("mTitle").textContent=e.n;
   $("mMeta").textContent=`${e.g} · usa: ${e.eq}${scheme?" · "+scheme:""}`;
   $("mBody").innerHTML=
-   `<p style="margin:10px 0 0"><b>🎯 Músculo-alvo:</b> ${esc(muscleText(e))} · <b>🏋️ Aparelho:</b> ${esc(e.eq||e.need||"peso do corpo")}<br><b>⚖️ Peso:</b> ${esc(pesoText(e))}</p>`+
+   `<p style="margin:10px 0 0"><b>🎯 Músculo-alvo:</b> ${esc(muscleText(e))} · <b>🏋️ Aparelho:</b> ${esc(e.eq||e.need||"peso do corpo")}${cargaOf(e)?`<br><b style="color:#ffb703">🏋️ Carga: ${esc(cargaOf(e))}</b>`:""}<br><b>⚖️ Peso:</b> ${esc(pesoText(e))}</p>`+
    stepsHTML(e)+
    `<p style="color:#bbb;font-size:13px">${e.custom?"📷 Foto do seu equipamento, salva neste aparelho. Confira a execução com o aluno.":gif?"🎞️ Animação de execução: Everkinetic/Wikimedia Commons, CC BY-SA 3.0.":e.img?"📷 Foto real de execução, licença livre (Pexels/Wikimedia — créditos no app).":"Ilustração própria do app (referência do movimento)."} Em caso de dor, pare e avise o personal.</p>`;
   const mImg=$("mArt").querySelector("img");if(mImg)mImg.onclick=()=>openLightbox(mImg.currentSrc||mImg.src,e.n);
@@ -1356,6 +1390,7 @@ function generate(){
       if(e){usedNames.add(e.n);usedPhotos.add(photoKey(e));dayPats.add(e.pat);exs.push({...e,slot:g})}});
     return{weekday:wd[i],name,exs};
   });
+  planData.forEach(d=>applyCargas(d.exs));
   const lim=student.limitTags.length?" · evitando: "+student.limitTags.join(", "):"";
   $("planSub").textContent=`${student.objetivo} · ${student.nivel} · ${weekText()} · só com os ${eq.length} equipamentos marcados${lim}. Toque num exercício para ver foto/ilustração e passo a passo.`;
   renderPlan();
@@ -1378,7 +1413,7 @@ function sanitizePlan(){
         !usedNames.has(normExName(x.n))&&!usedPhotos.has(photoKey(x)));
       if(!alt)return null;
       usedNames.add(normExName(alt.n));usedPhotos.add(photoKey(alt));
-      return{...alt,slot};
+      const novo={...alt,slot};applyCargas([novo]);return novo;
     }).filter(Boolean);
   });
 }
@@ -1395,7 +1430,7 @@ function sanitizeHome(){
       !usedNames.has(normExName(x.n))&&!usedPhotos.has(photoKey(x)));
     if(!alt)return null;
     usedNames.add(normExName(alt.n));usedPhotos.add(photoKey(alt));
-    return{...alt,eq:alt.need||"peso do corpo"};
+    const novoHome={...alt,eq:alt.need||"peso do corpo"};applyCargas([novoHome]);return novoHome;
   }).filter(Boolean);
 }
 /* Ponto de interesse de cada foto (x,y 0..1): o recorte grande centra
@@ -1436,6 +1471,7 @@ function exRow(e,di,ei,home){
   return `<div class="ex"><div class="photo">${imgFor(e)?`<img src="${imgFor(e)}" alt="${esc(e.n)}" loading="lazy"><span class="zoomhint">🔍 Ampliar</span>`:patSVG(e.pat)}</div>
    <div class="info"><b>${esc(e.n)}</b>
    <span class="scheme">${esc(schemeText(e))}</span>
+   <span class="cargaline"><label>🏋️ Carga</label><input data-carga="${home?"h":"p"}:${di}:${ei}" value="${esc(cargaOf(e))}" maxlength="40" placeholder="Ex.: 12 kg de cada lado" aria-label="Carga de ${esc(e.n)}"></span>
    <span class="target">🎯 Músculo-alvo: ${esc(techFor(e).m)}</span>
    <span class="eqline">🏋️ Aparelho: ${esc(e.eq||e.need||"peso do corpo")}<br>⚖️ Peso: ${esc(pesoText(e))}</span>
    ${stepsHTML(e)}
@@ -1444,6 +1480,15 @@ function exRow(e,di,ei,home){
 }
 function bindExRows(){
   bindPhotoZoom(document);
+  document.querySelectorAll("[data-carga]").forEach(inp=>{
+    inp.addEventListener("click",ev=>ev.stopPropagation());
+    inp.addEventListener("input",()=>{
+      const[t,di,ei]=inp.dataset.carga.split(":");
+      const e=t==="h"?homeData[+ei]:(planData[+di]&&planData[+di].exs[+ei]);
+      if(e)setCarga(e,inp.value);
+    });
+    inp.addEventListener("change",()=>{if(planData.length)renderFicha();toast("Carga salva neste aparelho ✅")});
+  });
   document.querySelectorAll("[data-open]").forEach(el=>el.onclick=()=>{
     const[t,di,ei]=el.dataset.open.split(":");
     const e=t==="h"?homeData[+ei]:planData[+di].exs[+ei];
@@ -1470,7 +1515,7 @@ function swapEx(di,ei){
   const opts=all.filter(e=>e.g===slot&&e.n!==curEx.n&&usable(e,eq)&&!usedNames.has(e.n)&&!usedPhotos.has(photoKey(e)));
   if(!opts.length){toast("Sem alternativa sem repetir exercício/foto com os equipamentos marcados/limitações");return}
   const next=opts.find(e=>all.indexOf(e)>start)||opts[0];
-  planData[di].exs[ei]={...next,slot};renderPlan();toast("Exercício trocado 🔁");
+  planData[di].exs[ei]={...next,slot};applyCargas([planData[di].exs[ei]]);renderPlan();toast("Exercício trocado 🔁");
 }
 $("btnGenerate").onclick=generate;
 </script>
@@ -1593,6 +1638,7 @@ function generateHome(){
     }
     if(pickEx){usedHome.add(pickEx.n);usedHomePhotos.add(photoKey(pickEx));homeData.push({...pickEx,eq:pickEx.need||"peso do corpo"})}
   });
+  applyCargas(homeData);
   $("homeWhy").innerHTML=whyHTML("em casa, faltou à academia","calistenia + o que ele tem em casa ("+items.join(", ")+")");
   $("homePlan").innerHTML=`<div class="day"><h3>🏠 Treino em casa — Jailson Silva Personal Trainer</h3><div class="focus">Aluno: ${esc(student.nome||"Aluno")} · Força, segurança e constância. · CREF 8406-G/MA</div>
     <div class="focus">${esc(student.objetivo)} · ${esc(student.nivel)} · ${homeData.length} exercícios · toque num exercício para ver a imagem e o passo a passo</div>`+
@@ -1676,7 +1722,7 @@ function fichaLines(home){
   if(student.parqStatus==="com-alerta")L.push("🚨 PAR-Q com alerta: revisar e considerar avaliação/liberação médica antes de iniciar ou intensificar.");
   if(student.limitTags.length||student.limitsText)L.push("⚠️ Limitações: "+[student.limitTags.join(", "),student.limitsText].filter(Boolean).join(" — "));
   L.push("");
-  const popLines=e=>{L.push("🎯 Músculo-alvo: "+muscleText(e)+" · 🏋️ Aparelho: "+(e.eq||e.need||"peso do corpo")+" · ⚖️ Peso: "+pesoText(e));
+  const popLines=e=>{if(cargaOf(e))L.push("🏋️ Carga: "+cargaOf(e));L.push("🎯 Músculo-alvo: "+muscleText(e)+" · 🏋️ Aparelho: "+(e.eq||e.need||"peso do corpo")+" · ⚖️ Peso: "+pesoText(e));
     exerciseSteps(e).forEach((st,i)=>L.push("   "+(i+1)+") "+st[0]+": "+st[1]));
     const t=techFor(e);L.push("   ✅ Correta: "+t.ok.join("; "));L.push("   ❌ Evite: "+t.err.join("; "))};
   if(home){homeData.forEach((e,i)=>{L.push((i+1)+". "+e.n+" — "+schemeText(e));popLines(e);L.push("")})}
@@ -1701,7 +1747,7 @@ function renderFicha(){
    WEEK_ORDER.map(wd=>{const d=planData.find(x=>x.weekday===wd);
      if(!d)return `<table><tr><th colspan="2">${WEEK[wd][0]} — descanso 🛌</th></tr></table>`;
      return `<table><tr><th colspan="2">${WEEK[wd][0]} — Treino ${esc(d.name)}</th></tr>`+
-     d.exs.map(e=>`<tr><td>${esc(e.n)}</td><td style="text-align:right;color:#666">${esc(schemeText(e))}</td></tr>`).join("")+"</table>"}).join("")+
+     d.exs.map(e=>`<tr><td>${esc(e.n)}${cargaOf(e)?`<br><b style="color:#b91c1c">🏋️ Carga: ${esc(cargaOf(e))}</b>`:""}</td><td style="text-align:right;color:#666">${esc(schemeText(e))}</td></tr>`).join("")+"</table>"}).join("")+
    (student.limitsText||student.limitTags.length?`<p style="font-size:12px;color:#777;margin-top:12px">⚠️ ${esc([student.limitTags.join(", "),student.limitsText].filter(Boolean).join(" — "))}. Qualquer dor, pare e avise o personal.</p>`:"");
 }
 function cleanPhone(v){let d=String(v||"").replace(/\D/g,"");if(d.length===10||d.length===11)d="55"+d;return d}
@@ -1727,7 +1773,7 @@ $("btnSaveStudent").onclick=()=>{
   const v=ensureValidity();
   let list=loadStudents().filter(a=>a.whats!==d);
   list.unshift({nome:student.nome,whats:d,objetivo:student.objetivo,savedAt:new Date().toISOString(),
-    fichaInicio:v.inicio,validade:v.validade,parqStatus:student.parqStatus,lgpdOk:!!student.lgpdOk,perfil:{...student}});
+    fichaInicio:v.inicio,validade:v.validade,parqStatus:student.parqStatus,lgpdOk:!!student.lgpdOk,perfil:{...student},cargas:(loadCargas()[cargaStudentKey()]||{})});
   try{localStorage.setItem("jailsonTreinoAlunos",JSON.stringify(list.slice(0,100)))}catch(e){}
   renderStudents();toast("Aluno salvo na pasta ✅");
 };
@@ -1739,6 +1785,9 @@ function renderStudents(){
   document.querySelectorAll("[data-use]").forEach(b=>b.onclick=()=>{
     const a=loadStudents()[+b.dataset.use];if(!a)return;
     if(a.perfil){student={...student,fichaInicio:"",parqStatus:"",lgpdOk:false,...a.perfil};syncProfileUI()}
+    if(a.cargas&&typeof a.cargas==="object"){try{const all=loadCargas();all[cargaStudentKey()]={...(all[cargaStudentKey()]||{}),...a.cargas};localStorage.setItem(CARGAS_KEY,JSON.stringify(all))}catch(e){}}
+    if(planData.length){planData.forEach(d=>applyCargas(d.exs));renderPlan()}
+    if(homeData.length){applyCargas(homeData)}
     $("studentWhats").value=a.whats;toast("Aluno carregado: "+a.nome);window.scrollTo({top:0,behavior:"smooth"});
   });
   document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{
@@ -1749,12 +1798,13 @@ function renderStudents(){
 
 /* ---------- backup export/import (arquivo .json, só neste aparelho) ---------- */
 const BACKUP_UNDO_KEY="jailsonTreinoBackupAntesImportar";
-const BACKUP_STORAGE_KEYS={alunos:"jailsonTreinoAlunos",academias:"jailsonTreinoAcademias",biblioteca:LIB_KEY};
+const BACKUP_STORAGE_KEYS={alunos:"jailsonTreinoAlunos",academias:"jailsonTreinoAcademias",biblioteca:LIB_KEY,cargas:CARGAS_KEY};
 function collectBackupData(){
   const parse=(k,fallback)=>{try{const v=JSON.parse(localStorage.getItem(k)||"null");return v===null?fallback:v}catch(e){return fallback}};
   return{alunos:parse(BACKUP_STORAGE_KEYS.alunos,loadStudents()),
     academias:parse(BACKUP_STORAGE_KEYS.academias,gyms),
-    biblioteca:parse(BACKUP_STORAGE_KEYS.biblioteca,libState)};
+    biblioteca:parse(BACKUP_STORAGE_KEYS.biblioteca,libState),
+    cargas:parse(BACKUP_STORAGE_KEYS.cargas,{})};
 }
 function backupMsg(html,err){$("backupMsg").innerHTML=`<div class="${err?"errbox":"ok"}">${html}</div>`}
 function updateUndoBtn(){$("btnUndoImport").classList.toggle("hidden",!localStorage.getItem(BACKUP_UNDO_KEY))}
@@ -1897,6 +1947,7 @@ async function makeCards(home){
     cards:section.exs.map((e,index)=>{
       const nameLines=wrap(e.n,"800 40px system-ui,sans-serif",contentW-48);
       const schemeLines=wrap(schemeText(e),"800 36px system-ui,sans-serif",contentW-48);
+      const cargaLines=cargaOf(e)?wrap("🏋️ Carga: "+cargaOf(e),"800 38px system-ui,sans-serif",contentW-48):[];
       const t=techFor(e);
       const eqText="🎯 Músculo-alvo: "+t.m+"\nAuxiliares: "+t.a+"\n🏋️ Aparelho: "+(e.eq||e.need||"peso do corpo")+"\n⚖️ Peso: "+pesoText(e)+"\n✅ Correta: "+t.ok.join("; ")+"\n❌ Evite: "+t.err.join("; ");
       const eqLines=eqText.split("\n").flatMap(line=>wrap(line,"700 31px system-ui,sans-serif",contentW-48));
@@ -1905,8 +1956,8 @@ async function makeCards(home){
         lines:wrap(st[0]+": "+st[1],"400 31px system-ui,sans-serif",contentW-48-62)
       }));
       const stepsH=52+stepBlocks.reduce((a,b)=>a+b.lines.length*40+16,0);
-      const infoH=24+nameLines.length*48+8+schemeLines.length*44+6+eqLines.length*40+14+stepsH+24;
-      const photoH=photoHeightFor(e);return{e,index,nameLines,schemeLines,eqLines,stepBlocks,photoH,h:photoH+infoH};
+      const infoH=24+nameLines.length*48+8+schemeLines.length*44+(cargaLines.length?cargaLines.length*46+4:0)+6+eqLines.length*40+14+stepsH+24;
+      const photoH=photoHeightFor(e);return{e,index,nameLines,schemeLines,cargaLines,eqLines,stepBlocks,photoH,h:photoH+infoH};
     })
   }));
   sections.forEach(section=>section.headingH=section.titleLines.length*50+section.focusLines.length*38+22);
@@ -2026,6 +2077,8 @@ async function makeCards(home){
       y+=8;
       x.fillStyle="#ff8fa3";x.font="800 36px system-ui,sans-serif";
       card.schemeLines.forEach(line=>{x.fillText(line,pad+24,y);y+=44});
+      if(card.cargaLines.length){y+=4;x.fillStyle="#ffb703";x.font="800 38px system-ui,sans-serif";
+        card.cargaLines.forEach(line=>{x.fillText(line,pad+24,y);y+=46});}
       y+=6;
       x.fillStyle="#e5e7eb";x.font="700 31px system-ui,sans-serif";
       card.eqLines.forEach(line=>{x.fillText(line,pad+24,y);y+=40});
