@@ -258,6 +258,7 @@ html[data-theme="claro"] #back{background:#e4e4e7;color:#18181b}
     <p><b>2) Exercícios:</b> na etapa 4, “➕ Adicionar exercício neste dia” → buscar/tocar no grupo → Adicionar. 🔁 troca · ⬆️⬇️ ordem · 🗑️ tira. Não achou? “✍️ Adicionar exercício novo”: digite nome, grupo, séries e carga → Salvar (funciona na hora) → “Enviar para atualização oficial” para entrar no catálogo com foto/vídeo próprios.</p>
     <p><b>3) Séries/carga:</b> ajuste em cada exercício. Carga sempre aparece (valor ou ___).</p>
     <p><b>4) Enviar (etapa 5):</b> WhatsApp do aluno já vem preenchido. <b>📷 Imagem JPEG + link</b> ou <b>📄 PDF + link</b> → escolha WhatsApp e o contato do aluno. <b>🔗 Só o link</b> abre direto na conversa dele.</p>
+    <p><b>4b) Atualizar treino já enviado:</b> mudou carga, exercício ou dia? Edite na etapa 4 → etapa 5 → <b>“🔄 Enviar atualização pro aluno”</b>. Ele abre o link novo e o treino atualiza no aparelho dele (o ícone instalado abre a versão nova); a carga anotada por ele não apaga.</p>
     <p><b>5) QR/modo aluno:</b> aluno escaneia o QR ou toca no link: treino com foto, vídeo, séries, carga e botão “Fiz”.</p>
     <p><b>6) Evolução/agenda/cobrança:</b> salve o aluno na pasta → “📈 Evolução, agenda e cobrança deste aluno”.</p>
     <p><b>Tema:</b> botão “☀️ Modo claro / 🌙 Modo escuro” no topo — a escolha fica salva no aparelho.</p>
@@ -385,6 +386,8 @@ html[data-theme="claro"] #back{background:#e4e4e7;color:#18181b}
     <label>WhatsApp do aluno (DDD + número)</label>
     <input id="studentWhats" inputmode="tel" placeholder="Ex.: 99 99999-9999">
     <button class="btn green" id="btnWhatsResumo">📷 Imagem JPEG + link</button>
+    <button class="btn green" id="btnAtualizarAluno">🔄 Enviar atualização pro aluno (imagem + link novo)</button>
+    <div class="note">Mudou carga, exercício ou dia da semana? Edite na etapa 4 e toque em <b>“Enviar atualização pro aluno”</b>: vai a ficha em imagem com o <b>link novo</b>. Ao abrir o link, o treino do aluno atualiza neste aparelho — inclusive o ícone instalado passa a abrir a versão nova — e a carga que ele anotou continua salva. Sem servidor, a mudança chega pelo link atualizado, um toque; não há sincronização silenciosa.</div>
     <button class="btn dark" id="btnResumoPdf">📄 PDF + link</button>
     <button class="btn dark" id="btnSoLink">🔗 Só o link</button>
     <button class="btn dark" id="btnWhats">💬 Enviar só texto curto no WhatsApp</button>
@@ -2288,9 +2291,10 @@ async function qrAlunoFile(home){
 }
 /* Legenda curta que vai junto da imagem/PDF: link curto clicável do aluno
    sozinho numa linha (clicou, abriu o treino com vídeo). */
-function captionAluno(home){
-  return "Olá, "+(student.nome||"").split(" ")[0]+"! 💪 "+(home?"Hoje o treino é em casa 👇":"Sua ficha de treino está pronta 👇")+
-   "\n👉 Toque para abrir seu treino com vídeo:\n"+alunoLink(home)+
+function captionAluno(home,atualizado){
+  return "Olá, "+(student.nome||"").split(" ")[0]+"! 💪 "+(atualizado?"Seu treino foi atualizado pelo professor 👇":(home?"Hoje o treino é em casa 👇":"Sua ficha de treino está pronta 👇"))+
+   "\n👉 Toque para abrir "+(atualizado?"a versão nova do seu treino":"seu treino")+" com vídeo:\n"+alunoLink(home)+
+   (atualizado?"\nAo abrir, o aplicativo do seu treino atualiza neste aparelho. Sua carga anotada continua salva.":"")+
    "\nJailson Silva Personal Trainer · CREF 8406-G/MA\nForça, segurança e constância.";
 }
 function targetWhats(){
@@ -2403,7 +2407,7 @@ async function makeResumoCanvases(home){
     return c;
   });
 }
-async function shareResumo(home){
+async function shareResumo(home,atualizado){
   readProfile();ensureValidity();
   if(!confirmValidity("Enviar"))return;
   toast("Gerando ficha em imagem…");
@@ -2418,7 +2422,7 @@ async function shareResumo(home){
     }
     const qrFile=await qrAlunoFile(home);
     if(qrFile&&files.length<10)files.push(qrFile);
-    await shareReady(files,"Ficha de treino — Jailson Silva",null,captionAluno(home));
+    await shareReady(files,"Ficha de treino — Jailson Silva",null,captionAluno(home,atualizado));
   }catch(e){console.error(e);if(e.name!=="AbortError")toast("Não foi possível gerar: "+(e.message||"erro")+" — tente de novo")}
 }
 async function soLink(home){
@@ -3025,6 +3029,7 @@ async function shareCard(home,pdf){
 $("btnComoUsar").onclick=()=>{$("comoUsar").classList.toggle("hidden");$("comoUsar").scrollIntoView({behavior:"smooth"})};
 $("btnFecharComoUsar").onclick=()=>$("comoUsar").classList.add("hidden");
 $("btnWhatsResumo").onclick=()=>shareResumo(false);
+$("btnAtualizarAluno").onclick=()=>shareResumo(false,true);
 $("btnWhatsResumoHome").onclick=()=>shareResumo(true);
 $("btnResumoPdf").onclick=()=>shareCard(false,true);
 $("btnResumoPdfHome").onclick=()=>shareCard(true,true);

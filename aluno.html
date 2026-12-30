@@ -4,10 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Meu Treino — Jailson Silva Personal Trainer</title>
-<meta name="theme-color" content="#0a0a0a">
+<meta name="theme-color" content="#12283f">
 <script>(function(){try{var t=localStorage.getItem('jailsonTema');if(t!=='claro'&&t!=='escuro')t=matchMedia('(prefers-color-scheme: light)').matches?'claro':'escuro';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='escuro'}})();</script>
 
-<link rel="icon" href="favicon-32-v7.png">
+<link rel="manifest" href="manifest-aluno.webmanifest">
+<link rel="icon" href="favicon-v7.ico" sizes="any">
+<link rel="icon" type="image/png" href="favicon-32-v7.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-v7.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Meu Treino">
+<script>(function(){try{if(location.hash.indexOf('#t=')===0&&location.hash.length>10){var ant=localStorage.getItem('jailsonAlunoUltimoTreino');if(ant&&ant!==location.hash)window.__treinoAtualizado=true;localStorage.setItem('jailsonAlunoUltimoTreino',location.hash)}else{var h=localStorage.getItem('jailsonAlunoUltimoTreino');if(h&&h.indexOf('#t=')===0)history.replaceState(null,'',location.pathname+location.search+h)}}catch(e){}})();</script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0a0a0a;color:#f5f5f5;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 .wrap{max-width:560px;margin:0 auto;padding:16px 14px 40px}
@@ -104,6 +112,8 @@ html[data-theme="escuro"] #btnTema{background:#222;color:#fff;border-color:#444}
     <div class="marca">Jailson Silva Personal Trainer · CREF 8406-G/MA<br>Força, segurança e constância.</div>
   </div>
   <button id="btnTema" type="button">🌙 Modo escuro</button>
+  <div id="atualizouBar" style="display:none;margin:14px 14px 0;background:#14532d;color:#fff;border-radius:14px;padding:14px;font-weight:700;text-align:center">✅ Treino atualizado! Esta é a versão nova do professor. Sua carga anotada continua salva.</div>
+  <div id="instalarBar" style="display:none;margin:14px 14px 0"><button id="btnInstalar" type="button" style="background:linear-gradient(180deg,#16a34a,#15803d);color:#fff">📲 Instalar meu treino como aplicativo</button><p id="instalarDica" style="text-align:center;color:#5b6b7a;font-size:13px;margin:8px 4px 0"></p></div>
   <div id="narrBar"><button id="narrToggle" class="ouvir" type="button">🔇 Narração desligada — tocar para ligar</button></div>
   <div id="conteudo" class="conteudo"></div>
   <div class="warn">⚠️ Qualquer dor, pare e avise o personal. Não aumente a carga sem orientação do Jailson.</div>
@@ -303,8 +313,21 @@ if(!dados||!Array.isArray(dados.d)){
       const como=card.querySelector('.como'),detalhe=card.querySelector('.detalhe');
       como.onclick=()=>{detalhe.classList.toggle('on');como.textContent=detalhe.classList.contains('on')?'📖 Fechar execução':'📖 Como executar'};
       const cargaInput=card.querySelector('.cargaInput');
-      const chaveCarga=chave+':carga:'+di+':'+ei;
-      try{const salva=localStorage.getItem(chaveCarga);if(salva!==null&&salva!=='')cargaInput.value=salva}catch(e){}
+      const normTxt=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-');
+      const chaveCarga='jailsonAlunoCarga:'+normTxt(dados.n)+':'+normTxt(nome);
+      const chaveCargaAntiga=chave+':carga:'+di+':'+ei;
+      try{
+        let salva=localStorage.getItem(chaveCarga);
+        if((salva===null||salva==='')){const antiga=localStorage.getItem(chaveCargaAntiga);if(antiga!==null&&antiga!==''){salva=antiga;localStorage.setItem(chaveCarga,antiga)}}
+        if(salva!==null&&salva!==''){
+          cargaInput.value=salva;
+          if(carga&&String(carga).trim()!==String(salva).trim()){
+            const nota=document.createElement('div');nota.style.cssText='font-size:13px;color:#5b6b7a;margin-top:4px';
+            nota.textContent='Carga do professor: '+carga+' · sua anotação ficou salva acima.';
+            cargaInput.closest('.carga').after(nota);
+          }
+        }
+      }catch(e){}
       cargaInput.addEventListener('input',()=>{try{localStorage.setItem(chaveCarga,cargaInput.value)}catch(e){}});
       const fiz=card.querySelector('.fiz');
       const k=di+':'+ei;
@@ -338,5 +361,20 @@ if(!dados||!Array.isArray(dados.d)){
 }
 </script>
 <script>(function(){var b=document.getElementById('btnTema');if(!b)return;function rot(){b.textContent=document.documentElement.dataset.theme==='claro'?'🌙 Modo escuro':'☀️ Modo claro'}rot();b.onclick=function(){var t=document.documentElement.dataset.theme==='claro'?'escuro':'claro';document.documentElement.dataset.theme=t;try{localStorage.setItem('jailsonTema',t)}catch(e){}rot()}})();</script>
+<script>
+if(window.__treinoAtualizado){var ab=document.getElementById('atualizouBar');if(ab)ab.style.display='block'}
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+(function(){
+  var bar=document.getElementById('instalarBar'),btn=document.getElementById('btnInstalar'),dica=document.getElementById('instalarDica');
+  var instalado=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+  if(instalado||!bar)return;
+  var promptInstalar=null;
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();promptInstalar=e;bar.style.display='block';dica.textContent='Fica um ícone na tela principal e abre direto no seu treino.'});
+  btn.onclick=function(){if(!promptInstalar)return;promptInstalar.prompt();promptInstalar.userChoice.then(function(r){if(r&&r.outcome==='accepted')bar.style.display='none';promptInstalar=null})};
+  window.addEventListener('appinstalled',function(){bar.style.display='none'});
+  var iOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  if(iOS){bar.style.display='block';btn.textContent='📲 Salvar meu treino na tela principal';dica.textContent='No Safari: toque em Compartilhar e depois em “Adicionar à Tela de Início”.';btn.onclick=function(){alert('No Safari: toque no botão Compartilhar (quadradinho com seta) e depois em “Adicionar à Tela de Início”. O ícone abre direto no seu treino.')}};
+})();
+</script>
 </body>
 </html>

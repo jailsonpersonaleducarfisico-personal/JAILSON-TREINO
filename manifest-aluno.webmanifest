@@ -1,0 +1,37 @@
+{
+  "name": "Meu Treino — Jailson Silva Personal Trainer",
+  "short_name": "Meu Treino",
+  "description": "Meu treino com foto, vídeo, séries e carga. Jailson Silva Personal Trainer. Força, segurança e constância.",
+  "lang": "pt-BR",
+  "id": "./aluno.html",
+  "start_url": "./aluno.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#12283f",
+  "theme_color": "#12283f",
+  "icons": [
+    {
+      "src": "icon-192-v7.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512-v7.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512-v7.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "categories": [
+    "health",
+    "fitness"
+  ]
+}
