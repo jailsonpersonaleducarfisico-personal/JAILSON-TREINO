@@ -166,7 +166,8 @@ pkCss.textContent=`
 .pk-tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800}
 .pk-tag.pago{background:#0d2b18;color:#b7f4cc}.pk-tag.atrasado{background:#3a0d12;color:#ffd6dd}
 .pk-tag.pendente{background:#3a2d05;color:#ffe1a8}.pk-tag.vence-hoje{background:#7f1d1d;color:#fff}
-.pk-tag.feito{background:#0d2b18;color:#b7f4cc}.pk-tag.cancelado{background:#333;color:#bbb}`;
+.pk-tag.feito{background:#0d2b18;color:#b7f4cc}.pk-tag.cancelado{background:#333;color:#bbb}
+@media(max-width:640px){.pk-sethead,.pk-set{grid-template-columns:26px minmax(0,1fr) minmax(0,1fr) 52px 46px 36px;gap:4px}.pk-set input{padding:10px 2px}.pk-public img{width:min(228px,70%)}}`;
 document.head.appendChild(pkCss);
 
 function pkAlunoSelectHTML(id){

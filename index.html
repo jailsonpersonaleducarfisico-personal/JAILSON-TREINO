@@ -135,6 +135,31 @@ button{min-width:48px}
 .validitybox,.backupbox{background:#141414;border:1px solid #3a3a3a;border-radius:16px;padding:14px;margin:14px 0}
 .alertbox{background:#3a0d12;border:1px solid #ef233c;color:#ffd6dd;border-radius:14px;padding:13px;margin-top:12px;line-height:1.5}
 #validityInfo{margin-top:10px;line-height:1.5;color:#fde68a;font-weight:700}
+
+/* v23 — celular espaçado: logo menor, etapas 1–10 em grade, arquivo grande */
+input[type=file]{padding:12px;font-size:15px;line-height:1.45;overflow:hidden}
+input[type=file]::file-selector-button{display:block;width:100%;margin:0 0 10px;padding:15px 16px;border:0;border-radius:12px;background:linear-gradient(180deg,#ef233c,#c1121f);color:#fff;font-size:16px;font-weight:800;cursor:pointer}
+input[type=file]::-webkit-file-upload-button{display:block;width:100%;margin:0 0 10px;padding:15px 16px;border:0;border-radius:12px;background:#c1121f;color:#fff;font-size:16px;font-weight:800;cursor:pointer}
+@media(max-width:640px){
+  header{padding:10px 16px 9px}
+  header img{width:min(228px,62vw)}
+  .slogan{font-size:15px;margin:4px 0 1px}
+  .badge{font-size:12px;padding:4px 10px;margin:3px 2px}
+  .wrap{padding:0 16px 118px}
+  .steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;overflow:visible;padding:14px 0 4px}
+  .steps button{min-width:0;min-height:56px;padding:7px 2px;border-radius:14px;font-size:clamp(11px,3.1vw,13px);line-height:1.2;overflow-wrap:break-word}
+  .card{padding:18px 16px;margin:14px 0}
+  h2{font-size:22px;line-height:1.25}
+  .sub{font-size:15px;line-height:1.55}
+  .row{flex-wrap:wrap}
+  .row>*{flex:1 1 150px}
+  .grid{grid-template-columns:1fr}
+  .duo{grid-template-columns:1fr}
+  .libitem,.student{flex-wrap:wrap}
+  .libitem .libbtns{flex-direction:row;width:100%}
+  .libitem .libbtns button{flex:1}
+  footer{padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+}
 </style>
 </head>
 <body>
@@ -320,7 +345,7 @@ button{min-width:48px}
     <div id="libCount" class="ok"></div>
     <div id="libList"></div>
   </section>
-  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-22</div>
+  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-23</div>
 </div>
 <footer><div class="inner">
   <button id="back">← Voltar</button>
@@ -328,11 +353,11 @@ button{min-width:48px}
 </div></footer>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
-const VERSION="jailson-treino-22";
+const VERSION="jailson-treino-23";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2800)}
-const titles=["1 · Ficha","2 · Equipamentos","3 · Perfil","4 · Plano","5 · Enviar","6 · 🏠 Casa","7 · 📚 Biblioteca"];
+const titles=["1 · Ficha","2 · Equip.","3 · Perfil","4 · Plano","5 · Enviar","6 · 🏠 Casa","7 · 📚 Biblio."];
 let cur=0;
 $("steps").innerHTML=titles.map((t,i)=>`<button type="button" data-go="${i}">${t}</button>`).join("");
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(+b.dataset.go));
