@@ -171,6 +171,29 @@ input[type=file]::-webkit-file-upload-button{display:block;width:100%;margin:0 0
   .libitem .libbtns button{flex:1}
   footer{padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
 }
+
+/* v28 — montar treino manual + seletor de exercícios */
+.editline{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.editline label{flex:1 1 130px;margin:0;background:#111;border:1px solid #444;border-radius:12px;padding:8px 10px;font-size:14px;font-weight:800;color:#ff8fa3;text-transform:none;letter-spacing:0}
+.editline input{margin-top:6px;padding:11px 12px;font-size:16px;font-weight:700;border-radius:10px}
+.exbtns{display:flex;gap:8px;margin:0 15px 15px;flex-wrap:wrap}
+.exbtns button{flex:1 1 30%;border:1px solid #555;background:#111;color:#fff;border-radius:12px;padding:13px 8px;font-size:15px;font-weight:800;cursor:pointer}
+.exbtns button.danger{border-color:#a4133c;color:#ffd6dd}
+.addbtn{display:block;width:100%;border:2px dashed #d90429;background:#2a0a12;color:#fff;border-radius:14px;padding:16px;font-size:16px;font-weight:800;cursor:pointer;margin:12px 0 4px}
+.manualtag{display:inline-block;background:#ffb703;color:#111;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800;margin-left:6px;vertical-align:middle}
+#picker{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:70;padding:12px}
+#picker.on{display:block}
+#pickerBox{max-width:560px;margin:0 auto;background:#1b1b1b;border:1px solid #444;border-radius:18px;padding:16px;max-height:calc(100dvh - 24px);overflow:auto}
+#pickerBox h3{margin:0 40px 4px 0;color:#fff;font-size:19px}
+#pickerClose{float:right;border:1px solid #555;background:#111;color:#fff;border-radius:12px;width:48px;height:48px;font-size:20px;font-weight:800;cursor:pointer}
+.pickgroups{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.pickgroups button{border:1px solid #555;background:#111;color:#ddd;border-radius:999px;padding:10px 14px;font-size:14px;font-weight:800;cursor:pointer}
+.pickgroups button.on{background:#d90429;color:#fff;border-color:#d90429}
+.pickitem{display:flex;gap:10px;align-items:center;background:#242424;border:1px solid #3a3a3a;border-radius:14px;padding:10px;margin:8px 0}
+.pickitem img{width:64px;height:64px;object-fit:cover;border-radius:10px;flex:none;background:#111}
+.pickitem .pi{flex:1;min-width:0}.pickitem b{display:block;font-size:16px;line-height:1.25}
+.pickitem small{color:#bbb;display:block;line-height:1.35}
+.pickitem button{flex:none;border:0;background:linear-gradient(180deg,#ef233c,#c1121f);color:#fff;border-radius:12px;padding:13px 14px;font-size:15px;font-weight:800;cursor:pointer}
 </style>
 </head>
 <body>
@@ -276,7 +299,7 @@ input[type=file]::-webkit-file-upload-button{display:block;width:100%;margin:0 0
   </section>
 
   <section class="card screen hidden">
-    <h2>4. Plano sugerido</h2>
+    <h2>4. Plano do treino</h2>
     <p class="sub" id="planSub">Gerado com os equipamentos marcados, objetivo e limitações.</p>
     <div class="note" style="font-size:16px">
       <b>📅 Quantos dias por semana, professor?</b><br>
@@ -287,7 +310,8 @@ input[type=file]::-webkit-file-upload-button{display:block;width:100%;margin:0 0
       <small>Trocou? O plano se refaz sozinho, na hora.</small>
     </div>
     <div class="narrbar"><button type="button" class="btn dark narrToggle" style="margin-top:0">🔇 Narração desligada — tocar para ligar</button></div>
-    <button class="btn red" id="btnGenerate">⚡ Gerar / atualizar plano</button>
+    <button class="btn red" id="btnGenerate">⚡ Gerar sugestão automática</button>
+    <div class="note">✍️ <b>Quer escolher você mesmo?</b> Em cada dia toque em <b>“➕ Adicionar exercício neste dia”</b> e busque pelo nome (ex.: supino) ou pelo grupo muscular. Dá para adicionar vários supinos, trocar, tirar, subir/descer e mudar séries, carga e intervalo de cada exercício. A sugestão automática é só o ponto de partida.</div>
     <div id="planWhy"></div>
     <div id="plan"></div>
   </section>
@@ -368,7 +392,18 @@ input[type=file]::-webkit-file-upload-button{display:block;width:100%;margin:0 0
     <div id="libCount" class="ok"></div>
     <div id="libList"></div>
   </section>
-  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-27</div>
+  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-28</div>
+</div>
+<div id="picker" role="dialog" aria-modal="true" aria-label="Escolher exercício">
+  <div id="pickerBox">
+    <button id="pickerClose" type="button" aria-label="Fechar">✕</button>
+    <h3 id="pickerTitle">Escolher exercício</h3>
+    <p class="sub" id="pickerSub">Busque pelo nome ou toque num grupo muscular.</p>
+    <input id="pickerSearch" placeholder="🔎 Buscar… (ex.: supino, rosca, leg press)" autocomplete="off">
+    <div class="pickgroups" id="pickerGroups"></div>
+    <div id="pickerCount" class="sub"></div>
+    <div id="pickerList"></div>
+  </div>
 </div>
 <footer><div class="inner">
   <button id="back">← Voltar</button>
@@ -376,7 +411,7 @@ input[type=file]::-webkit-file-upload-button{display:block;width:100%;margin:0 0
 </div></footer>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
-const VERSION="jailson-treino-27";
+const VERSION="jailson-treino-28";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2800)}
@@ -1172,7 +1207,7 @@ function cargaText(e){const c=cargaOf(e);return c?"🏋️ Carga: "+c:""}
 /* Vídeo de execução: arquivo leve em exercicios-video/ (loop, sem som).
    VIDEO_MAP: nome normalizado -> [arquivo homem, arquivo mulher].
    Sem vídeo livre correto: GIF/foto+POP, sem fingir vídeo. */
-const VIDEO_MAP=/*VIDEO_MAP_START*/{"supino reto com barra": ["", "supino-barra-mulher2.mp4"], "flexao inclinada maos no banco": ["flexao-homem.mp4", "flexao-mulher.mp4"], "remada curvada com barra": ["", "remada-curvada-mulher.mp4"], "remada unilateral com halter": ["", "remada-unilateral-mulher.mp4"], "remada baixa na polia": ["remada-baixa-homem.mp4", ""], "barra fixa": ["barra-fixa-homem.mp4", ""], "barra fixa assistida graviton": ["barra-fixa-homem.mp4", ""], "remada no trx": ["trx-homem.mp4", ""], "agachamento livre": ["agachamento-homem.mp4", "agachamento-mulher.mp4"], "agachamento goblet com halter": ["goblet-homem.mp4", ""], "agachamento no smith": ["", "smith-mulher.mp4"], "levantamento terra romeno com barra": ["terra-homem.mp4", ""], "elevacao de quadril com halter": ["", "ponte-mulher.mp4"], "panturrilha maquina": ["", "panturrilha-mulher.mp4"], "panturrilha em pe com halteres": ["", "panturrilha-mulher.mp4"], "subida no step caixote": ["", "step-mulher.mp4"], "desenvolvimento com halteres": ["desenvolvimento-homem.mp4", "desenvolvimento-mulher.mp4"], "elevacao lateral com halteres": ["elevacao-lateral-homem.mp4", ""], "desenvolvimento com barra": ["desenvolvimento-barra-homem.mp4", ""], "rosca com halteres alternada": ["rosca-halteres-homem.mp4", "rosca-halteres-mulher.mp4"], "rosca martelo com halteres": ["rosca-halteres-homem.mp4", "rosca-halteres-mulher.mp4"], "rosca na polia baixa": ["rosca-polia-homem.mp4", ""], "rosca com elastico": ["rosca-halteres-homem.mp4", "rosca-mulher-casa.mp4"], "triceps na polia corda": ["triceps-polia-homem.mp4", ""], "triceps banco": ["mergulho-homem.mp4", "mergulho-mulher.mp4"], "prancha lateral": ["prancha-lateral-homem.mp4", ""], "abdominal curto no colchonete": ["abdominal-homem.mp4", "abdominal-mulher.mp4"], "elevacao de pernas deitado": ["elevacao-pernas-homem.mp4", "abdominal-pendurado-mulher.mp4"], "ponte de gluteos": ["", "ponte-mulher.mp4"], "perdigueiro bird dog": ["", "perdigueiro-mulher.mp4"], "caminhada inclinada na esteira": ["esteira-homem.mp4", ""], "bicicleta ergometrica": ["bike-homem.mp4", ""], "eliptico": ["eliptico-homem.mp4", "eliptico-mulher.mp4"], "remo ergometro": ["remo-homem.mp4", "remo-mulher.mp4"], "corda naval ondas": ["corda-naval-homem.mp4", "corda-naval-mulher.mp4"], "pular corda": ["pular-corda-homem.mp4", ""], "flexao inclinada no sofa maos no sofa": ["flexao-homem.mp4", "flexao-mulher.mp4"], "flexao de braco parede joelhos ou tradicional": ["flexao-homem.mp4", "flexao-mulher.mp4"], "mergulho no sofa ou cadeira firme": ["mergulho-homem.mp4", "mergulho-mulher.mp4"], "mergulho entre cadeiras": ["mergulho-homem.mp4", "mergulho-mulher.mp4"], "remada com mochila": ["", "remada-unilateral-mulher.mp4"], "remada com elastico na porta": ["remada-baixa-homem.mp4", "remada-unilateral-mulher.mp4"], "superman extensao de tronco": ["", "superman-mulher.mp4"], "agachamento ate a cadeira sentar e levantar": ["", "agachamento-mulher.mp4"], "agachamento livre parcial": ["agachamento-homem.mp4", "agachamento-mulher.mp4"], "elevacao de quadril com costas no sofa": ["", "ponte-mulher.mp4"], "elevacao de quadril ponte": ["", "ponte-mulher.mp4"], "elevacao de pernas deitado quadril": ["elevacao-pernas-homem.mp4", "abdominal-pendurado-mulher.mp4"], "elevacao de panturrilha em pe": ["", "panturrilha-mulher.mp4"], "subida no degrau baixo": ["", "step-mulher.mp4"], "elevacao lateral com garrafas": ["elevacao-lateral-homem.mp4", ""], "rosca com mochila": ["rosca-halteres-homem.mp4", "rosca-mulher-casa.mp4"], "abdominal curto no tapete": ["abdominal-homem.mp4", "abdominal-mulher.mp4"], "pular corda em casa": ["pular-corda-homem.mp4", ""], "corda naval em casa": ["corda-naval-homem.mp4", "corda-naval-mulher.mp4"], "flexao na parede": ["", "flexao-parede-mulher.mp4"], "biceps encostado na parede garrafas": ["rosca-halteres-homem.mp4", "rosca-mulher-casa.mp4"], "flexao declinada pes no sofa": ["flexao-homem.mp4", ""], "stiff com mochila ou halteres": ["terra-homem.mp4", ""], "escalador mountain climber": ["", "escalador-mulher.mp4"], "polichinelo": ["polichinelo-homem.mp4", "polichinelo-mulher.mp4"], "supino inclinado com halteres": ["", "supino-inclinado-mulher.mp4"], "supino reto com halteres": ["supino-halteres-homem.mp4", ""], "supino maquina": ["", "supino-maquina-mulher.mp4"], "peck deck voador": ["peck-deck-homem.mp4", ""], "crucifixo no crossover": ["crucifixo-crossover-anim.mp4", ""], "flexao de braco": ["flexao-homem.mp4", "flexao-mulher.mp4"], "puxada alta pulley": ["puxada-alta-homem.mp4", "puxada-alta-mulher.mp4"], "remada maquina": ["remada-baixa-homem.mp4", ""], "remada com elastico": ["remada-elastico-anim.mp4", ""], "leg press 45": ["leg-press-homem.mp4", "leg-press-mulher.mp4"], "hack machine": ["hack-machine-homem.mp4", ""], "cadeira extensora": ["cadeira-extensora-homem.mp4", ""], "mesa flexora": ["mesa-flexora-anim.mp4", ""], "cadeira flexora": ["", "cadeira-flexora-mulher.mp4"], "stiff com halteres": ["terra-homem.mp4", "stiff-halteres-mulher.mp4"], "afundo com halteres": ["", "afundo-halteres-mulher.mp4"], "cadeira abdutora": ["cadeira-abdutora-anim.mp4", ""], "cadeira adutora": ["cadeira-adutora-anim.mp4", ""], "elevacao frontal com halteres": ["elevacao-frontal-anim.mp4", ""], "crucifixo inverso no peck deck": ["crucifixo-inverso-anim.mp4", ""], "remada alta na polia": ["remada-alta-anim.mp4", ""], "encolhimento com halteres trapezio": ["encolhimento-anim.mp4", ""], "rosca direta com barra": ["rosca-barra-homem.mp4", "rosca-halteres-mulher.mp4"], "triceps frances com halter": ["triceps-frances-homem.mp4", ""], "triceps coice com halter": ["triceps-coice-anim.mp4", ""], "prancha abdominal": ["", "prancha-mulher.mp4"], "abdominal na polia ajoelhado": ["abdominal-polia-anim.mp4", ""], "escada simulador": ["escada-simulador-anim.mp4", ""], "afundo curto alternado": ["", "afundo-halteres-mulher.mp4"], "flexao pike ombros quadril alto": ["flexao-pike-anim.mp4", ""], "flexao diamante triceps": ["flexao-diamante-anim.mp4", ""], "marcha no lugar sem impacto": ["", "marcha-lugar-mulher.mp4"], "triceps na parede maos juntas": ["", "flexao-parede-mulher.mp4"], "agachamento isometrico na parede": ["parede-agachamento-anim.mp4", ""], "agachamento sumo pes abertos": ["", "agachamento-sumo-mulher.mp4"], "afundo lateral passo para o lado": ["", "afundo-lateral-mulher.mp4"], "concha com miniband gluteo medio": ["", "concha-miniband-mulher.mp4"], "extensao de joelho sentado na cadeira": ["extensao-joelho-cadeira-anim.mp4", ""], "dead bug core deitado": ["dead-bug-anim.mp4", ""], "deslizamento posterior com toalha": ["deslizamento-posterior-anim.mp4", ""], "remada com toalha na porta": ["remada-toalha-porta-anim.mp4", ""]}/*VIDEO_MAP_END*/;
+const VIDEO_MAP=/*VIDEO_MAP_START*/{"supino inclinado com barra": ["", "supino-barra-mulher2.mp4"], "supino declinado com barra": ["", "supino-barra-mulher.mp4"], "supino declinado com halteres": ["supino-halteres-homem.mp4", ""], "supino no smith": ["", "smith-mulher.mp4"], "supino inclinado no smith": ["", "supino-inclinado-mulher.mp4"], "supino com halteres pegada neutra": ["supino-halteres-homem.mp4", ""], "crucifixo com halteres": ["supino-halteres-homem.mp4", ""], "crucifixo inclinado com halteres": ["", "supino-inclinado-mulher.mp4"], "crossover polia alta": ["crucifixo-crossover-anim.mp4", "crucifixo-crossover-anim.mp4"], "crossover polia baixa": ["crucifixo-crossover-anim.mp4", "crucifixo-crossover-anim.mp4"], "flexao declinada pes no banco": ["flexao-homem.mp4", "flexao-mulher.mp4"], "puxada frente pegada fechada": ["puxada-alta-homem.mp4", "puxada-alta-mulher.mp4"], "puxada neutra triangulo": ["puxada-alta-homem.mp4", "puxada-alta-mulher.mp4"], "remada cavalinho": ["", "remada-curvada-mulher.mp4"], "remada unilateral na polia": ["remada-baixa-homem.mp4", ""], "pulldown braco reto na polia": ["puxada-alta-homem.mp4", "puxada-alta-mulher.mp4"], "hiperextensao lombar": ["", "superman-mulher.mp4"], "agachamento bulgaro com halteres": ["", "afundo-halteres-mulher.mp4"], "agachamento sumo com halter": ["", "agachamento-sumo-mulher.mp4"], "levantamento terra": ["terra-homem.mp4", ""], "terra sumo": ["terra-homem.mp4", "agachamento-sumo-mulher.mp4"], "leg press pes altos gluteo posterior": ["leg-press-homem.mp4", "leg-press-mulher.mp4"], "cadeira extensora unilateral": ["cadeira-extensora-homem.mp4", ""], "mesa flexora unilateral": ["mesa-flexora-anim.mp4", "mesa-flexora-anim.mp4"], "elevacao pelvica com barra": ["", "ponte-mulher.mp4"], "panturrilha sentado": ["", "panturrilha-mulher.mp4"], "panturrilha no leg press": ["leg-press-homem.mp4", "leg-press-mulher.mp4"], "passada reversa com halteres": ["", "afundo-halteres-mulher.mp4"], "desenvolvimento no smith": ["desenvolvimento-barra-homem.mp4", "smith-mulher.mp4"], "desenvolvimento maquina": ["desenvolvimento-homem.mp4", "desenvolvimento-mulher.mp4"], "elevacao lateral na polia": ["elevacao-lateral-homem.mp4", ""], "face pull na polia": ["remada-alta-anim.mp4", "remada-alta-anim.mp4"], "crucifixo inverso com halteres": ["crucifixo-inverso-anim.mp4", "crucifixo-inverso-anim.mp4"], "encolhimento com barra": ["encolhimento-anim.mp4", "encolhimento-anim.mp4"], "rosca concentrada com halter": ["rosca-halteres-homem.mp4", "rosca-halteres-mulher.mp4"], "rosca inclinada com halteres": ["rosca-halteres-homem.mp4", "rosca-halteres-mulher.mp4"], "rosca scott com barra w": ["rosca-barra-homem.mp4", ""], "rosca inversa com barra": ["rosca-barra-homem.mp4", ""], "rosca no crossover": ["rosca-polia-homem.mp4", ""], "supino fechado com barra": ["", "supino-barra-mulher2.mp4"], "triceps testa com barra w": ["triceps-frances-homem.mp4", ""], "triceps frances na polia": ["triceps-polia-homem.mp4", ""], "triceps unilateral na polia": ["triceps-polia-homem.mp4", ""], "mergulho nas paralelas": ["mergulho-homem.mp4", "mergulho-mulher.mp4"], "abdominal infra elevacao de quadril": ["elevacao-pernas-homem.mp4", ""], "prancha com toque no ombro": ["", "prancha-mulher.mp4"], "abdominal maquina polia alta": ["abdominal-polia-anim.mp4", "abdominal-polia-anim.mp4"], "intervalado na esteira": ["esteira-homem.mp4", ""], "bike com carga subida": ["bike-homem.mp4", ""], "supino reto com barra": ["", "supino-barra-mulher2.mp4"], "flexao inclinada maos no banco": ["flexao-homem.mp4", "flexao-mulher.mp4"], "remada curvada com barra": ["", "remada-curvada-mulher.mp4"], "remada unilateral com halter": ["", "remada-unilateral-mulher.mp4"], "remada baixa na polia": ["remada-baixa-homem.mp4", ""], "barra fixa": ["barra-fixa-homem.mp4", ""], "barra fixa assistida graviton": ["barra-fixa-homem.mp4", ""], "remada no trx": ["trx-homem.mp4", ""], "agachamento livre": ["agachamento-homem.mp4", "agachamento-mulher.mp4"], "agachamento goblet com halter": ["goblet-homem.mp4", ""], "agachamento no smith": ["", "smith-mulher.mp4"], "levantamento terra romeno com barra": ["terra-homem.mp4", ""], "elevacao de quadril com halter": ["", "ponte-mulher.mp4"], "panturrilha maquina": ["", "panturrilha-mulher.mp4"], "panturrilha em pe com halteres": ["", "panturrilha-mulher.mp4"], "subida no step caixote": ["", "step-mulher.mp4"], "desenvolvimento com halteres": ["desenvolvimento-homem.mp4", "desenvolvimento-mulher.mp4"], "elevacao lateral com halteres": ["elevacao-lateral-homem.mp4", ""], "desenvolvimento com barra": ["desenvolvimento-barra-homem.mp4", ""], "rosca com halteres alternada": ["rosca-halteres-homem.mp4", "rosca-halteres-mulher.mp4"], "rosca martelo com halteres": ["rosca-halteres-homem.mp4", "rosca-halteres-mulher.mp4"], "rosca na polia baixa": ["rosca-polia-homem.mp4", ""], "rosca com elastico": ["rosca-halteres-homem.mp4", "rosca-mulher-casa.mp4"], "triceps na polia corda": ["triceps-polia-homem.mp4", ""], "triceps banco": ["mergulho-homem.mp4", "mergulho-mulher.mp4"], "prancha lateral": ["prancha-lateral-homem.mp4", ""], "abdominal curto no colchonete": ["abdominal-homem.mp4", "abdominal-mulher.mp4"], "elevacao de pernas deitado": ["elevacao-pernas-homem.mp4", "abdominal-pendurado-mulher.mp4"], "ponte de gluteos": ["", "ponte-mulher.mp4"], "perdigueiro bird dog": ["", "perdigueiro-mulher.mp4"], "caminhada inclinada na esteira": ["esteira-homem.mp4", ""], "bicicleta ergometrica": ["bike-homem.mp4", ""], "eliptico": ["eliptico-homem.mp4", "eliptico-mulher.mp4"], "remo ergometro": ["remo-homem.mp4", "remo-mulher.mp4"], "corda naval ondas": ["corda-naval-homem.mp4", "corda-naval-mulher.mp4"], "pular corda": ["pular-corda-homem.mp4", ""], "flexao inclinada no sofa maos no sofa": ["flexao-homem.mp4", "flexao-mulher.mp4"], "flexao de braco parede joelhos ou tradicional": ["flexao-homem.mp4", "flexao-mulher.mp4"], "mergulho no sofa ou cadeira firme": ["mergulho-homem.mp4", "mergulho-mulher.mp4"], "mergulho entre cadeiras": ["mergulho-homem.mp4", "mergulho-mulher.mp4"], "remada com mochila": ["", "remada-unilateral-mulher.mp4"], "remada com elastico na porta": ["remada-baixa-homem.mp4", "remada-unilateral-mulher.mp4"], "superman extensao de tronco": ["", "superman-mulher.mp4"], "agachamento ate a cadeira sentar e levantar": ["", "agachamento-mulher.mp4"], "agachamento livre parcial": ["agachamento-homem.mp4", "agachamento-mulher.mp4"], "elevacao de quadril com costas no sofa": ["", "ponte-mulher.mp4"], "elevacao de quadril ponte": ["", "ponte-mulher.mp4"], "elevacao de pernas deitado quadril": ["elevacao-pernas-homem.mp4", "abdominal-pendurado-mulher.mp4"], "elevacao de panturrilha em pe": ["", "panturrilha-mulher.mp4"], "subida no degrau baixo": ["", "step-mulher.mp4"], "elevacao lateral com garrafas": ["elevacao-lateral-homem.mp4", ""], "rosca com mochila": ["rosca-halteres-homem.mp4", "rosca-mulher-casa.mp4"], "abdominal curto no tapete": ["abdominal-homem.mp4", "abdominal-mulher.mp4"], "pular corda em casa": ["pular-corda-homem.mp4", ""], "corda naval em casa": ["corda-naval-homem.mp4", "corda-naval-mulher.mp4"], "flexao na parede": ["", "flexao-parede-mulher.mp4"], "biceps encostado na parede garrafas": ["rosca-halteres-homem.mp4", "rosca-mulher-casa.mp4"], "flexao declinada pes no sofa": ["flexao-homem.mp4", ""], "stiff com mochila ou halteres": ["terra-homem.mp4", ""], "escalador mountain climber": ["", "escalador-mulher.mp4"], "polichinelo": ["polichinelo-homem.mp4", "polichinelo-mulher.mp4"], "supino inclinado com halteres": ["", "supino-inclinado-mulher.mp4"], "supino reto com halteres": ["supino-halteres-homem.mp4", ""], "supino maquina": ["", "supino-maquina-mulher.mp4"], "peck deck voador": ["peck-deck-homem.mp4", ""], "crucifixo no crossover": ["crucifixo-crossover-anim.mp4", ""], "flexao de braco": ["flexao-homem.mp4", "flexao-mulher.mp4"], "puxada alta pulley": ["puxada-alta-homem.mp4", "puxada-alta-mulher.mp4"], "remada maquina": ["remada-baixa-homem.mp4", ""], "remada com elastico": ["remada-elastico-anim.mp4", ""], "leg press 45": ["leg-press-homem.mp4", "leg-press-mulher.mp4"], "hack machine": ["hack-machine-homem.mp4", ""], "cadeira extensora": ["cadeira-extensora-homem.mp4", ""], "mesa flexora": ["mesa-flexora-anim.mp4", ""], "cadeira flexora": ["", "cadeira-flexora-mulher.mp4"], "stiff com halteres": ["terra-homem.mp4", "stiff-halteres-mulher.mp4"], "afundo com halteres": ["", "afundo-halteres-mulher.mp4"], "cadeira abdutora": ["cadeira-abdutora-anim.mp4", ""], "cadeira adutora": ["cadeira-adutora-anim.mp4", ""], "elevacao frontal com halteres": ["elevacao-frontal-anim.mp4", ""], "crucifixo inverso no peck deck": ["crucifixo-inverso-anim.mp4", ""], "remada alta na polia": ["remada-alta-anim.mp4", ""], "encolhimento com halteres trapezio": ["encolhimento-anim.mp4", ""], "rosca direta com barra": ["rosca-barra-homem.mp4", "rosca-halteres-mulher.mp4"], "triceps frances com halter": ["triceps-frances-homem.mp4", ""], "triceps coice com halter": ["triceps-coice-anim.mp4", ""], "prancha abdominal": ["", "prancha-mulher.mp4"], "abdominal na polia ajoelhado": ["abdominal-polia-anim.mp4", ""], "escada simulador": ["escada-simulador-anim.mp4", ""], "afundo curto alternado": ["", "afundo-halteres-mulher.mp4"], "flexao pike ombros quadril alto": ["flexao-pike-anim.mp4", ""], "flexao diamante triceps": ["flexao-diamante-anim.mp4", ""], "marcha no lugar sem impacto": ["", "marcha-lugar-mulher.mp4"], "triceps na parede maos juntas": ["", "flexao-parede-mulher.mp4"], "agachamento isometrico na parede": ["parede-agachamento-anim.mp4", ""], "agachamento sumo pes abertos": ["", "agachamento-sumo-mulher.mp4"], "afundo lateral passo para o lado": ["", "afundo-lateral-mulher.mp4"], "concha com miniband gluteo medio": ["", "concha-miniband-mulher.mp4"], "extensao de joelho sentado na cadeira": ["extensao-joelho-cadeira-anim.mp4", ""], "dead bug core deitado": ["dead-bug-anim.mp4", ""], "deslizamento posterior com toalha": ["deslizamento-posterior-anim.mp4", ""], "remada com toalha na porta": ["remada-toalha-porta-anim.mp4", ""]}/*VIDEO_MAP_END*/;
 
 const _vidCache={};
 async function loadVideoEl(el,file){
@@ -1474,7 +1509,56 @@ const DB=[
  {n:"Escada / simulador",img:"exercicios/escada-simulador.jpg",eq:"Escada / simulador",g:"Cardio",pat:"cardio",avoid:["joelho"]},
  {n:"Remo ergômetro",img:"exercicios/remo-ergometro.jpg",eq:"Remo ergômetro",g:"Cardio",pat:"remada",avoid:["coluna"]},
  {n:"Corda naval (ondas)",img:"exercicios/corda-naval.jpg",eq:"Corda naval",g:"Cardio",pat:"cordaNaval",avoid:["ombro","cardiaco"],lvl:2},
- {n:"Pular corda",img:"exercicios/pular-corda.jpg",eq:"Corda de pular",g:"Cardio",pat:"pularCorda",avoid:["joelho","tornozelo","cardiaco"]}
+ {n:"Pular corda",img:"exercicios/pular-corda.jpg",eq:"Corda de pular",g:"Cardio",pat:"pularCorda",avoid:["joelho","tornozelo","cardiaco"]},
+ {n:"Supino inclinado com barra",img:"exercicios/supino-barra.jpg",eq:"Barra e anilhas",g:"Peito",pat:"supino",avoid:["ombro"]},
+ {n:"Supino declinado com barra",img:"exercicios/supino-barra.jpg",eq:"Barra e anilhas",g:"Peito",pat:"supino",avoid:["ombro"]},
+ {n:"Supino declinado com halteres",img:"exercicios/supino-halteres.jpg",eq:"Halteres",g:"Peito",pat:"supino",avoid:["ombro"]},
+ {n:"Supino no smith",img:"exercicios/supino-barra.jpg",eq:"Smith machine",g:"Peito",pat:"supino"},
+ {n:"Supino inclinado no smith",img:"exercicios/supino-inclinado.jpg",eq:"Smith machine",g:"Peito",pat:"supino",avoid:["ombro"]},
+ {n:"Supino com halteres pegada neutra",img:"exercicios/supino-halteres.jpg",eq:"Halteres",g:"Peito",pat:"supino"},
+ {n:"Crucifixo com halteres",img:"exercicios/supino-halteres.jpg",eq:"Halteres",g:"Peito",pat:"crucifixo",avoid:["ombro"]},
+ {n:"Crucifixo inclinado com halteres",img:"exercicios/supino-inclinado.jpg",eq:"Halteres",g:"Peito",pat:"crucifixo",avoid:["ombro"]},
+ {n:"Crossover polia alta",img:"exercicios/crucifixo-crossover.jpg",eq:"Crossover / polia dupla",g:"Peito",pat:"crucifixo"},
+ {n:"Crossover polia baixa",img:"exercicios/crucifixo-crossover.jpg",eq:"Crossover / polia dupla",g:"Peito",pat:"crucifixo"},
+ {n:"Flexão declinada (pés no banco)",img:"exercicios/flexao-declinada-sofa.jpg",eq:"Banco reto",g:"Peito",pat:"flexao",avoid:["punho", "ombro"]},
+ {n:"Puxada frente pegada fechada",img:"exercicios/puxada-alta.jpg",eq:"Puxada alta (pulley)",g:"Costas",pat:"puxada"},
+ {n:"Puxada neutra (triângulo)",img:"exercicios/puxada-alta.jpg",eq:"Puxada alta (pulley)",g:"Costas",pat:"puxada"},
+ {n:"Remada cavalinho",img:"exercicios/remada-curvada-barra.jpg",eq:"Barra e anilhas",g:"Costas",pat:"remada",avoid:["coluna"]},
+ {n:"Remada unilateral na polia",img:"exercicios/remada-baixa-polia.jpg",eq:"Polia baixa",g:"Costas",pat:"remada"},
+ {n:"Pulldown braço reto na polia",img:"exercicios/puxada-alta.jpg",eq:"Crossover / polia dupla",g:"Costas",pat:"puxada",avoid:["ombro"]},
+ {n:"Hiperextensão lombar",img:"exercicios/superman-real.jpg",eq:"Colchonete",g:"Costas",pat:"prancha",avoid:["coluna"]},
+ {n:"Agachamento búlgaro com halteres",img:"exercicios/bulgaro-cadeira.jpg",eq:"Halteres",g:"Pernas",pat:"afundo",avoid:["joelho", "tornozelo"]},
+ {n:"Agachamento sumô com halter",img:"exercicios/agachamento-sumo.jpg",eq:"Halteres",g:"Pernas",pat:"agachamento"},
+ {n:"Levantamento terra",img:"exercicios/stiff-terra.jpg",eq:"Barra e anilhas",g:"Pernas",pat:"stiff",avoid:["coluna"]},
+ {n:"Terra sumô",img:"exercicios/agachamento-sumo.jpg",eq:"Barra e anilhas",g:"Pernas",pat:"stiff",avoid:["coluna"]},
+ {n:"Leg press pés altos (glúteo/posterior)",img:"exercicios/leg-press.jpg",eq:"Leg press",g:"Pernas",pat:"legpress"},
+ {n:"Cadeira extensora unilateral",img:"exercicios/cadeira-extensora.jpg",eq:"Cadeira extensora",g:"Pernas",pat:"extensora"},
+ {n:"Mesa flexora unilateral",img:"exercicios/mesa-flexora.jpg",eq:"Mesa flexora",g:"Pernas",pat:"flexora"},
+ {n:"Elevação pélvica com barra",img:"exercicios/ponte-real.jpg",eq:"Barra e anilhas",g:"Pernas",pat:"ponte"},
+ {n:"Panturrilha sentado",img:"exercicios/panturrilha-maquina.jpg",eq:"Panturrilha máquina",g:"Pernas",pat:"panturrilha"},
+ {n:"Panturrilha no leg press",img:"exercicios/leg-press.jpg",eq:"Leg press",g:"Pernas",pat:"panturrilha"},
+ {n:"Passada reversa com halteres",img:"exercicios/afundo-real.jpg",eq:"Halteres",g:"Pernas",pat:"afundo",avoid:["joelho", "tornozelo"]},
+ {n:"Desenvolvimento no smith",img:"exercicios/desenvolvimento-barra.jpg",eq:"Smith machine",g:"Ombros",pat:"desenvolvimento",avoid:["ombro"]},
+ {n:"Desenvolvimento máquina",img:"exercicios/desenvolvimento.jpg",eq:"Supino máquina",g:"Ombros",pat:"desenvolvimento",avoid:["ombro"]},
+ {n:"Elevação lateral na polia",img:"exercicios/elevacao-lateral.jpg",eq:"Crossover / polia dupla",g:"Ombros",pat:"elevacao"},
+ {n:"Face pull na polia",img:"exercicios/remada-alta.jpg",eq:"Crossover / polia dupla",g:"Ombros",pat:"remada"},
+ {n:"Crucifixo inverso com halteres",img:"exercicios/crucifixo-inverso.jpg",eq:"Halteres",g:"Ombros",pat:"crucifixo"},
+ {n:"Encolhimento com barra",img:"exercicios/encolhimento.jpg",eq:"Barra e anilhas",g:"Ombros",pat:"encolhimento"},
+ {n:"Rosca concentrada com halter",img:"exercicios/rosca-halteres.jpg",eq:"Halteres",g:"Bíceps",pat:"rosca"},
+ {n:"Rosca inclinada com halteres",img:"exercicios/rosca-halteres.jpg",eq:"Banco inclinável",g:"Bíceps",pat:"rosca",avoid:["ombro"]},
+ {n:"Rosca scott com barra W",img:"exercicios/rosca-barra.jpg",eq:"Barra W",g:"Bíceps",pat:"rosca"},
+ {n:"Rosca inversa com barra",img:"exercicios/rosca-barra.jpg",eq:"Barra e anilhas",g:"Bíceps",pat:"rosca",avoid:["punho"]},
+ {n:"Rosca no crossover",img:"exercicios/rosca-polia.jpg",eq:"Crossover / polia dupla",g:"Bíceps",pat:"rosca"},
+ {n:"Supino fechado com barra",img:"exercicios/supino-barra.jpg",eq:"Barra e anilhas",g:"Tríceps",pat:"triceps",avoid:["punho"]},
+ {n:"Tríceps testa com barra W",img:"exercicios/triceps-frances.jpg",eq:"Barra W",g:"Tríceps",pat:"triceps",avoid:["cotovelo"]},
+ {n:"Tríceps francês na polia",img:"exercicios/triceps-polia.jpg",eq:"Crossover / polia dupla",g:"Tríceps",pat:"triceps",avoid:["cotovelo"]},
+ {n:"Tríceps unilateral na polia",img:"exercicios/triceps-polia.jpg",eq:"Polia baixa",g:"Tríceps",pat:"triceps"},
+ {n:"Mergulho nas paralelas",img:"exercicios/mergulho-cadeira-real.jpg",eq:"Barra fixa",g:"Tríceps",pat:"mergulho",avoid:["ombro", "punho"]},
+ {n:"Abdominal infra (elevação de quadril)",img:"exercicios/elevacao-pernas-real.jpg",eq:"Colchonete",g:"Core",pat:"elevacaoPernas",avoid:["coluna"]},
+ {n:"Prancha com toque no ombro",img:"exercicios/prancha-real.jpg",eq:"Colchonete",g:"Core",pat:"prancha",avoid:["punho"]},
+ {n:"Abdominal máquina / polia alta",img:"exercicios/abdominal-polia.jpg",eq:"Crossover / polia dupla",g:"Core",pat:"abdominal"},
+ {n:"Intervalado na esteira",img:"exercicios/esteira.jpg",eq:"Esteira",g:"Cardio",pat:"cardio",avoid:["joelho", "cardiaco"]},
+ {n:"Bike com carga (subida)",img:"exercicios/bike.jpg",eq:"Bicicleta ergométrica",g:"Cardio",pat:"cardio"}
 ];
 const schemes={
  "Hipertrofia":{s:"4 × 10–12",r:"60–90s",cardio:"10–15 min"},
@@ -1494,21 +1578,24 @@ const splits={
  6:[["A — Peito e tríceps",["Peito","Peito","Tríceps"]],["B — Costas e bíceps",["Costas","Costas","Bíceps"]],["C — Pernas",["Pernas","Pernas","Pernas"]],["D — Peito e ombros",["Peito","Ombros","Ombros"]],["E — Costas e core",["Costas","Core","Core"]],["F — Pernas e cardio",["Pernas","Pernas","Cardio"]]]
 };
 let planData=[];
-function schemeText(e){
+function seriesOf(e){
+  if(e&&typeof e.series==="string"&&e.series.trim())return e.series.trim();
   const sc=schemes[student.objetivo]||schemes["Hipertrofia"];
-  if(e.g==="Cardio")return sc.cardio+" · ritmo moderado";
+  if(e&&e.g==="Cardio")return sc.cardio;
   const lvl=student.nivel==="Iniciante"?"2–3":student.nivel==="Avançado"?"4–5":null;
-  return (lvl?sc.s.replace(/^\d+(–\d+)?/,lvl):sc.s)+" · descanso "+sc.r;
+  return lvl?sc.s.replace(/^\d+(–\d+)?/,lvl):sc.s;
+}
+function intervaloOf(e){
+  if(e&&typeof e.intervalo==="string"&&e.intervalo.trim())return e.intervalo.trim();
+  return restText();
+}
+function schemeText(e){
+  return seriesOf(e)+(e&&e.g==="Cardio"&&!(e.series||"").trim()?" · ritmo moderado":"")+" · descanso "+intervaloOf(e);
 }
 /* Ficha do aluno CURTA (ordem de Jardel 30/12/2026): só exercício,
    séries x repetições e carga (valor ou ___). Músculo-alvo, aparelho,
    passo a passo, correta/evite ficam só dentro do app do professor. */
-function shortScheme(e){
-  const sc=schemes[student.objetivo]||schemes["Hipertrofia"];
-  if(e.g==="Cardio")return sc.cardio;
-  const lvl=student.nivel==="Iniciante"?"2–3":student.nivel==="Avançado"?"4–5":null;
-  return lvl?sc.s.replace(/^\d+(–\d+)?/,lvl):sc.s;
-}
+function shortScheme(e){return seriesOf(e)}
 function restText(){const sc=schemes[student.objetivo]||schemes["Hipertrofia"];return sc.r}
 function cargaShort(e){return "Carga: "+(cargaOf(e)||"___")}
 function usable(e,eq){
@@ -1525,8 +1612,10 @@ function pick(group,eq,usedNames,usedPhotos,dayPats){
   /* ordem do DB = prioridade (composto primeiro); dedupe de nome/foto garante variedade */
   return opts[0]||null;
 }
-function generate(){
+function generate(force){
   readProfile();
+  if(!force&&planData.some(d=>d.exs.some(e=>e.manual))&&
+     !confirm("Você montou/editou exercícios manualmente. Gerar de novo apaga essas escolhas e volta à sugestão automática. Continuar?"))return;
   const eq=markedEquip();
   const wd=WEEK_ORDER.filter(d=>weekDaysOf().includes(d));
   const usedNames=new Set(),usedPhotos=new Set(); /* plano inteiro, não só o dia */
@@ -1552,6 +1641,7 @@ function sanitizePlan(){
   planData.forEach(d=>{
     d.exs=d.exs.map(e=>{
       const slot=e.slot||e.g;
+      if(e.manual){usedNames.add(normExName(e.n));usedPhotos.add(photoKey(e));return e}
       if(!usedNames.has(normExName(e.n))&&!usedPhotos.has(photoKey(e))){
         usedNames.add(normExName(e.n));usedPhotos.add(photoKey(e));return e;
       }
@@ -1617,16 +1707,18 @@ function imgForSexo(e,sexo){
 }
 function exRow(e,di,ei,home){
   return `<div class="ex"><div class="photo">${imgFor(e)?`<img src="${imgFor(e)}" alt="${esc(e.n)}" loading="lazy"><span class="zoomhint">🔍 Ampliar</span>`:patSVG(e.pat)}</div>
-   <div class="info"><b>${esc(e.n)}</b>
+   <div class="info"><b>${esc(e.n)}${e.manual?'<span class="manualtag">manual</span>':""}</b>
    <span class="scheme">${esc(schemeText(e))}</span>
    <span class="cargaline"><label>🏋️ Carga</label><input data-carga="${home?"h":"p"}:${di}:${ei}" value="${esc(cargaOf(e))}" maxlength="40" placeholder="Ex.: 12 kg de cada lado" aria-label="Carga de ${esc(e.n)}"></span>
+   <span class="editline"><label>🔁 Séries × reps<input data-edit="${home?"h":"p"}:${di}:${ei}:series" value="${esc(e.series||"")}" maxlength="24" placeholder="${esc(seriesOf(e))}" aria-label="Séries e repetições de ${esc(e.n)}"></label>
+   <label>⏱️ Intervalo<input data-edit="${home?"h":"p"}:${di}:${ei}:intervalo" value="${esc(e.intervalo||"")}" maxlength="16" placeholder="${esc(intervaloOf(e))}" aria-label="Intervalo de descanso de ${esc(e.n)}"></label></span>
    <span class="target">🎯 Músculo-alvo: ${esc(techFor(e).m)}</span>
    <span class="eqline">🏋️ Aparelho: ${esc(e.eq||e.need||"peso do corpo")}<br>⚖️ Peso: ${esc(pesoText(e))}</span>
    ${stepsHTML(e)}
    <span class="tap" data-open="${home?"h":"p"}:${di}:${ei}">👆 toque na foto para ampliar em tela cheia · toque aqui para o passo a passo</span></div>
    <button class="vidbtn" data-video="${home?"h":"p"}:${di}:${ei}">${videoFor(e)?"▶ Ver execução (vídeo)":gifFor(e)?"🎞️ Ver execução (animação)":"📷 Ver foto e passo a passo"}</button>
    <button class="ouvirbtn" data-ouvir="${home?"h":"p"}:${di}:${ei}" style="display:${narrOn?"block":"none"}">🔊 Ouvir execução</button>
-   ${home?"":`<button class="swap" data-swap="${di}:${ei}">🔁 Trocar exercício</button>`}</div>`;
+   <span class="exbtns">${home?"":`<button type="button" data-swap="${di}:${ei}">🔁 Trocar</button>`}<button type="button" data-move="${home?"h":"p"}:${di}:${ei}:-1" aria-label="Subir ${esc(e.n)}">⬆️ Subir</button><button type="button" data-move="${home?"h":"p"}:${di}:${ei}:1" aria-label="Descer ${esc(e.n)}">⬇️ Descer</button><button type="button" class="danger" data-remove="${home?"h":"p"}:${di}:${ei}">🗑️ Tirar</button></span></div>`;
 }
 function bindExRows(){
   bindPhotoZoom(document);
@@ -1655,7 +1747,29 @@ function bindExRows(){
     if(e)falarExecucao(e);
   });
   document.querySelectorAll("[data-swap]").forEach(b=>b.onclick=()=>{
-    const[di,ei]=b.dataset.swap.split(":").map(Number);swapEx(di,ei);
+    const[di,ei]=b.dataset.swap.split(":").map(Number);openPicker(di,ei);
+  });
+  document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>openPicker(+b.dataset.add,null));
+  document.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{
+    const[t,di,ei]=b.dataset.remove.split(":");
+    if(t==="h"){const[nome]=[homeData[+ei]&&homeData[+ei].n];homeData.splice(+ei,1);renderHome();toast("Exercício tirado 🗑️ "+(nome||""))}
+    else{const nome=planData[+di].exs[+ei].n;planData[+di].exs.splice(+ei,1);renderPlan();if(planData.length)renderFicha();toast("Exercício tirado 🗑️ "+nome)}
+  });
+  document.querySelectorAll("[data-move]").forEach(b=>b.onclick=()=>{
+    const[t,di,ei,delta]=b.dataset.move.split(":");
+    const arr=t==="h"?homeData:planData[+di].exs;const j=+ei+ +delta;
+    if(j<0||j>=arr.length){toast(delta<0?"Já é o primeiro do dia":"Já é o último do dia");return}
+    [arr[+ei],arr[j]]=[arr[j],arr[+ei]];
+    if(t==="h")renderHome();else{renderPlan();if(planData.length)renderFicha()}
+  });
+  document.querySelectorAll("[data-edit]").forEach(inp=>{
+    inp.addEventListener("click",ev=>ev.stopPropagation());
+    inp.addEventListener("input",()=>{
+      const[t,di,ei,campo]=inp.dataset.edit.split(":");
+      const e=t==="h"?homeData[+ei]:(planData[+di]&&planData[+di].exs[+ei]);
+      if(e){e[campo]=inp.value.trim();e.manual=true}
+    });
+    inp.addEventListener("change",()=>{if(planData.length)renderFicha();toast("Séries/intervalo salvos ✅")});
   });
 }
 function renderPlan(){
@@ -1663,7 +1777,8 @@ function renderPlan(){
   $("plan").innerHTML=(rest?`<div class="note">🛌 <b>Descanso:</b> ${esc(rest)}.</div>`:"")+planData.map((d,di)=>`<div class="day"><h3>${esc(WEEK[d.weekday][0])} — Treino ${esc(d.name)}</h3>
     <div class="focus">${esc(student.objetivo)} · ${esc(student.nivel)}</div>`+
     (d.exs.length?d.exs.map((e,ei)=>exRow(e,di,ei,false)).join("")
-      :'<p class="sub">Nenhum equipamento marcado serve para este dia (ou as limitações barraram tudo) — volte à etapa 2 e marque mais aparelhos.</p>')+"</div>").join("");
+      :'<p class="sub">Nenhum exercício neste dia ainda — adicione manualmente abaixo ou marque mais aparelhos na etapa 2.</p>')+
+    `<button type="button" class="addbtn" data-add="${di}">➕ Adicionar exercício neste dia</button></div>`).join("");
   bindExRows();
 }
 function swapEx(di,ei){
@@ -1677,7 +1792,55 @@ function swapEx(di,ei){
   const next=opts.find(e=>all.indexOf(e)>start)||opts[0];
   planData[di].exs[ei]={...next,slot};applyCargas([planData[di].exs[ei]]);renderPlan();toast("Exercício trocado 🔁");
 }
-$("btnGenerate").onclick=generate;
+
+/* ---------- escolher exercícios manualmente (ordem de Jardel 30/12/2026) ---------- */
+let pickerDay=0,pickerReplace=null,pickerGroup="Todos";
+function openPicker(di,ei){
+  pickerDay=di;pickerReplace=ei;pickerGroup="Todos";
+  if(!planData[di])return;
+  $("pickerTitle").textContent=(ei===null?"➕ Adicionar em ":"🔁 Trocar em ")+WEEK[planData[di].weekday][0]+" — Treino "+planData[di].name;
+  $("pickerSub").textContent=ei===null?"Busque pelo nome (ex.: supino) ou toque num grupo. Pode adicionar vários do mesmo grupo.":"Escolha o exercício que entra no lugar de "+planData[di].exs[ei].n+".";
+  $("pickerSearch").value="";
+  $("picker").classList.add("on");
+  renderPicker();
+  setTimeout(()=>$("pickerSearch").focus(),60);
+}
+function closePicker(){$("picker").classList.remove("on")}
+function renderPicker(){
+  const groups=["Todos","Peito","Costas","Pernas","Ombros","Bíceps","Tríceps","Core","Cardio"];
+  $("pickerGroups").innerHTML=groups.map(g=>`<button type="button" data-pgroup="${g}" class="${g===pickerGroup?"on":""}">${g}</button>`).join("");
+  document.querySelectorAll("[data-pgroup]").forEach(b=>b.onclick=()=>{pickerGroup=b.dataset.pgroup;renderPicker()});
+  const q=normExName($("pickerSearch").value);
+  const noDia=new Set((planData[pickerDay]?planData[pickerDay].exs:[]).map(e=>normExName(e.n)));
+  const list=allExercises().filter(e=>(pickerGroup==="Todos"||e.g===pickerGroup)&&
+    (!q||normExName(e.n+" "+e.g+" "+(e.eq||"")).includes(q)));
+  $("pickerCount").textContent=list.length+" exercício(s) — toque em "+(pickerReplace===null?"Adicionar":"Trocar")+". Equipamento não marcado/limitação aparece avisado, mas a escolha é sua.";
+  $("pickerList").innerHTML=list.map(e=>{
+    const img=imgFor(e),eq=markedEquip();
+    const avisos=[];
+    if(e.eq&&!eq.includes(e.eq))avisos.push("⚠️ aparelho não marcado na etapa 2");
+    if((e.avoid||[]).some(a=>student.limitTags.includes(a)))avisos.push("⚠️ bate com limitação marcada");
+    if(noDia.has(normExName(e.n)))avisos.push("já está neste dia");
+    return `<div class="pickitem">${img?`<img src="${img}" alt="" loading="lazy">`:""}
+     <div class="pi"><b>${esc(e.n)}</b><small>${esc(e.g)} · ${esc(e.eq||"peso do corpo")}${avisos.length?"<br>"+esc(avisos.join(" · ")):""}</small></div>
+     <button type="button" data-pick="${esc(e.n)}">${pickerReplace===null?"➕ Adicionar":"🔁 Trocar"}</button></div>`;
+  }).join("")||'<p class="sub">Nenhum exercício com esse nome/grupo. Tente “supino”, “rosca”, “leg”…</p>';
+  document.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>pickExercise(b.dataset.pick));
+}
+function pickExercise(nome){
+  const base=allExercises().find(e=>e.n===nome);if(!base)return;
+  const novo={...base,slot:base.g,manual:true};applyCargas([novo]);
+  if(pickerReplace===null){planData[pickerDay].exs.push(novo);toast("Adicionado ✅ "+nome)}
+  else{const antigo=planData[pickerDay].exs[pickerReplace];
+    if(antigo){novo.series=antigo.series||"";novo.intervalo=antigo.intervalo||"";if(antigo.carga)novo.carga=antigo.carga}
+    planData[pickerDay].exs[pickerReplace]=novo;toast("Trocado 🔁 "+nome)}
+  closePicker();renderPlan();if(planData.length)renderFicha();
+}
+$("pickerClose").onclick=closePicker;
+$("picker").addEventListener("click",ev=>{if(ev.target===$("picker"))closePicker()});
+$("pickerSearch").addEventListener("input",renderPicker);
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape")closePicker()});
+$("btnGenerate").onclick=()=>generate();
 </script>
 <script>
 /* ---------- análise visível: por que este treino ---------- */
@@ -1760,6 +1923,12 @@ const homeDB=[
 let homeData=[];
 function renderHomeItems(){
   $("homeItems").innerHTML=homeCatalog.map(i=>`<label class="opt"><input type="checkbox" class="hi" value="${esc(i)}" ${["Nada (só peso do corpo)","Cadeira firme","Sofá","Colchonete / tapete","Garrafa de água cheia","Corda de pular","Corda naval"].includes(i)?"checked":""}>${esc(i)}</label>`).join("");
+}
+function renderHome(){
+  $("homePlan").innerHTML=`<div class="day"><h3>🏠 Treino em casa — Jailson Silva Personal Trainer</h3><div class="focus">Aluno: ${esc(student.nome||"Aluno")} · Força, segurança e constância. · CREF 8406-G/MA</div>
+    <div class="focus">${esc(student.objetivo)} · ${esc(student.nivel)} · ${homeData.length} exercícios</div>`+
+    homeData.map((e,ei)=>exRow(e,0,ei,true)).join("")+"</div>";
+  bindExRows();
 }
 function generateHome(){
   readProfile();
@@ -1880,7 +2049,7 @@ function fichaLines(home){
   L.push("📅 "+ensureValidity().texto);
   if(student.parqStatus==="com-alerta")L.push("🚨 PAR-Q com alerta: revisar / liberação médica antes de intensificar.");
   if(student.limitTags.length||student.limitsText)L.push("⚠️ Limitações: "+[student.limitTags.join(", "),student.limitsText].filter(Boolean).join(" — "));
-  const line=e=>"• "+e.n+" — "+shortScheme(e)+" · "+cargaShort(e);
+  const line=e=>"• "+e.n+" — "+shortScheme(e)+" · "+cargaShort(e)+" · Intervalo: "+intervaloOf(e);
   if(home){
     L.push("");
     L.push("Treino em casa · descanso "+restText()+" entre as séries");
@@ -1898,7 +2067,7 @@ function fichaLines(home){
   L.push("⚠️ Qualquer dor, pare e avise o personal.");
   return L;
 }
-const EXLIST_NAMES=["Supino reto com halteres", "Supino inclinado com halteres", "Supino reto com barra", "Supino máquina", "Peck deck / voador", "Crucifixo no crossover", "Flexão inclinada (mãos no banco)", "Puxada alta (pulley)", "Remada máquina", "Remada curvada com barra", "Remada unilateral com halter", "Remada baixa na polia", "Barra fixa assistida (graviton)", "Barra fixa", "Remada no TRX", "Remada com elástico", "Leg press 45°", "Hack machine", "Agachamento livre", "Cadeira extensora", "Mesa flexora", "Agachamento goblet com halter", "Agachamento no smith", "Cadeira flexora", "Stiff com halteres", "Levantamento terra romeno com barra", "Afundo com halteres", "Cadeira abdutora", "Cadeira adutora", "Elevação de quadril com halter", "Panturrilha máquina", "Panturrilha em pé com halteres", "Subida no step/caixote", "Desenvolvimento com halteres", "Elevação lateral com halteres", "Elevação frontal com halteres", "Crucifixo inverso no peck deck", "Remada alta na polia", "Desenvolvimento com barra", "Encolhimento com halteres (trapézio)", "Rosca direta com barra", "Rosca com halteres alternada", "Rosca martelo com halteres", "Rosca na polia baixa", "Rosca com elástico", "Tríceps na polia (corda)", "Tríceps francês com halter", "Tríceps banco", "Tríceps coice com halter", "Prancha abdominal", "Prancha lateral", "Abdominal curto no colchonete", "Elevação de pernas deitado", "Abdominal na polia (ajoelhado)", "Ponte de glúteos", "Perdigueiro (bird-dog)", "Caminhada inclinada na esteira", "Bicicleta ergométrica", "Elíptico", "Escada / simulador", "Remo ergômetro", "Corda naval (ondas)", "Pular corda", "Flexão inclinada no sofá (mãos no sofá)", "Flexão de braço (parede, joelhos ou tradicional)", "Mergulho no sofá ou cadeira firme", "Mergulho entre cadeiras", "Remada com mochila", "Remada com elástico na porta", "Superman (extensão de tronco)", "Agachamento até a cadeira (sentar e levantar)", "Agachamento livre parcial", "Afundo curto alternado", "Elevação de quadril com costas no sofá", "Elevação de quadril (ponte)", "Elevação de pernas deitado (quadril)", "Elevação de panturrilha em pé", "Subida no degrau baixo", "Flexão pike (ombros, quadril alto)", "Elevação lateral com garrafas", "Flexão diamante (tríceps)", "Rosca com mochila", "Abdominal curto no tapete", "Pular corda em casa", "Corda naval em casa", "Marcha no lugar (sem impacto)", "Flexão na parede", "Tríceps na parede (mãos juntas)", "Bíceps encostado na parede (garrafas)", "Agachamento isométrico na parede", "Flexão declinada (pés no sofá)", "Agachamento sumô (pés abertos)", "Afundo lateral (passo para o lado)", "Stiff com mochila ou halteres", "Concha com miniband (glúteo médio)", "Extensão de joelho sentado na cadeira", "Dead bug (core deitado)", "Escalador (mountain climber)", "Polichinelo", "Deslizamento posterior com toalha", "Remada com toalha na porta"];
+const EXLIST_NAMES=["Supino reto com halteres", "Supino inclinado com halteres", "Supino reto com barra", "Supino máquina", "Peck deck / voador", "Crucifixo no crossover", "Flexão inclinada (mãos no banco)", "Puxada alta (pulley)", "Remada máquina", "Remada curvada com barra", "Remada unilateral com halter", "Remada baixa na polia", "Barra fixa assistida (graviton)", "Barra fixa", "Remada no TRX", "Remada com elástico", "Leg press 45°", "Hack machine", "Agachamento livre", "Cadeira extensora", "Mesa flexora", "Agachamento goblet com halter", "Agachamento no smith", "Cadeira flexora", "Stiff com halteres", "Levantamento terra romeno com barra", "Afundo com halteres", "Cadeira abdutora", "Cadeira adutora", "Elevação de quadril com halter", "Panturrilha máquina", "Panturrilha em pé com halteres", "Subida no step/caixote", "Desenvolvimento com halteres", "Elevação lateral com halteres", "Elevação frontal com halteres", "Crucifixo inverso no peck deck", "Remada alta na polia", "Desenvolvimento com barra", "Encolhimento com halteres (trapézio)", "Rosca direta com barra", "Rosca com halteres alternada", "Rosca martelo com halteres", "Rosca na polia baixa", "Rosca com elástico", "Tríceps na polia (corda)", "Tríceps francês com halter", "Tríceps banco", "Tríceps coice com halter", "Prancha abdominal", "Prancha lateral", "Abdominal curto no colchonete", "Elevação de pernas deitado", "Abdominal na polia (ajoelhado)", "Ponte de glúteos", "Perdigueiro (bird-dog)", "Caminhada inclinada na esteira", "Bicicleta ergométrica", "Elíptico", "Escada / simulador", "Remo ergômetro", "Corda naval (ondas)", "Pular corda", "Flexão inclinada no sofá (mãos no sofá)", "Flexão de braço (parede, joelhos ou tradicional)", "Mergulho no sofá ou cadeira firme", "Mergulho entre cadeiras", "Remada com mochila", "Remada com elástico na porta", "Superman (extensão de tronco)", "Agachamento até a cadeira (sentar e levantar)", "Agachamento livre parcial", "Afundo curto alternado", "Elevação de quadril com costas no sofá", "Elevação de quadril (ponte)", "Elevação de pernas deitado (quadril)", "Elevação de panturrilha em pé", "Subida no degrau baixo", "Flexão pike (ombros, quadril alto)", "Elevação lateral com garrafas", "Flexão diamante (tríceps)", "Rosca com mochila", "Abdominal curto no tapete", "Pular corda em casa", "Corda naval em casa", "Marcha no lugar (sem impacto)", "Flexão na parede", "Tríceps na parede (mãos juntas)", "Bíceps encostado na parede (garrafas)", "Agachamento isométrico na parede", "Flexão declinada (pés no sofá)", "Agachamento sumô (pés abertos)", "Afundo lateral (passo para o lado)", "Stiff com mochila ou halteres", "Concha com miniband (glúteo médio)", "Extensão de joelho sentado na cadeira", "Dead bug (core deitado)", "Escalador (mountain climber)", "Polichinelo", "Deslizamento posterior com toalha", "Remada com toalha na porta", "Supino inclinado com barra", "Supino declinado com barra", "Supino declinado com halteres", "Supino no smith", "Supino inclinado no smith", "Supino com halteres pegada neutra", "Crucifixo com halteres", "Crucifixo inclinado com halteres", "Crossover polia alta", "Crossover polia baixa", "Flexão declinada (pés no banco)", "Puxada frente pegada fechada", "Puxada neutra (triângulo)", "Remada cavalinho", "Remada unilateral na polia", "Pulldown braço reto na polia", "Hiperextensão lombar", "Agachamento búlgaro com halteres", "Agachamento sumô com halter", "Levantamento terra", "Terra sumô", "Leg press pés altos (glúteo/posterior)", "Cadeira extensora unilateral", "Mesa flexora unilateral", "Elevação pélvica com barra", "Panturrilha sentado", "Panturrilha no leg press", "Passada reversa com halteres", "Desenvolvimento no smith", "Desenvolvimento máquina", "Elevação lateral na polia", "Face pull na polia", "Crucifixo inverso com halteres", "Encolhimento com barra", "Rosca concentrada com halter", "Rosca inclinada com halteres", "Rosca scott com barra W", "Rosca inversa com barra", "Rosca no crossover", "Supino fechado com barra", "Tríceps testa com barra W", "Tríceps francês na polia", "Tríceps unilateral na polia", "Mergulho nas paralelas", "Abdominal infra (elevação de quadril)", "Prancha com toque no ombro", "Abdominal máquina / polia alta", "Intervalado na esteira", "Bike com carga (subida)"];
 /* Link do aluno CURTO e clicável no WhatsApp (ordem de Jardel 30/12/2026):
    payload compacto com códigos (objetivo/nível/dia/letra/índice do
    exercício), sem texto longo no hash e sem dados de saúde. O aluno.html
@@ -1910,8 +2079,10 @@ function alunoPayload(home){
   const exCode=e=>{
     let idx=EXLIST_NAMES.indexOf(e.n);
     const carga=cargaOf(e);
-    if(idx<0)return "x~"+[e.n,carga,(imgFor(e)||"").split("/").pop(),videoFor(e)||"",e.pat||"",e.g==="Cardio"?"c":"-"].map(v=>encodeURIComponent(v||"")).join("~");
-    return carga?idx+"="+encodeURIComponent(carga):String(idx);
+    const extra=((e.series||"").trim()||(e.intervalo||"").trim())
+      ?"^"+encodeURIComponent((e.series||"").trim())+"^"+encodeURIComponent((e.intervalo||"").trim()):"";
+    if(idx<0)return "x~"+[e.n,carga,(imgFor(e)||"").split("/").pop(),videoFor(e)||"",e.pat||"",e.g==="Cardio"?"c":"-"].map(v=>encodeURIComponent(v||"")).join("~")+extra;
+    return (carga?idx+"="+encodeURIComponent(carga):String(idx))+extra;
   };
   const v=ensureValidity().validade; /* AAAA-MM-DD */
   const val=v.slice(8,10)+v.slice(5,7)+v.slice(2,4);
@@ -2013,7 +2184,7 @@ function renderFicha(){
    WEEK_ORDER.map(wd=>{const d=planData.find(x=>x.weekday===wd);
      if(!d)return `<table><tr><th colspan="2">${WEEK[wd][0]} — descanso 🛌</th></tr></table>`;
      return `<table><tr><th colspan="2">${WEEK[wd][0]} — Treino ${esc(d.name)}</th></tr>`+
-     d.exs.map(e=>`<tr><td>${esc(e.n)}<br><b style="color:#b91c1c">🏋️ ${esc(cargaShort(e))}</b></td><td style="text-align:right;color:#666">${esc(shortScheme(e))}</td></tr>`).join("")+"</table>"}).join("")+
+     d.exs.map(e=>`<tr><td>${esc(e.n)}<br><b style="color:#b91c1c">🏋️ ${esc(cargaShort(e))}</b></td><td style="text-align:right;color:#666">${esc(shortScheme(e))}<br><small>Intervalo: ${esc(intervaloOf(e))}</small></td></tr>`).join("")+"</table>"}).join("")+
    (student.limitsText||student.limitTags.length?`<p style="font-size:12px;color:#777;margin-top:12px">⚠️ ${esc([student.limitTags.join(", "),student.limitsText].filter(Boolean).join(" — "))}. Qualquer dor, pare e avise o personal.</p>`:"");
 }
 function cleanPhone(v){let d=String(v||"").replace(/\D/g,"");if(d.length===10||d.length===11)d="55"+d;return d}
@@ -2255,7 +2426,7 @@ async function makeCards(home){
     focusLines:wrap(section.focus,"700 30px system-ui,sans-serif",contentW),
     cards:section.exs.map((e,index)=>{
       const nameLines=wrap(e.n,"800 40px system-ui,sans-serif",contentW-48);
-      const schemeLines=wrap(shortScheme(e)+"  ·  🏋️ "+cargaShort(e),"800 38px system-ui,sans-serif",contentW-48);
+      const schemeLines=wrap(shortScheme(e)+"  ·  🏋️ "+cargaShort(e)+"  ·  ⏱️ "+intervaloOf(e),"800 38px system-ui,sans-serif",contentW-48);
       const infoH=24+nameLines.length*48+8+schemeLines.length*46+28;
       const photoH=photoHeightFor(e);return{e,index,nameLines,schemeLines,photoH,h:photoH+infoH};
     })
