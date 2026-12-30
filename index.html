@@ -208,6 +208,18 @@ input[type=file]::-webkit-file-upload-button{display:block;width:100%;margin:0 0
     <button id="btnUpdateLater" style="background:#334155;color:#fff">Depois</button>
   </div>
   <nav class="steps" id="steps" aria-label="Etapas do gerador de treino"></nav>
+  <button type="button" class="btn dark" id="btnComoUsar" style="margin:10px 0">❓ Como usar (manual rápido)</button>
+  <div id="comoUsar" class="hidden" style="background:#141414;border:1px solid #3a3a3a;border-radius:16px;padding:16px;margin:0 0 14px;line-height:1.55">
+    <h3 style="margin-top:0">💪 Como usar — rápido</h3>
+    <p><b>1) Montar:</b> 1 Ficha (anexe JPEG/PDF ou manual) → 2 Equipamentos → 3 Perfil → 4 Plano: “Gerar sugestão automática”.</p>
+    <p><b>2) Exercícios:</b> na etapa 4, “➕ Adicionar exercício neste dia” → buscar/tocar no grupo → Adicionar. 🔁 troca · ⬆️⬇️ ordem · 🗑️ tira. Não achou? “✍️ Adicionar exercício novo”: digite nome, grupo, séries e carga → Salvar (funciona na hora) → “Enviar para atualização oficial” para entrar no catálogo com foto/vídeo próprios.</p>
+    <p><b>3) Séries/carga:</b> ajuste em cada exercício. Carga sempre aparece (valor ou ___).</p>
+    <p><b>4) Enviar (etapa 5):</b> WhatsApp do aluno já vem preenchido. <b>📷 Imagem JPEG + link</b> ou <b>📄 PDF + link</b> → escolha WhatsApp e o contato do aluno. <b>🔗 Só o link</b> abre direto na conversa dele.</p>
+    <p><b>5) QR/modo aluno:</b> aluno escaneia o QR ou toca no link: treino com foto, vídeo, séries, carga e botão “Fiz”.</p>
+    <p><b>6) Evolução/agenda/cobrança:</b> salve o aluno na pasta → “📈 Evolução, agenda e cobrança deste aluno”.</p>
+    <p><b>7) Casa/biblioteca:</b> etapa 6 treino em casa · etapa 7 foto e execução de cada exercício.</p>
+    <button type="button" class="btn red" id="btnFecharComoUsar">Fechar</button>
+  </div>
 
   <section class="card screen">
     <h2>1. Importar ficha do aluno</h2>
@@ -398,7 +410,7 @@ input[type=file]::-webkit-file-upload-button{display:block;width:100%;margin:0 0
     <div id="libCount" class="ok"></div>
     <div id="libList"></div>
   </section>
-  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-30</div>
+  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-31</div>
 </div>
 <div id="picker" role="dialog" aria-modal="true" aria-label="Escolher exercício">
   <div id="pickerBox">
@@ -436,7 +448,7 @@ input[type=file]::-webkit-file-upload-button{display:block;width:100%;margin:0 0
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="fotos-v29.js"></script>
 <script>
-const VERSION="jailson-treino-30";
+const VERSION="jailson-treino-31";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2800)}
@@ -2966,6 +2978,8 @@ async function shareCard(home,pdf){
     }
   }catch(e){console.error(e);if(e.name!=="AbortError")toast("Não foi possível gerar: "+(e.message||"erro")+" — tente de novo")}
 }
+$("btnComoUsar").onclick=()=>{$("comoUsar").classList.toggle("hidden");$("comoUsar").scrollIntoView({behavior:"smooth"})};
+$("btnFecharComoUsar").onclick=()=>$("comoUsar").classList.add("hidden");
 $("btnWhatsResumo").onclick=()=>shareResumo(false);
 $("btnWhatsResumoHome").onclick=()=>shareResumo(true);
 $("btnResumoPdf").onclick=()=>shareCard(false,true);
