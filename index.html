@@ -318,7 +318,7 @@ input[type=file]::-webkit-file-upload-button{display:block;width:100%;margin:0 0
 
   <section class="card screen hidden">
     <h2>5. Revisar e compartilhar</h2>
-    <p class="sub">Confira a ficha. Depois envie direto no WhatsApp do aluno e/ou compartilhe em imagem/PDF com a sua logo.</p>
+    <p class="sub">Confira a ficha. Depois envie a ficha em imagem (JPEG) pro aluno e/ou compartilhe com fotos/PDF com a sua logo.</p>
     <div class="validitybox">
       <label for="fichaInicio">Início da ficha (validade de 30 dias)</label>
       <div class="row"><input type="date" id="fichaInicio"><button type="button" class="btn dark" id="btnRenovar" style="margin-top:0">🔄 Renovar 30 dias</button></div>
@@ -328,8 +328,11 @@ input[type=file]::-webkit-file-upload-button{display:block;width:100%;margin:0 0
     <h3>📲 Enviar direto pro aluno</h3>
     <label>WhatsApp do aluno (DDD + número)</label>
     <input id="studentWhats" inputmode="tel" placeholder="Ex.: 99 99999-9999">
-    <button class="btn green" id="btnWhats">💬 Enviar no WhatsApp do aluno</button>
-    <div class="note">O botão abre o WhatsApp já na conversa do aluno, com a ficha em texto pronta. A <b>imagem/PDF com foto de cada exercício</b> vai pela folha de compartilhamento abaixo — o WhatsApp não aceita anexo automático por link.</div>
+    <button class="btn green" id="btnWhatsResumo">📷 Imagem JPEG + link</button>
+    <button class="btn dark" id="btnResumoPdf">📄 PDF + link</button>
+    <button class="btn dark" id="btnSoLink">🔗 Só o link</button>
+    <button class="btn dark" id="btnWhats">💬 Enviar só texto curto no WhatsApp</button>
+    <div class="note">Imagem/PDF: o WhatsApp não aceita anexo automático por link, então abre a folha de compartilhamento do aparelho — escolha o WhatsApp e o contato do aluno (número acima, já preenchido); a ficha vai com legenda curta e o link do treino com vídeo, QR junto quando couber. “Só o link” abre direto na conversa desse número.</div>
     <button class="btn dark" id="btnSaveStudent">💾 Salvar aluno na pasta</button>
     <h3>📁 Pasta de alunos</h3>
     <div id="students"></div>
@@ -351,8 +354,8 @@ input[type=file]::-webkit-file-upload-button{display:block;width:100%;margin:0 0
     <label>Foto de evolução do aluno</label>
     <input type="file" id="fileFotoEv" accept="image/*">
     <div id="fotoEvBox"></div>
-    <button class="btn green" id="btnShareImg">🖼️ Compartilhar ficha em imagem com fotos</button>
-    <button class="btn dark" id="btnSharePdf">📄 Compartilhar / baixar PDF</button>
+    <button class="btn green" id="btnShareImg">🖼️ Imagem com fotos + link</button>
+    <button class="btn dark" id="btnSharePdf">📄 PDF com fotos + link</button>
     <button class="btn dark" id="btnCopy">📋 Copiar ficha em texto</button>
   </section>
 
@@ -367,9 +370,12 @@ input[type=file]::-webkit-file-upload-button{display:block;width:100%;margin:0 0
     <div id="homeWhy"></div>
     <div id="homePlan"></div>
     <div class="note">⚠️ Respeita as limitações marcadas na etapa 3. Dor = parar e avisar o personal.</div>
-    <button class="btn green" id="btnShareHomeImg">🖼️ Compartilhar em imagem com fotos</button>
-    <button class="btn dark" id="btnShareHomePdf">📄 Compartilhar / baixar PDF</button>
-    <button class="btn dark" id="btnWhatsHome">💬 Enviar no WhatsApp do aluno</button>
+    <button class="btn green" id="btnShareHomeImg">🖼️ Imagem com fotos + link</button>
+    <button class="btn dark" id="btnShareHomePdf">📄 PDF com fotos + link</button>
+    <button class="btn green" id="btnWhatsResumoHome">📷 Imagem JPEG + link</button>
+    <button class="btn dark" id="btnResumoPdfHome">📄 PDF + link</button>
+    <button class="btn dark" id="btnSoLinkHome">🔗 Só o link</button>
+    <button class="btn dark" id="btnWhatsHome">💬 Enviar só texto curto no WhatsApp</button>
     <button class="btn dark" id="btnAlunoLinkHome">📱 Copiar link do modo aluno (casa)</button>
   </section>
 
@@ -392,7 +398,7 @@ input[type=file]::-webkit-file-upload-button{display:block;width:100%;margin:0 0
     <div id="libCount" class="ok"></div>
     <div id="libList"></div>
   </section>
-  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-29</div>
+  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-30</div>
 </div>
 <div id="picker" role="dialog" aria-modal="true" aria-label="Escolher exercício">
   <div id="pickerBox">
@@ -430,7 +436,7 @@ input[type=file]::-webkit-file-upload-button{display:block;width:100%;margin:0 0
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="fotos-v29.js"></script>
 <script>
-const VERSION="jailson-treino-29";
+const VERSION="jailson-treino-30";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2800)}
@@ -553,7 +559,10 @@ function syncProfileUI(){
   renderChips();
 }
 function readProfile(){
-  student.nome=$("pNome").value.trim();student.sexo=$("pSexo").value;student.idade=$("pIdade").value.trim();student.fone=$("pFone").value.trim();
+  student.nome=$("pNome").value.trim();student.sexo=$("pSexo").value;student.idade=$("pIdade").value.trim();student.fone=$("pFone").value.trim()||($("studentWhats")?$("studentWhats").value.trim():"");
+  /* número do aluno preenchido automaticamente na ficha, sem redigitar */
+  if(student.fone&&$("studentWhats")&&!$("studentWhats").value)$("studentWhats").value=student.fone;
+  if(student.fone&&!$("pFone").value)$("pFone").value=student.fone;
   student.peso=$("pPeso").value.trim();student.altura=$("pAltura").value.trim();
   student.objetivo=$("goal").value;student.nivel=$("level").value;
   const wd=[...document.querySelectorAll(".wd:checked")].map(c=>+c.value);
@@ -2221,6 +2230,152 @@ async function qrAlunoFile(home){
   const blob=await canvasBlob(c,"image/jpeg",.9);
   return blob?new File([blob],"qr-treino-com-video-jailson.jpg",{type:"image/jpeg"}):null;
 }
+/* Legenda curta que vai junto da imagem/PDF: link curto clicável do aluno
+   sozinho numa linha (clicou, abriu o treino com vídeo). */
+function captionAluno(home){
+  return "Olá, "+(student.nome||"").split(" ")[0]+"! 💪 "+(home?"Hoje o treino é em casa 👇":"Sua ficha de treino está pronta 👇")+
+   "\n👉 Toque para abrir seu treino com vídeo:\n"+alunoLink(home)+
+   "\nJailson Silva Personal Trainer · CREF 8406-G/MA\nForça, segurança e constância.";
+}
+function targetWhats(){
+  const d=cleanPhone(($("studentWhats")||{}).value||student.fone);
+  return d.length>=12?d:"";
+}
+/* Ficha-resumo em imagem JPEG branca, igual à ficha da tela: logo, aluno,
+   validade, dias, exercício, séries, intervalo e carga. Sem textão,
+   sem cortar nome/carga; pagina sem cortar linha. */
+async function makeResumoCanvases(home){
+  readProfile();
+  if(home)sanitizeHome();else sanitizePlan();
+  if(home&&!homeData.length)generateHome();
+  if(!home&&!planData.length)generate();
+  const W=1080,pad=64,cw=W-pad*2,maxH=6400,footerH=76; /* semana típica numa imagem só */
+  const meas=document.createElement("canvas").getContext("2d");
+  const wrap=(t,f,mw)=>{meas.font=f;return wrapText(meas,String(t||""),mw)};
+  const sc=schemes[student.objetivo]||schemes["Hipertrofia"];
+  const logo=await loadCardImage("logo-branca.jpg");
+  const logoW=720,logoH=logo?Math.min(340,Math.round(logoW*logo.naturalHeight/logo.naturalWidth)):0;
+  const metaLines=wrap(student.objetivo+" · "+student.nivel+(home?"":" · "+weekText())+" · "+sc.s+" · descanso "+sc.r,"400 36px system-ui,sans-serif",cw);
+  const valLines=wrap("📅 "+ensureValidity().texto,"700 34px system-ui,sans-serif",cw);
+  const warnLines=[];
+  if(student.parqStatus==="com-alerta")warnLines.push(...wrap("🚨 PAR-Q com alerta: revisar / liberação médica antes de intensificar.","800 32px system-ui,sans-serif",cw));
+  if(student.limitTags.length||student.limitsText)
+    warnLines.push(...wrap("⚠️ "+[student.limitTags.join(", "),student.limitsText].filter(Boolean).join(" — ")+". Qualquer dor, pare e avise o personal.","400 30px system-ui,sans-serif",cw));
+  const introH=36+logoH+18+48+42+26+62+metaLines.length*44+valLines.length*42+warnLines.length*40+30;
+  const qrCanvas=await drawQrCanvas(alunoLink(home),640);
+  const items=[];
+  fichaSections(home).forEach(sec=>{
+    items.push({type:"day",h:sec.rest?64:78,title:sec.title,rest:!!sec.rest});
+    sec.exs.forEach(e=>{
+      const nameLines=wrap(e.n,"400 38px system-ui,sans-serif",cw-330);
+      const cargaLines=wrap("🏋️ "+cargaShort(e),"800 36px system-ui,sans-serif",cw-330);
+      items.push({type:"row",e,nameLines,cargaLines,
+        h:Math.max(nameLines.length*46+cargaLines.length*44,96)+22});
+    });
+  });
+  if(qrCanvas)items.push({type:"qr",h:500});
+  const pages=[];let page=null;
+  const newPage=()=>{page={items:[],y:pages.length===0?introH:120};pages.push(page);return page};
+  newPage();
+  items.forEach(it=>{
+    if(page.y+it.h+footerH>maxH&&page.items.length)newPage();
+    page.items.push({...it,y:page.y});page.y+=it.h;
+  });
+  return pages.map((p,pi)=>{
+    const H=Math.ceil(p.y+footerH+16);
+    const c=document.createElement("canvas");c.width=W;c.height=H;
+    const x=c.getContext("2d");
+    x.fillStyle="#ffffff";x.fillRect(0,0,W,H);
+    x.fillStyle="#d90429";x.fillRect(0,0,W,10);
+    x.textBaseline="alphabetic";
+    if(pi===0){
+      let y=36;
+      if(logo){const lw=logoH*logo.naturalWidth/logo.naturalHeight;x.drawImage(logo,(W-lw)/2,y,lw,logoH);y+=logoH+18}
+      else{y+=10;x.fillStyle="#111";x.font="800 56px system-ui,sans-serif";x.textAlign="center";x.fillText("JAILSON SILVA",W/2,y+50);y+=86}
+      x.textAlign="center";
+      x.fillStyle="#d90429";x.font="italic 800 40px system-ui,sans-serif";
+      x.fillText("Força, segurança e constância.",W/2,y+40);y+=48;
+      x.fillStyle="#555555";x.font="400 32px system-ui,sans-serif";
+      x.fillText("CREF 8406-G/MA · "+(home?"Treino em casa":"Ficha de treino"),W/2,y+34);y+=42+26;
+      x.fillStyle="#111111";x.font="800 52px system-ui,sans-serif";
+      x.fillText(student.nome||"Aluno",W/2,y+48);y+=62;
+      x.fillStyle="#444444";x.font="400 36px system-ui,sans-serif";
+      metaLines.forEach(l=>{x.fillText(l,W/2,y+36);y+=44});
+      x.fillStyle="#92400e";x.font="700 34px system-ui,sans-serif";
+      valLines.forEach(l=>{x.fillText(l,W/2,y+34);y+=42});
+      x.fillStyle="#991b1b";x.font="700 30px system-ui,sans-serif";
+      warnLines.forEach(l=>{x.fillText(l,W/2,y+32);y+=40});
+      x.textAlign="left";
+    }else{
+      x.fillStyle="#111111";x.font="800 36px system-ui,sans-serif";
+      x.fillText("JAILSON SILVA PERSONAL TRAINER",pad,64);
+      x.fillStyle="#d90429";x.font="italic 700 30px system-ui,sans-serif";
+      x.fillText("Força, segurança e constância. · CREF 8406-G/MA",pad,104);
+    }
+    p.items.forEach(it=>{
+      if(it.type==="day"){
+        x.fillStyle="#b91c1c";x.font="800 42px system-ui,sans-serif";x.textAlign="left";
+        x.fillText(it.title,pad,it.y+50);
+        x.strokeStyle="#e5e7eb";x.lineWidth=2;
+        x.beginPath();x.moveTo(pad,it.y+it.h-8);x.lineTo(W-pad,it.y+it.h-8);x.stroke();
+        return;
+      }
+      if(it.type==="qr"){
+        x.textAlign="center";x.fillStyle="#111111";x.font="800 40px system-ui,sans-serif";
+        x.fillText("📱 Seu treino com vídeo",W/2,it.y+52);
+        x.drawImage(qrCanvas,(W-320)/2,it.y+76,320,320);
+        x.fillStyle="#555555";x.font="400 30px system-ui,sans-serif";
+        x.fillText("Aponte a câmera para o QR Code",W/2,it.y+444);
+        x.textAlign="left";return;
+      }
+      let y=it.y+44;
+      x.textAlign="left";x.fillStyle="#111111";x.font="400 38px system-ui,sans-serif";
+      it.nameLines.forEach(l=>{x.fillText(l,pad,y);y+=46});
+      x.fillStyle="#b91c1c";x.font="800 36px system-ui,sans-serif";
+      it.cargaLines.forEach(l=>{x.fillText(l,pad,y);y+=44});
+      x.textAlign="right";x.fillStyle="#333333";x.font="700 40px system-ui,sans-serif";
+      x.fillText(shortScheme(it.e),W-pad,it.y+44);
+      x.fillStyle="#666666";x.font="400 30px system-ui,sans-serif";
+      x.fillText("Intervalo: "+intervaloOf(it.e),W-pad,it.y+88);
+      x.textAlign="left";
+      x.strokeStyle="#e5e7eb";x.lineWidth=2;
+      x.beginPath();x.moveTo(pad,it.y+it.h-6);x.lineTo(W-pad,it.y+it.h-6);x.stroke();
+    });
+    x.fillStyle="#666666";x.font="400 28px system-ui,sans-serif";x.textAlign="left";
+    x.fillText("Qualquer dor, pare e avise o personal.",pad,H-30);
+    if(pages.length>1){x.textAlign="right";x.fillText("Página "+(pi+1)+" de "+pages.length,W-pad,H-30);x.textAlign="left"}
+    return c;
+  });
+}
+async function shareResumo(home){
+  readProfile();ensureValidity();
+  if(!confirmValidity("Enviar"))return;
+  toast("Gerando ficha em imagem…");
+  try{
+    const cards=await makeResumoCanvases(home);
+    const files=[];
+    for(let i=0;i<cards.length;i++){
+      const blob=await canvasBlob(cards[i],"image/jpeg",.92);
+      if(!blob)throw new Error("memória cheia ao gerar a imagem");
+      const suffix=cards.length>1?"-pagina-"+String(i+1).padStart(2,"0"):"";
+      files.push(new File([blob],(home?"treino-em-casa-jailson":"ficha-treino-jailson")+suffix+".jpg",{type:"image/jpeg"}));
+    }
+    const qrFile=await qrAlunoFile(home);
+    if(qrFile&&files.length<10)files.push(qrFile);
+    await shareReady(files,"Ficha de treino — Jailson Silva",null,captionAluno(home));
+  }catch(e){console.error(e);if(e.name!=="AbortError")toast("Não foi possível gerar: "+(e.message||"erro")+" — tente de novo")}
+}
+async function soLink(home){
+  readProfile();ensureValidity();
+  if(home&&!homeData.length)generateHome();
+  if(!home&&!planData.length)generate();
+  const d=targetWhats(),msg=captionAluno(home);
+  if(d){window.open("https://wa.me/"+d+"?text="+encodeURIComponent(msg),"_blank");return}
+  try{
+    if(navigator.share)await navigator.share({text:msg});
+    else{await navigator.clipboard.writeText(msg);toast("Link copiado 🔗")}
+  }catch(e){if(e.name!=="AbortError"){try{await navigator.clipboard.writeText(msg);toast("Link copiado 🔗")}catch(_){prompt("Copie o link do aluno:",alunoLink(home))}}}
+}
 function renderFicha(){
   sanitizePlan();
   const sc=schemes[student.objetivo]||schemes["Hipertrofia"];
@@ -2709,7 +2864,7 @@ function shareBatches(files,canShareFn){
 /* Compartilhar em 2 toques: gerar as imagens leva segundos e o navegador
    cancela o compartilhamento automático (ativação do toque expira).
    Por isso, depois de gerar, mostramos o botão para o 2º toque. */
-function shareReady(files,title,altPdfFile){
+function shareReady(files,title,altPdfFile,shareText){
   return new Promise(resolve=>{
     const hasShare=typeof navigator!=="undefined"&&!!navigator.share;
     let batches=hasShare?shareBatches(files,navigator.canShare?d=>navigator.canShare(d):null):[];
@@ -2722,7 +2877,7 @@ function shareReady(files,title,altPdfFile){
       <p style="color:#bbb;margin:0 0 18px">${hasShare?(batches.length>1
         ?"O celular aceita até 10 imagens por vez: vão em "+batches.length+" partes ("+batches.map(b=>b.length).join(" + ")+"). Ou toque no PDF único e vai tudo de uma vez."
         :"Toque em compartilhar e escolha o WhatsApp — vai tudo de uma vez.")
-        :"Este navegador não abre a folha de compartilhamento — baixe e envie pelo WhatsApp."}</p>
+        :"Este navegador não abre a folha de compartilhamento — baixe e envie pelo WhatsApp."}${targetWhats()?"<br><b>Contato do aluno: +"+targetWhats()+"</b> — escolha esse contato no WhatsApp (o aparelho não permite mirar o contato com anexo).":""}</p>
       ${hasShare?`<button id="srShare" style="display:block;width:100%;border:0;border-radius:14px;padding:16px;font-size:17px;font-weight:800;background:linear-gradient(180deg,#22c55e,#15803d);color:#fff;margin-bottom:10px;cursor:pointer"></button>`:""}
       ${hasShare&&altPdfFile?`<button id="srPdf" style="display:block;width:100%;border:0;border-radius:14px;padding:16px;font-size:17px;font-weight:800;background:linear-gradient(180deg,#ef233c,#c1121f);color:#fff;margin-bottom:10px;cursor:pointer">📄 Tudo de uma vez — PDF único</button>`:""}
       <button id="srDown" style="display:block;width:100%;border:0;border-radius:14px;padding:16px;font-size:17px;font-weight:800;background:#333;color:#fff;margin-bottom:10px;cursor:pointer">⬇️ Baixar</button>
@@ -2741,8 +2896,10 @@ function shareReady(files,title,altPdfFile){
     if(btnShare)btnShare.onclick=async()=>{
       const batch=batches[part];
       try{
-        /* mesmo formato conferido no canShare: só arquivos, até 10 */
-        await navigator.share({files:batch});
+        /* legenda curta (link do aluno) só na 1ª parte e só se o
+           aparelho aceitar arquivos + texto juntos; senão vão os arquivos */
+        const withText=shareText&&part===0&&(!navigator.canShare||navigator.canShare({files:batch,text:shareText}));
+        await navigator.share(withText?{files:batch,text:shareText,title:title||""}:{files:batch});
         part++;
         if(part>=batches.length){toast("Ficha compartilhada ✅");done(true)}
         else{toast("Parte "+part+" enviada — toque de novo para a próxima");label()}
@@ -2789,7 +2946,7 @@ async function shareCard(home,pdf){
       const file=new File([new Blob([pdfFromJpegs(pages)],{type:"application/pdf"})],
         home?"treino-em-casa-jailson.pdf":"ficha-treino-jailson.pdf",{type:"application/pdf"});
       const qrFile=await qrAlunoFile(home);
-      await shareReady(qrFile?[file,qrFile]:[file],"Ficha de treino — Jailson Silva");
+      await shareReady(qrFile?[file,qrFile]:[file],"Ficha de treino — Jailson Silva",null,captionAluno(home));
     }else{
       const files=[],pages=[];
       for(let i=0;i<cards.length;i++){
@@ -2805,10 +2962,16 @@ async function shareCard(home,pdf){
         home?"treino-em-casa-jailson.pdf":"ficha-treino-jailson.pdf",{type:"application/pdf"})}catch(e){}
       const qrFile=await qrAlunoFile(home);
       if(qrFile)files.push(qrFile);
-      await shareReady(files,"Ficha de treino — Jailson Silva",pdfFile);
+      await shareReady(files,"Ficha de treino — Jailson Silva",pdfFile,captionAluno(home));
     }
   }catch(e){console.error(e);if(e.name!=="AbortError")toast("Não foi possível gerar: "+(e.message||"erro")+" — tente de novo")}
 }
+$("btnWhatsResumo").onclick=()=>shareResumo(false);
+$("btnWhatsResumoHome").onclick=()=>shareResumo(true);
+$("btnResumoPdf").onclick=()=>shareCard(false,true);
+$("btnResumoPdfHome").onclick=()=>shareCard(true,true);
+$("btnSoLink").onclick=()=>soLink(false);
+$("btnSoLinkHome").onclick=()=>soLink(true);
 $("btnShareImg").onclick=()=>shareCard(false,false);
 $("btnSharePdf").onclick=()=>shareCard(false,true);
 $("btnShareHomeImg").onclick=()=>shareCard(true,false);
