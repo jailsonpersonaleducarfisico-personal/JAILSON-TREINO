@@ -6,6 +6,8 @@
 <title>Jailson Treino — Gerador de Treino</title>
 <meta name="description" content="Gerador de ficha de treino de Jailson Silva, Personal Trainer. Força, segurança e constância.">
 <meta name="theme-color" content="#0a0a0a">
+<script>(function(){try{var t=localStorage.getItem('jailsonTema');if(t!=='claro'&&t!=='escuro')t=matchMedia('(prefers-color-scheme: light)').matches?'claro':'escuro';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='escuro'}})();</script>
+
 <link rel="manifest" href="manifest.webmanifest?v=1">
 <link rel="icon" href="favicon-v7.ico?v=1" sizes="any">
 <link rel="icon" type="image/png" href="favicon-32-v7.png?v=1">
@@ -194,6 +196,46 @@ input[type=file]::-webkit-file-upload-button{display:block;width:100%;margin:0 0
 .pickitem .pi{flex:1;min-width:0}.pickitem b{display:block;font-size:16px;line-height:1.25}
 .pickitem small{color:#bbb;display:block;line-height:1.35}
 .pickitem button{flex:none;border:0;background:linear-gradient(180deg,#ef233c,#c1121f);color:#fff;border-radius:12px;padding:13px 14px;font-size:15px;font-weight:800;cursor:pointer}
+
+/* v32 — modo claro (escuro é o visual aprovado; claro só troca cores) */
+html[data-theme="claro"] body{background:#f4f4f5;color:#171717}
+html[data-theme="claro"] header{background:#fff}
+html[data-theme="claro"] .badge{background:#f4f4f5;border-color:#d4d4d8;color:#27272a}
+html[data-theme="claro"] .steps button{background:#fff;border-color:#d4d4d8;color:#3f3f46}
+html[data-theme="claro"] .steps button.on{background:#d90429;color:#fff;border-color:#d90429}
+html[data-theme="claro"] .card,html[data-theme="claro"] .validitybox,html[data-theme="claro"] .backupbox{background:#fff;border-color:#e4e4e7}
+html[data-theme="claro"] h3{color:#b91c1c}
+html[data-theme="claro"] .sub{color:#52525b}
+html[data-theme="claro"] label{color:#3f3f46}
+html[data-theme="claro"] input,html[data-theme="claro"] select,html[data-theme="claro"] textarea{background:#fff;border-color:#cbd5e1;color:#111}
+html[data-theme="claro"] .dark{background:#e4e4e7;color:#18181b;border-color:#d4d4d8}
+html[data-theme="claro"] .opt,html[data-theme="claro"] .sug,html[data-theme="claro"] .libitem,html[data-theme="claro"] .student,html[data-theme="claro"] .pickitem{background:#fafafa;border-color:#e4e4e7;color:#18181b}
+html[data-theme="claro"] .chip{background:#fff1f2;color:#be123c;border-color:#fecdd3}
+html[data-theme="claro"] .ok{background:#ecfdf5;color:#065f46}
+html[data-theme="claro"] .errbox,html[data-theme="claro"] .alertbox{background:#fff1f2;color:#881337}
+html[data-theme="claro"] .note{background:#fffbeb;color:#451a03}
+html[data-theme="claro"] .day,html[data-theme="claro"] .ex,html[data-theme="claro"] .mini{background:#fff;border-color:#e4e4e7}
+html[data-theme="claro"] .day h3,html[data-theme="claro"] .ex .target{color:#18181b}
+html[data-theme="claro"] .focus,html[data-theme="claro"] .ex .scheme,html[data-theme="claro"] .mini .scheme{color:#b91c1c}
+html[data-theme="claro"] .ex .eqline,html[data-theme="claro"] .libitem small,html[data-theme="claro"] .mini small,html[data-theme="claro"] .student small,html[data-theme="claro"] .pickitem small{color:#52525b}
+html[data-theme="claro"] .ex .tap{color:#71717a}
+html[data-theme="claro"] .ex .cargaline,html[data-theme="claro"] .editline label{background:#fff8e6;border-color:#e3c878}
+html[data-theme="claro"] .ex .cargaline label{color:#7a5b00}
+html[data-theme="claro"] .editline label{color:#7a5b00}
+html[data-theme="claro"] .ex .ouvirbtn,html[data-theme="claro"] .swap,html[data-theme="claro"] .exbtns button,html[data-theme="claro"] .libitem .libbtns button,html[data-theme="claro"] .pickgroups button,html[data-theme="claro"] #pickerClose{background:#fff;color:#18181b;border-color:#d4d4d8}
+html[data-theme="claro"] .pop,html[data-theme="claro"] .sourcebox{background:#fafafa;border-color:#e4e4e7;color:#27272a}
+html[data-theme="claro"] .pop li{color:#27272a}html[data-theme="claro"] .pop li b{color:#111}
+html[data-theme="claro"] .pop h4,html[data-theme="claro"] .muscle b,html[data-theme="claro"] .sourcebox a{color:#b91c1c}
+html[data-theme="claro"] .muscle{background:#fff1f2;border-color:#fecdd3}
+html[data-theme="claro"] .muscle .main{color:#18181b}
+html[data-theme="claro"] .execgrid .good{background:#ecfdf5}html[data-theme="claro"] .execgrid .bad{background:#fff1f2}
+html[data-theme="claro"] .addbtn{background:#fff1f2;color:#881337}
+html[data-theme="claro"] #pickerBox,html[data-theme="claro"] #comoUsar,html[data-theme="claro"] #novoExForm{background:#fff!important;border-color:#e4e4e7!important;color:#18181b}
+html[data-theme="claro"] #pickerBox h3{color:#18181b}
+html[data-theme="claro"] #validityInfo{color:#92400e}
+html[data-theme="claro"] footer{background:rgba(255,255,255,.97);border-top-color:#e4e4e7}
+html[data-theme="claro"] #back{background:#e4e4e7;color:#18181b}
+#btnTema{display:block;width:100%;margin:10px 0 0}
 </style>
 </head>
 <body>
@@ -208,6 +250,7 @@ input[type=file]::-webkit-file-upload-button{display:block;width:100%;margin:0 0
     <button id="btnUpdateLater" style="background:#334155;color:#fff">Depois</button>
   </div>
   <nav class="steps" id="steps" aria-label="Etapas do gerador de treino"></nav>
+  <button type="button" class="btn dark" id="btnTema">☀️ Modo claro</button>
   <button type="button" class="btn dark" id="btnComoUsar" style="margin:10px 0">❓ Como usar (manual rápido)</button>
   <div id="comoUsar" class="hidden" style="background:#141414;border:1px solid #3a3a3a;border-radius:16px;padding:16px;margin:0 0 14px;line-height:1.55">
     <h3 style="margin-top:0">💪 Como usar — rápido</h3>
@@ -217,6 +260,7 @@ input[type=file]::-webkit-file-upload-button{display:block;width:100%;margin:0 0
     <p><b>4) Enviar (etapa 5):</b> WhatsApp do aluno já vem preenchido. <b>📷 Imagem JPEG + link</b> ou <b>📄 PDF + link</b> → escolha WhatsApp e o contato do aluno. <b>🔗 Só o link</b> abre direto na conversa dele.</p>
     <p><b>5) QR/modo aluno:</b> aluno escaneia o QR ou toca no link: treino com foto, vídeo, séries, carga e botão “Fiz”.</p>
     <p><b>6) Evolução/agenda/cobrança:</b> salve o aluno na pasta → “📈 Evolução, agenda e cobrança deste aluno”.</p>
+    <p><b>Tema:</b> botão “☀️ Modo claro / 🌙 Modo escuro” no topo — a escolha fica salva no aparelho.</p>
     <p><b>7) Casa/biblioteca:</b> etapa 6 treino em casa · etapa 7 foto e execução de cada exercício.</p>
     <button type="button" class="btn red" id="btnFecharComoUsar">Fechar</button>
   </div>
@@ -410,7 +454,7 @@ input[type=file]::-webkit-file-upload-button{display:block;width:100%;margin:0 0
     <div id="libCount" class="ok"></div>
     <div id="libList"></div>
   </section>
-  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-31</div>
+  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-32</div>
 </div>
 <div id="picker" role="dialog" aria-modal="true" aria-label="Escolher exercício">
   <div id="pickerBox">
@@ -448,7 +492,7 @@ input[type=file]::-webkit-file-upload-button{display:block;width:100%;margin:0 0
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="fotos-v29.js"></script>
 <script>
-const VERSION="jailson-treino-31";
+const VERSION="jailson-treino-32";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2800)}
@@ -3007,5 +3051,6 @@ checkUpdate();document.addEventListener("visibilitychange",()=>{if(!document.hid
 addEventListener("online",checkUpdate);
 </script>
 <script src="pacotes.js"></script>
+<script>(function(){var b=document.getElementById('btnTema');if(!b)return;function rot(){b.textContent=document.documentElement.dataset.theme==='claro'?'🌙 Modo escuro':'☀️ Modo claro'}rot();b.onclick=function(){var t=document.documentElement.dataset.theme==='claro'?'escuro':'claro';document.documentElement.dataset.theme=t;try{localStorage.setItem('jailsonTema',t)}catch(e){}rot()}})();</script>
 </body>
 </html>

@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Meu Treino — Jailson Silva Personal Trainer</title>
 <meta name="theme-color" content="#0a0a0a">
+<script>(function(){try{var t=localStorage.getItem('jailsonTema');if(t!=='claro'&&t!=='escuro')t=matchMedia('(prefers-color-scheme: light)').matches?'claro':'escuro';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='escuro'}})();</script>
+
 <link rel="icon" href="favicon-32-v7.png">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0a0a0a;color:#f5f5f5;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -71,6 +73,26 @@ body{background:#eef1f4;color:#17202a}
 .ouvir{background:#fff;color:#12283f;border-color:#c9d9e8}
 .descanso{background:#fff;border:1px solid #dde3e9;border-radius:16px;padding:16px;color:#33424f}
 @media(max-width:380px){.ex img.poster{width:88px;height:116px}.topo h1{font-size:21px}}
+
+/* v32 — modo escuro do aluno (claro é o visual aprovado) */
+html[data-theme="escuro"] body{background:#0a0a0a;color:#f5f5f5}
+html[data-theme="escuro"] .day h2{color:#f5f5f5}
+html[data-theme="escuro"] .day .grupos{color:#a8b6c4}
+html[data-theme="escuro"] .ex{background:#1b1b1b;border-color:#333;box-shadow:none}
+html[data-theme="escuro"] .ex .info b{color:#f5f5f5}
+html[data-theme="escuro"] .ex .meta{color:#d6dde5}
+html[data-theme="escuro"] .carga{color:#f5f5f5}
+html[data-theme="escuro"] .carga input{background:#111;border-color:#8a6d1f;color:#ffb703}
+html[data-theme="escuro"] .como{background:#222;color:#fff;border-color:#444}
+html[data-theme="escuro"] .detalhe{background:#141414;border-color:#333;color:#e5e7eb}
+html[data-theme="escuro"] .fiz{background:#333;color:#fff}html[data-theme="escuro"] .fiz.done{background:#15803d;color:#fff}
+html[data-theme="escuro"] .warn{background:#2a1a05;border-color:#8a6d1f;color:#fde68a}
+html[data-theme="escuro"] .foot{color:#9ca3af}
+html[data-theme="escuro"] #narrBar{background:#111;border-color:#444}
+html[data-theme="escuro"] .ouvir{background:#111;color:#fff;border-color:#555}
+html[data-theme="escuro"] .descanso{background:#1b1b1b;border-color:#333;color:#e5e7eb}
+#btnTema{display:block;width:calc(100% - 28px);margin:12px 14px 0;border:1px solid #c9d9e8;background:#eef4fa;color:#12283f;border-radius:12px;padding:13px;font-size:15px;font-weight:800;cursor:pointer;min-height:48px}
+html[data-theme="escuro"] #btnTema{background:#222;color:#fff;border-color:#444}
 </style>
 </head>
 <body>
@@ -81,6 +103,7 @@ body{background:#eef1f4;color:#17202a}
     <div class="chips" id="chips"></div>
     <div class="marca">Jailson Silva Personal Trainer · CREF 8406-G/MA<br>Força, segurança e constância.</div>
   </div>
+  <button id="btnTema" type="button">🌙 Modo escuro</button>
   <div id="narrBar"><button id="narrToggle" class="ouvir" type="button">🔇 Narração desligada — tocar para ligar</button></div>
   <div id="conteudo" class="conteudo"></div>
   <div class="warn">⚠️ Qualquer dor, pare e avise o personal. Não aumente a carga sem orientação do Jailson.</div>
@@ -314,5 +337,6 @@ if(!dados||!Array.isArray(dados.d)){
   });
 }
 </script>
+<script>(function(){var b=document.getElementById('btnTema');if(!b)return;function rot(){b.textContent=document.documentElement.dataset.theme==='claro'?'🌙 Modo escuro':'☀️ Modo claro'}rot();b.onclick=function(){var t=document.documentElement.dataset.theme==='claro'?'escuro':'claro';document.documentElement.dataset.theme=t;try{localStorage.setItem('jailsonTema',t)}catch(e){}rot()}})();</script>
 </body>
 </html>
