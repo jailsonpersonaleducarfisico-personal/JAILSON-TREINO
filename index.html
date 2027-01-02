@@ -236,6 +236,17 @@ html[data-theme="claro"] #validityInfo{color:#92400e}
 html[data-theme="claro"] footer{background:rgba(255,255,255,.97);border-top-color:#e4e4e7}
 html[data-theme="claro"] #back{background:#e4e4e7;color:#18181b}
 #btnTema{display:block;width:100%;margin:10px 0 0}
+
+/* v38: editar treino fácil (pedido do Jailson) */
+.dayeditbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.addbtn{font-size:18px;padding:16px;min-height:56px}
+.exbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.exbtns button{flex:1 1 42%;min-height:52px;font-size:16px;font-weight:800;border-radius:12px;padding:12px 8px}
+.execdetails{margin-top:10px;border:1px solid #444;border-radius:12px;padding:10px 12px}
+.execdetails>summary{cursor:pointer;font-weight:800;font-size:16px;min-height:44px;display:flex;align-items:center}
+.qtybtns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.qtybtns button{min-height:52px;min-width:64px;font-size:18px;font-weight:800;border-radius:12px;padding:10px 16px}
+.qtybtns button.on{background:#d90429;color:#fff;border-color:#d90429}
 </style>
 </head>
 <body>
@@ -249,12 +260,17 @@ html[data-theme="claro"] #back{background:#e4e4e7;color:#18181b}
     <button id="btnUpdateNow" style="background:#dc2626;color:#fff">Atualizar agora</button>
     <button id="btnUpdateLater" style="background:#334155;color:#fff">Depois</button>
   </div>
+  <div id="iosInstall" class="hidden" style="background:#12233a;border:1px solid #2b5ea7;border-radius:16px;padding:16px;margin:0 0 14px;line-height:1.55">
+    <b>📱 iPhone: salve como aplicativo</b><br>
+    No <b>Safari</b>, toque em <b>Compartilhar</b> (quadradinho com seta ⬆️) e depois em <b>“Adicionar à Tela de Início”</b>. O ícone abre direto no app e as atualizações chegam sozinhas aqui dentro, sem apagar seus alunos.
+  </div>
   <nav class="steps" id="steps" aria-label="Etapas do gerador de treino"></nav>
   <button type="button" class="btn dark" id="btnTema">☀️ Modo claro</button>
   <button type="button" class="btn dark" id="btnComoUsar" style="margin:10px 0">❓ Como usar (manual rápido)</button>
   <div id="comoUsar" class="hidden" style="background:#141414;border:1px solid #3a3a3a;border-radius:16px;padding:16px;margin:0 0 14px;line-height:1.55">
     <h3 style="margin-top:0">💪 Como usar — rápido</h3>
     <p><b>1) Montar:</b> 1 Ficha (anexe JPEG/PDF ou manual) → 2 Equipamentos → 3 Perfil → 4 Plano: “Gerar sugestão automática”.</p>
+    <p><b>📱 iPhone:</b> Safari → Compartilhar → “Adicionar à Tela de Início”. <b>🔄 Atualização:</b> quando sair versão nova, aparece aqui “Nova versão — Atualizar agora / Depois”; toque em Atualizar agora, seus dados ficam salvos.</p>
     <p><b>2) Exercícios:</b> na etapa 4, “➕ Adicionar exercício neste dia” → buscar/tocar no grupo → Adicionar. 🔁 troca · ⬆️⬇️ ordem · 🗑️ tira. Não achou? “✍️ Adicionar exercício novo”: digite nome, grupo, séries e carga → Salvar (funciona na hora) → “Enviar para atualização oficial” para entrar no catálogo com foto/vídeo próprios.</p>
     <p><b>3) Séries/carga:</b> ajuste em cada exercício. Carga sempre aparece (valor ou ___).</p>
     <p><b>4) Enviar (etapa 5):</b> WhatsApp do aluno já vem preenchido. <b>📷 Imagem JPEG + link</b> ou <b>📄 PDF + link</b> → escolha WhatsApp e o contato do aluno. <b>🔗 Só o link</b> abre direto na conversa dele.</p>
@@ -368,8 +384,11 @@ html[data-theme="claro"] #back{background:#e4e4e7;color:#18181b}
       <small>Trocou? O plano se refaz sozinho, na hora.</small>
     </div>
     <div class="narrbar"><button type="button" class="btn dark narrToggle" style="margin-top:0">🔇 Narração desligada — tocar para ligar</button></div>
+    <div class="note" style="font-size:16px"><b>🏋️ Quantos exercícios por dia no automático?</b>
+      <div class="qtybtns" id="qtyBtns"></div>
+      <small>Vale para a sugestão automática. Depois você adiciona, troca ou tira o que quiser em cada dia.</small></div>
     <button class="btn red" id="btnGenerate">⚡ Gerar sugestão automática</button>
-    <div class="note">✍️ <b>Quer escolher você mesmo?</b> Em cada dia toque em <b>“➕ Adicionar exercício neste dia”</b> e busque pelo nome (ex.: supino) ou pelo grupo muscular. Dá para adicionar vários supinos, trocar, tirar, subir/descer e mudar séries, carga e intervalo de cada exercício. A sugestão automática é só o ponto de partida.</div>
+    <div class="note">✍️ <b>Quer escolher você mesmo?</b> Em cada dia toque no botão grande <b>“➕ Adicionar exercício”</b> e busque pelo nome (ex.: supino). Em cada exercício: <b>🔁 Trocar por outro</b>, <b>🗑️ Tirar</b>, <b>⬆️⬇️</b> mudar a ordem. Pode adicionar vários seguidos sem fechar a busca. A sugestão automática é só o ponto de partida.</div>
     <div id="planWhy"></div>
     <div id="plan"></div>
   </section>
@@ -458,7 +477,7 @@ html[data-theme="claro"] #back{background:#e4e4e7;color:#18181b}
     <div id="libCount" class="ok"></div>
     <div id="libList"></div>
   </section>
-  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-37</div>
+  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-38</div>
 </div>
 <div id="picker" role="dialog" aria-modal="true" aria-label="Escolher exercício">
   <div id="pickerBox">
@@ -496,7 +515,7 @@ html[data-theme="claro"] #back{background:#e4e4e7;color:#18181b}
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="fotos-v29.js"></script>
 <script>
-const VERSION="jailson-treino-37";
+const VERSION="jailson-treino-38";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2800)}
@@ -1428,8 +1447,10 @@ function exerciseSteps(e){
   ];
 }
 function stepsHTML(e){
-  return guideHTML(e)+`<div class="pop"><h4>📋 COMO FAZER — PASSO A PASSO</h4><ol>`+
-    exerciseSteps(e).map(st=>`<li><b>${st[0]}:</b> ${esc(st[1])}</li>`).join("")+`</ol></div>`;
+  /* pedido do Jailson: execução escondida, fechada — só abre no toque */
+  return `<details class="execdetails"><summary>👁️ Ver execução (passo a passo)</summary>`+
+    guideHTML(e)+`<div class="pop"><h4>📋 COMO FAZER — PASSO A PASSO</h4><ol>`+
+    exerciseSteps(e).map(st=>`<li><b>${st[0]}:</b> ${esc(st[1])}</li>`).join("")+`</ol></div></details>`;
 }
 function patSVG(pat){
   const c="#ff3355",w="#f5f5f5",g="#9ca3af";
@@ -1652,6 +1673,12 @@ const splits={
  6:[["A — Peito e tríceps",["Peito","Peito","Tríceps"]],["B — Costas e bíceps",["Costas","Costas","Bíceps"]],["C — Pernas",["Pernas","Pernas","Pernas"]],["D — Peito e ombros",["Peito","Ombros","Ombros"]],["E — Costas e core",["Costas","Core","Core"]],["F — Pernas e cardio",["Pernas","Pernas","Cardio"]]]
 };
 let planData=[];
+let exPerDay=(()=>{try{const v=parseInt(localStorage.getItem("jailsonExPerDay")||"6",10);return [4,5,6,8].includes(v)?v:6}catch(e){return 6}})();
+function renderQtyBtns(){const el=$("qtyBtns");if(!el)return;
+  el.innerHTML=[4,5,6,8].map(n=>`<button type="button" data-qty="${n}" class="${n===exPerDay?"on":""}" aria-pressed="${n===exPerDay}">${n} por dia</button>`).join("");
+  el.querySelectorAll("[data-qty]").forEach(b=>b.onclick=()=>{exPerDay=+b.dataset.qty;
+    try{localStorage.setItem("jailsonExPerDay",String(exPerDay))}catch(e){}
+    renderQtyBtns();toast(exPerDay+" exercícios por dia no automático ✅ Toque em Gerar")});}
 function seriesOf(e){
   if(e&&typeof e.series==="string"&&e.series.trim())return e.series.trim();
   const sc=schemes[student.objetivo]||schemes["Hipertrofia"];
@@ -1692,16 +1719,33 @@ function generate(force){
      !confirm("Você montou/editou exercícios manualmente. Gerar de novo apaga essas escolhas e volta à sugestão automática. Continuar?"))return;
   const eq=markedEquip();
   const wd=WEEK_ORDER.filter(d=>weekDaysOf().includes(d));
-  const usedNames=new Set(),usedPhotos=new Set(); /* plano inteiro, não só o dia */
   planData=(splits[wd.length]||splits[3]).map(([name,groups],i)=>{
-    const exs=[],dayPats=new Set();
-    groups.forEach(g=>{const e=pick(g,eq,usedNames,usedPhotos,dayPats);
-      if(e){usedNames.add(e.n);usedPhotos.add(photoKey(e));dayPats.add(e.pat);exs.push({...e,slot:g})}});
+    const exs=[],dayPats=new Set(),usedNames=new Set(),usedPhotos=new Set();
+    /* sem repetir no mesmo dia; em dias diferentes pode repetir (normal) */
+    /* quantidade escolhida pelo professor (4/5/6/8): repete o padrão de
+       grupos do dia até completar, sempre exercício/foto sem repetir */
+    let guard=0;
+    while(exs.length<exPerDay&&guard++<60){
+      const g=groups[exs.length%groups.length];
+      const e=pick(g,eq,usedNames,usedPhotos,dayPats);
+      if(!e){ /* grupo sem opção livre: tenta os outros grupos do dia */
+        let achou=false;
+        for(const g2 of groups){const e2=pick(g2,eq,usedNames,usedPhotos,dayPats);
+          if(e2){usedNames.add(e2.n);usedPhotos.add(photoKey(e2));dayPats.add(e2.pat);exs.push({...e2,slot:g2});achou=true;break}}
+        if(!achou){ /* ultima tentativa: ignora foto repetida, nome continua unico no dia */
+          for(const g2 of groups){const e2=allExercises().find(x=>x.g===g2&&usable(x,eq)&&!usedNames.has(x.n));
+            if(e2){usedNames.add(e2.n);usedPhotos.add(photoKey(e2));exs.push({...e2,slot:g2});achou=true;break}}
+          if(!achou)break;
+        }
+        continue;
+      }
+      usedNames.add(e.n);usedPhotos.add(photoKey(e));dayPats.add(e.pat);exs.push({...e,slot:g});
+    }
     return{weekday:wd[i],name,exs};
   });
   planData.forEach(d=>applyCargas(d.exs));
   const lim=student.limitTags.length?" · evitando: "+student.limitTags.join(", "):"";
-  $("planSub").textContent=`${student.objetivo} · ${student.nivel} · ${weekText()} · só com os ${eq.length} equipamentos marcados${lim}. Toque num exercício para ver foto/ilustração e passo a passo.`;
+  $("planSub").textContent=`${student.objetivo} · ${student.nivel} · ${weekText()} · só com os ${eq.length} equipamentos marcados${lim}. Automático com ${exPerDay} exercícios por dia — adicione, troque ou tire em cada dia.`;
   renderPlan();
 }
 /* Dedupe final (plano inteiro): nome normalizado + foto exibida.
@@ -1711,8 +1755,9 @@ function generate(force){
 function normExName(n){return String(n||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim()}
 function sanitizePlan(){
   if(!planData.length)return;
-  const eq=markedEquip(),usedNames=new Set(),usedPhotos=new Set();
+  const eq=markedEquip();
   planData.forEach(d=>{
+    const usedNames=new Set(),usedPhotos=new Set();
     d.exs=d.exs.map(e=>{
       const slot=e.slot||e.g;
       if(e.manual){usedNames.add(normExName(e.n));usedPhotos.add(photoKey(e));return e}
@@ -1786,13 +1831,11 @@ function exRow(e,di,ei,home){
    <span class="cargaline"><label>🏋️ Carga</label><input data-carga="${home?"h":"p"}:${di}:${ei}" value="${esc(cargaOf(e))}" maxlength="40" placeholder="Ex.: 12 kg de cada lado" aria-label="Carga de ${esc(e.n)}"></span>
    <span class="editline"><label>🔁 Séries × reps<input data-edit="${home?"h":"p"}:${di}:${ei}:series" value="${esc(e.series||"")}" maxlength="24" placeholder="${esc(seriesOf(e))}" aria-label="Séries e repetições de ${esc(e.n)}"></label>
    <label>⏱️ Intervalo<input data-edit="${home?"h":"p"}:${di}:${ei}:intervalo" value="${esc(e.intervalo||"")}" maxlength="16" placeholder="${esc(intervaloOf(e))}" aria-label="Intervalo de descanso de ${esc(e.n)}"></label></span>
-   <span class="target">🎯 Músculo-alvo: ${esc(techFor(e).m)}</span>
-   <span class="eqline">🏋️ Aparelho: ${esc(e.eq||e.need||"peso do corpo")}<br>⚖️ Peso: ${esc(pesoText(e))}</span>
-   ${stepsHTML(e)}
-   <span class="tap" data-open="${home?"h":"p"}:${di}:${ei}">👆 toque na foto para ampliar em tela cheia · toque aqui para o passo a passo</span></div>
+   <span class="target">🎯 ${esc(techFor(e).m)} · 🏋️ ${esc(e.eq||e.need||"peso do corpo")}</span>
+   <span class="tap" data-open="${home?"h":"p"}:${di}:${ei}">👆 toque para ver foto e vídeo</span></div>
    <button class="vidbtn" data-video="${home?"h":"p"}:${di}:${ei}">${videoFor(e)?"▶ Ver execução (vídeo)":gifFor(e)?"🎞️ Ver execução (animação)":"📷 Ver foto e passo a passo"}</button>
    <button class="ouvirbtn" data-ouvir="${home?"h":"p"}:${di}:${ei}" style="display:${narrOn?"block":"none"}">🔊 Ouvir execução</button>
-   <span class="exbtns">${home?"":`<button type="button" data-swap="${di}:${ei}">🔁 Trocar</button>`}<button type="button" data-move="${home?"h":"p"}:${di}:${ei}:-1" aria-label="Subir ${esc(e.n)}">⬆️ Subir</button><button type="button" data-move="${home?"h":"p"}:${di}:${ei}:1" aria-label="Descer ${esc(e.n)}">⬇️ Descer</button><button type="button" class="danger" data-remove="${home?"h":"p"}:${di}:${ei}">🗑️ Tirar</button></span></div>`;
+   <span class="exbtns">${home?"":`<button type="button" data-swap="${di}:${ei}">🔁 Trocar por outro</button>`}<button type="button" class="danger" data-remove="${home?"h":"p"}:${di}:${ei}">🗑️ Tirar este</button><button type="button" data-move="${home?"h":"p"}:${di}:${ei}:-1" aria-label="Subir ${esc(e.n)}">⬆️ Subir</button><button type="button" data-move="${home?"h":"p"}:${di}:${ei}:1" aria-label="Descer ${esc(e.n)}">⬇️ Descer</button></span></div>`;
 }
 function bindExRows(){
   bindPhotoZoom(document);
@@ -1849,7 +1892,8 @@ function bindExRows(){
 function renderPlan(){
   const rest=WEEK_ORDER.filter(d=>!weekDaysOf().includes(d)).map(d=>WEEK[d][0]).join(", ");
   $("plan").innerHTML=(rest?`<div class="note">🛌 <b>Descanso:</b> ${esc(rest)}.</div>`:"")+planData.map((d,di)=>`<div class="day"><h3>${esc(WEEK[d.weekday][0])} — Treino ${esc(d.name)}</h3>
-    <div class="focus">${esc(student.objetivo)} · ${esc(student.nivel)}</div>`+
+    <div class="focus">${esc(student.objetivo)} · ${esc(student.nivel)} · ${d.exs.length} exercício(s)</div>
+    <div class="dayeditbar"><button type="button" class="addbtn" data-add="${di}" style="flex:1">➕ Adicionar exercício</button></div>`+
     (d.exs.length?d.exs.map((e,ei)=>exRow(e,di,ei,false)).join("")
       :'<p class="sub">Nenhum exercício neste dia ainda — adicione manualmente abaixo ou marque mais aparelhos na etapa 2.</p>')+
     `<button type="button" class="addbtn" data-add="${di}">➕ Adicionar exercício neste dia</button></div>`).join("");
@@ -1873,7 +1917,7 @@ function openPicker(di,ei){
   pickerDay=di;pickerReplace=ei;pickerGroup="Todos";
   if(!planData[di])return;
   $("pickerTitle").textContent=(ei===null?"➕ Adicionar em ":"🔁 Trocar em ")+WEEK[planData[di].weekday][0]+" — Treino "+planData[di].name;
-  $("pickerSub").textContent=ei===null?"Busque pelo nome (ex.: supino) ou toque num grupo. Pode adicionar vários do mesmo grupo.":"Escolha o exercício que entra no lugar de "+planData[di].exs[ei].n+".";
+  $("pickerSub").textContent=ei===null?"Busque pelo nome (ex.: supino) ou toque num grupo. Toque em Adicionar quantos quiser — a busca continua aberta. Feche no ✕ quando terminar.":"Escolha o exercício que entra no lugar de "+planData[di].exs[ei].n+".";
   $("pickerSearch").value="";
   $("picker").classList.add("on");
   renderPicker();
@@ -1886,7 +1930,8 @@ function renderPicker(){
   document.querySelectorAll("[data-pgroup]").forEach(b=>b.onclick=()=>{pickerGroup=b.dataset.pgroup;renderPicker()});
   const q=normExName($("pickerSearch").value);
   const noDia=new Set((planData[pickerDay]?planData[pickerDay].exs:[]).map(e=>normExName(e.n)));
-  const list=allExercises().filter(e=>(pickerGroup==="Todos"||e.g===pickerGroup)&&
+  const atualNome=pickerReplace!==null&&planData[pickerDay]&&planData[pickerDay].exs[pickerReplace]?planData[pickerDay].exs[pickerReplace].n:null;
+  const list=allExercises().filter(e=>e.n!==atualNome&&(pickerGroup==="Todos"||e.g===pickerGroup)&&
     (!q||normExName(e.n+" "+e.g+" "+(e.eq||"")).includes(q)));
   $("pickerCount").textContent=list.length+" exercício(s) — toque em "+(pickerReplace===null?"Adicionar":"Trocar")+". Equipamento não marcado/limitação aparece avisado, mas a escolha é sua.";
   $("pickerList").innerHTML=list.map(e=>{
@@ -1904,10 +1949,12 @@ function renderPicker(){
 function pickExercise(nome){
   const base=allExercises().find(e=>e.n===nome);if(!base)return;
   const novo={...base,slot:base.g,manual:true};applyCargas([novo]);
-  if(pickerReplace===null){planData[pickerDay].exs.push(novo);toast("Adicionado ✅ "+nome)}
-  else{const antigo=planData[pickerDay].exs[pickerReplace];
-    if(antigo){novo.series=antigo.series||"";novo.intervalo=antigo.intervalo||"";if(antigo.carga)novo.carga=antigo.carga}
-    planData[pickerDay].exs[pickerReplace]=novo;toast("Trocado 🔁 "+nome)}
+  if(pickerReplace===null){planData[pickerDay].exs.push(novo);
+    toast("Adicionado ✅ "+nome+" — pode adicionar outro ou fechar");
+    renderPlan();if(planData.length)renderFicha();renderPicker();return}
+  const antigo=planData[pickerDay].exs[pickerReplace];
+  if(antigo){novo.series=antigo.series||"";novo.intervalo=antigo.intervalo||"";if(antigo.carga)novo.carga=antigo.carga}
+  planData[pickerDay].exs[pickerReplace]=novo;toast("Trocado 🔁 "+nome);
   closePicker();renderPlan();if(planData.length)renderFicha();
 }
 
@@ -1959,6 +2006,7 @@ $("pickerClose").onclick=closePicker;
 $("picker").addEventListener("click",ev=>{if(ev.target===$("picker"))closePicker()});
 $("pickerSearch").addEventListener("input",renderPicker);
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape")closePicker()});
+renderQtyBtns();
 $("btnGenerate").onclick=()=>generate();
 </script>
 <script>
@@ -3047,6 +3095,9 @@ renderGymOptions(Object.keys(gyms)[0]);
 if(Object.keys(gyms)[0]){$("gymSel").value=Object.keys(gyms)[0];$("gymSel").onchange()}
 else renderEquip([]);
 renderHomeItems();syncProfileUI();go(0);
+try{const _ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ const _standalone=window.navigator.standalone||matchMedia("(display-mode: standalone)").matches;
+ if(_ios&&!_standalone)$("iosInstall").classList.remove("hidden")}catch(e){}
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 let swReg=null,pendingVersion=null,pendingApkUrl=null,reloading=false;
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(r=>{swReg=r}).catch(()=>{});

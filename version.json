@@ -1,1 +1,8 @@
-{"version": "jailson-treino-37", "apkVersionCode": 0, "apkUrl": "https://jailsonpersonaleducarfisico-personal.github.io/JAILSON-TREINO/Jailson-Treino.apk", "notes": ["Gestao Início/Finanças: alunos ativos/inativos, retencao, link de cadastro, feedbacks, mensalidades e primeiro APK Android"]}
+{
+  "version": "jailson-treino-38",
+  "apkVersionCode": 0,
+  "apkUrl": "https://jailsonpersonaleducarfisico-personal.github.io/JAILSON-TREINO/Jailson-Treino.apk",
+  "notes": [
+    "Editar treino facil: adicionar/trocar/tirar, automatico 4/5/6/8 por dia, execucao escondida, instalar no iPhone"
+  ]
+}
