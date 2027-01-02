@@ -261,6 +261,7 @@ html[data-theme="claro"] #back{background:#e4e4e7;color:#18181b}
     <p><b>4b) Atualizar treino já enviado:</b> mudou carga, exercício ou dia? Edite na etapa 4 → etapa 5 → <b>“🔄 Enviar atualização pro aluno”</b>. Ele abre o link novo e o treino atualiza no aparelho dele (o ícone instalado abre a versão nova); a carga anotada por ele não apaga.</p>
     <p><b>5) QR/modo aluno:</b> aluno escaneia o QR ou toca no link: treino com foto, vídeo, séries, carga e botão “Fiz”.</p>
     <p><b>6) Evolução/agenda/cobrança:</b> salve o aluno na pasta → “📈 Evolução, agenda e cobrança deste aluno”.</p>
+    <p><b>6b) Gestão (etapa 11 · Início):</b> alunos ativos/inativos, retenção, link de cadastro, feedbacks e a aba <b>Finanças</b> (mensalidade, vencimento, pago/pendente/atrasado e total do mês). Controle manual, sem cobrança automática.</p>
     <p><b>Tema:</b> botão “☀️ Modo claro / 🌙 Modo escuro” no topo — a escolha fica salva no aparelho.</p>
     <p><b>7) Casa/biblioteca:</b> etapa 6 treino em casa · etapa 7 foto e execução de cada exercício.</p>
     <button type="button" class="btn red" id="btnFecharComoUsar">Fechar</button>
@@ -457,7 +458,7 @@ html[data-theme="claro"] #back{background:#e4e4e7;color:#18181b}
     <div id="libCount" class="ok"></div>
     <div id="libList"></div>
   </section>
-  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-36</div>
+  <div class="ver">Jailson Silva • Personal Trainer • CREF 8406-G/MA<br>jailson-treino-37</div>
 </div>
 <div id="picker" role="dialog" aria-modal="true" aria-label="Escolher exercício">
   <div id="pickerBox">
@@ -495,7 +496,7 @@ html[data-theme="claro"] #back{background:#e4e4e7;color:#18181b}
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="fotos-v29.js"></script>
 <script>
-const VERSION="jailson-treino-36";
+const VERSION="jailson-treino-37";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2800)}
@@ -3047,18 +3048,29 @@ if(Object.keys(gyms)[0]){$("gymSel").value=Object.keys(gyms)[0];$("gymSel").onch
 else renderEquip([]);
 renderHomeItems();syncProfileUI();go(0);
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
-let swReg=null,pendingVersion=null,reloading=false;
+let swReg=null,pendingVersion=null,pendingApkUrl=null,reloading=false;
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(r=>{swReg=r}).catch(()=>{});
  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(pendingVersion&&!reloading){reloading=true;location.reload()}})}
 try{if(localStorage.getItem("jailsonUpdatedTo")===VERSION){localStorage.removeItem("jailsonUpdatedTo");
  const t=document.createElement("div");t.textContent="✅ Atualizado para "+VERSION;t.style.cssText="position:fixed;left:16px;right:16px;bottom:90px;z-index:9999;background:#14532d;color:#fff;padding:14px;border-radius:14px;text-align:center;font-weight:700";
  document.body.appendChild(t);setTimeout(()=>t.remove(),5000)}}catch(e){}
 async function checkUpdate(){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});const v=await r.json();
+ if(window.AndroidBridge&&v.apkVersionCode&&v.apkUrl&&v.apkVersionCode>window.AndroidBridge.apkVersionCode()){
+   pendingVersion=v.version;pendingApkUrl=v.apkUrl;
+   $("updateTitle").textContent="Nova versão do aplicativo disponível";
+   $("updateMsg").textContent="Toque em Atualizar: baixa e abre o instalador. Você confirma e seus dados ficam salvos.";
+   $("updateBar").classList.add("on");return}
  if(v.version&&v.version!==VERSION){pendingVersion=v.version;
   $("updateTitle").textContent="Nova versão disponível: "+v.version.replace("jailson-treino-","v");
   $("updateMsg").textContent="Você está na "+VERSION.replace("jailson-treino-","v")+". Seus dados ficam salvos.";
   $("updateBar").classList.add("on")}}catch(e){}}
-$("btnUpdateNow").onclick=async()=>{const b=$("btnUpdateNow");b.disabled=true;b.textContent="Atualizando…";
+$("btnUpdateNow").onclick=async()=>{const b=$("btnUpdateNow");
+ if(pendingApkUrl&&window.AndroidBridge){b.disabled=true;b.textContent="Baixando…";
+   window.__apkUpd=(pct,st)=>{if(st==="downloading")b.textContent="Baixando… "+Math.max(0,pct)+"%";
+     else if(st==="installing")b.textContent="Abrindo instalador…";
+     else{b.disabled=false;b.textContent="Atualizar agora"}};
+   window.AndroidBridge.updateApk(pendingApkUrl);return}
+ b.disabled=true;b.textContent="Atualizando…";
  try{localStorage.setItem("jailsonUpdatedTo",pendingVersion||"")}catch(e){}
  try{
   if("serviceWorker" in navigator){
@@ -3080,6 +3092,7 @@ checkUpdate();document.addEventListener("visibilitychange",()=>{if(!document.hid
 addEventListener("online",checkUpdate);
 </script>
 <script src="pacotes.js"></script>
+<script src="gestao.js"></script>
 <script>(function(){var b=document.getElementById('btnTema');if(!b)return;function rot(){b.textContent=document.documentElement.dataset.theme==='claro'?'🌙 Modo escuro':'☀️ Modo claro'}rot();b.onclick=function(){var t=document.documentElement.dataset.theme==='claro'?'escuro':'claro';document.documentElement.dataset.theme=t;try{localStorage.setItem('jailsonTema',t)}catch(e){}rot()}})();</script>
 </body>
 </html>

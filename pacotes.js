@@ -856,6 +856,11 @@ pkAtalho("btnHome","▶️ Treinar em casa agora (offline)",7,()=>{
   const f=pk$("pkFonte");if(f)f.value="casa";});
 pkAtalho("btnSaveStudent","📈 Evolução, agenda e cobrança deste aluno",8);
 
+/* ponte para a tela de Gestão (gestao.js): mesmos dados, sem duplicar */
+window.JailsonPK={get:()=>pk,save:pkSave,render:pkRenderAll,alunos:pkAlunosConhecidos,
+  whats:pkWhatsDe,abrirWhats:pkAbrirWhats,status:pkStatusCobranca,money:pkMoney,
+  fmt:pkFmtData,today:pkToday,id:pkId,key:pkKey,num:pkNum,sumidos:pkSumidos};
+
 /* ---------- init ---------- */
 ["pkCkData","pkAvData","pkAgData"].forEach(id=>{if(pk$(id))pk$(id).value=pkToday()});
 if(pk$("pkCbVenc"))pk$("pkCbVenc").value=pkToday();
